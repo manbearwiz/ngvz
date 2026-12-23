@@ -37,6 +37,12 @@ const made: Recipe[] = [
     load: () => import('./story/5-own').then((m) => m.OwnStep),
   },
   {
+    file: 'examples/crosshair.example',
+    title: 'Crosshair',
+    description: 'Move over the lines to compare every city in one month.',
+    load: () => import('./examples/crosshair.example').then((m) => m.CrosshairExample),
+  },
+  {
     file: 'examples/bar-race.example',
     title: 'Bar chart race',
     description:

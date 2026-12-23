@@ -1,6 +1,7 @@
 // Plot: the parts to make a chart of your own
 export * from './lib/axis/axis.component';
 export * from './lib/legend/legend.component';
+export * from './lib/plot/path.directives';
 export * from './lib/plot/plot.component';
 export * from './lib/tooltip/tooltip.component';
 export * from './lib/core/color/color';

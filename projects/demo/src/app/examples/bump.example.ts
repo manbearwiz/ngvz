@@ -1,7 +1,13 @@
-import { Component, computed, viewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { scaleLinear, scalePoint } from 'd3-scale';
-import { curveBumpX, line } from 'd3-shape';
-import { AxisComponent, ColorPipe, OrdinalColorScale, PlotComponent } from 'ngvz';
+import { curveBumpX } from 'd3-shape';
+import {
+  AxisComponent,
+  ColorPipe,
+  NgvzLineDirective,
+  OrdinalColorScale,
+  PlotComponent,
+} from 'ngvz';
 
 /** Teams of a league after each round, from first to last. */
 const standings = [
@@ -17,18 +23,18 @@ const standings = [
 
 @Component({
   selector: 'app-bump-example',
-  imports: [AxisComponent, ColorPipe, PlotComponent],
+  imports: [AxisComponent, ColorPipe, NgvzLineDirective, PlotComponent],
   providers: [OrdinalColorScale],
   template: `
     <svg ngvzPlot #plot="ngvzPlot" [xScale]="rounds" [yScale]="ranks">
       <g ngvzAxis="bottom" class="no-domain" [tickSize]="0" [tickPadding]="20"></g>
-      @for (team of teams(); track team.name) {
+      @for (team of teams; track team.name) {
         <g class="team" [style.color]="team.name | ngvzColor">
-          <path [attr.d]="team.path" />
-          @for (rank of team.ranks; track $index) {
-            <g [style.translate]="plot.x('Round ' + ($index + 1)) + 'px ' + plot.y(rank) + 'px'">
+          <path [ngvzLine]="team.ranks" [curve]="curveBumpX" />
+          @for (rank of team.ranks; track rank.x) {
+            <g [style.translate]="plot.x(rank.x) + 'px ' + plot.y(rank.y) + 'px'">
               <circle r="11" />
-              <text class="rank">{{ rank }}</text>
+              <text class="rank">{{ rank.y }}</text>
             </g>
           }
           <text class="name" [attr.x]="plot.width() + 18" [attr.y]="plot.y(team.last)">
@@ -76,21 +82,17 @@ const standings = [
   `,
 })
 export class BumpExample {
-  private readonly plot = viewChild.required(PlotComponent);
+  readonly curveBumpX = curveBumpX;
 
   readonly rounds = scalePoint().domain(standings.map((_, i) => `Round ${i + 1}`));
   // The first is at the top.
   readonly ranks = scaleLinear().domain([standings[0].length, 1]);
 
-  readonly teams = computed(() => {
-    const plot = this.plot();
-    const path = line<number>()
-      .x((_, i) => plot.x(`Round ${i + 1}`))
-      .y((rank) => plot.y(rank))
-      .curve(curveBumpX);
-    return standings[0].map((name) => {
-      const ranks = standings.map((teams) => teams.indexOf(name) + 1);
-      return { name, ranks, last: ranks[ranks.length - 1], path: path(ranks) };
-    });
+  readonly teams = standings[0].map((name) => {
+    const ranks = standings.map((teams, i) => ({
+      x: `Round ${i + 1}`,
+      y: teams.indexOf(name) + 1,
+    }));
+    return { name, ranks, last: ranks[ranks.length - 1].y };
   });
 }

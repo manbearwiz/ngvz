@@ -1,8 +1,9 @@
 import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { scaleBand, scaleLinear, scaleUtc } from 'd3-scale';
+import { scaleBand, scaleLinear, scalePoint, scaleUtc } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { ColorPipe, OrdinalColorScale } from '../core/color/color';
+import { PlotScale } from '../core/scale';
 import { LegendComponent } from '../legend/legend.component';
 import { LineComponent } from '../line/line.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
@@ -124,6 +125,91 @@ describe('PlotComponent', () => {
     expect(plot.componentInstance.x(new Date(5))).toBe(320);
     expect(plot.componentInstance.x(10)).toBe(640);
     expect(scale.range()).toEqual([0, 1]);
+  });
+
+  describe('values', () => {
+    /** A plot that is 100 pixels from the left and top, at half of its size. */
+    function create<X extends PlotScale, Y extends PlotScale>(xScale: X | null, yScale: Y | null) {
+      // jsdom has no geometry.
+      vi.stubGlobal(
+        'DOMPoint',
+        class {
+          constructor(
+            private readonly x: number,
+            private readonly y: number,
+          ) {}
+          matrixTransform = (toPlot: (value: number) => number) => ({
+            x: toPlot(this.x),
+            y: toPlot(this.y),
+          });
+        },
+      );
+      const plot = TestBed.createComponent(PlotComponent<X, Y>);
+      plot.nativeElement.getScreenCTM = () => ({ inverse: () => (v: number) => (v - 100) * 2 });
+      plot.componentRef.setInput('xScale', xScale);
+      plot.componentRef.setInput('yScale', yScale);
+      return plot;
+    }
+
+    function values<X extends PlotScale, Y extends PlotScale>(xScale: X | null, yScale: Y | null) {
+      const plot = create(xScale, yScale);
+      return (clientX: number, clientY: number) =>
+        plot.componentInstance.valueAt(new MouseEvent('pointermove', { clientX, clientY }));
+    }
+
+    it('are the opposite of the positions', () => {
+      const at = values(scaleUtc().domain([0, 640]), scaleLinear().domain([0, 40]));
+      expect(at(110, 150)).toEqual({ x: new Date(20), y: 30 });
+    });
+
+    it('stay in the domain', () => {
+      const at = values(scaleLinear().domain([5, 10]), scaleLinear().domain([0, 40]));
+      expect(at(0, 0)).toEqual({ x: 5, y: 40 });
+      expect(at(999, 999)).toEqual({ x: 10, y: 0 });
+    });
+
+    it('are the closest categories', () => {
+      const at = values(
+        scaleBand().domain(['a', 'b']).padding(0.5),
+        scalePoint().domain(['c', 'd']),
+      );
+      expect(at(0, 100)).toEqual({ x: 'a', y: 'c' });
+      expect(at(259, 199)).toEqual({ x: 'a', y: 'c' });
+      expect(at(261, 201)).toEqual({ x: 'b', y: 'd' });
+    });
+
+    it('are undefined without a scale or categories', () => {
+      expect(values(null, scaleBand())(110, 150)).toEqual({ x: undefined, y: undefined });
+      expect(create(null, null).componentInstance.x(undefined)).toBeNaN();
+    });
+
+    it('follow the pointer, for as long as it is over the plot', () => {
+      const plot = create(scaleLinear().domain([0, 640]), scaleLinear().domain([0, 40]));
+      const { pointer } = plot.componentInstance;
+      const send = (type: string, clientX = 0) =>
+        plot.nativeElement.dispatchEvent(new MouseEvent(type, { clientX, clientY: 150 }));
+      plot.detectChanges();
+      expect(pointer()).toBeNull();
+
+      send('pointermove', 110);
+      expect(pointer()).toEqual({ x: 20, y: 30 });
+      // Also when the scale changes below a pointer that stands still.
+      plot.componentRef.setInput('xScale', scaleLinear().domain([0, 1280]));
+      expect(pointer()).toEqual({ x: 40, y: 30 });
+
+      send('pointerleave');
+      expect(pointer()).toBeNull();
+      send('pointerdown', 120);
+      expect(pointer()).toEqual({ x: 80, y: 30 });
+    });
+
+    it('cause no change detection if nothing reads the pointer', async () => {
+      const plot = create(scaleLinear(), scaleLinear());
+      plot.autoDetectChanges();
+      await plot.whenStable();
+      plot.nativeElement.dispatchEvent(new MouseEvent('pointermove', { clientX: 110 }));
+      expect(plot.isStable()).toBe(true);
+    });
   });
 });
 

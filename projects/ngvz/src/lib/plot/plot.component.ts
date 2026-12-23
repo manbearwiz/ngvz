@@ -2,17 +2,36 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   afterNextRender,
   computed,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { PlotScale, ScaleValue, fitX, fitY, isDiscrete, position } from '../core/scale';
+import {
+  PlotScale,
+  ScaleValue,
+  TickValue,
+  fitX,
+  fitY,
+  isDiscrete,
+  position,
+  valueAt,
+} from '../core/scale';
 import { Pointer } from '../tooltip/pointer';
+
+/** The part of a mouse or pointer event that says where it happened. */
+type Point = Pick<MouseEvent, 'clientX' | 'clientY'>;
 
 /** Until the plot is measured, and on the server. The `viewBox` scales it to the actual size. */
 const FALLBACK = { width: 640, height: 400 };
+
+/** Values on the scales of a plot. One is `undefined` without a scale or categories for it. */
+export interface PlotValues<X extends PlotScale = PlotScale, Y extends PlotScale = PlotScale> {
+  x: TickValue<X> | undefined;
+  y: TickValue<Y> | undefined;
+}
 
 /**
  * Turns an `<svg>` into a plot, whose size, spacing and fonts come from CSS:
@@ -68,13 +87,28 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
   /** Height of a category, for band scales. */
   readonly bandHeight = computed(() => bandwidth(this.fittedY()));
 
+  /** Where the pointer is in the viewport, while it is over the plot. */
+  private readonly hovered = signal<Point | null>(null);
+
+  /**
+   * The values under the pointer, or `null` while it is not over the plot:
+   * `@if (plot.pointer(); as at) { <line [attr.x1]="plot.x(at.x)" ... /> }`.
+   */
+  readonly pointer = computed(() => {
+    const point = this.hovered();
+    return point && this.valueAt(point);
+  });
+
   protected readonly viewBox = computed(() => `0 0 ${this.width()} ${this.height()}`);
 
+  private readonly svg = inject<ElementRef<SVGSVGElement>>(ElementRef).nativeElement;
+
   constructor() {
-    const svg = inject<ElementRef<SVGSVGElement>>(ElementRef).nativeElement;
+    const svg = this.svg;
     const destroyRef = inject(DestroyRef);
     // Has to know where the pointer is by the time that there is a tooltip.
     inject(Pointer);
+    const zone = inject(NgZone);
 
     afterNextRender({
       earlyRead: () => {
@@ -91,18 +125,40 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
           observer.observe(svg);
           destroyRef.onDestroy(() => observer.disconnect());
         }
+        // Listeners of the template would cause change detection, even if nothing reads the values.
+        zone.runOutsideAngular(() => {
+          const hover = ({ clientX, clientY }: Point) => this.hovered.set({ clientX, clientY });
+          svg.addEventListener('pointermove', hover);
+          // A tap doesn't move.
+          svg.addEventListener('pointerdown', hover);
+          svg.addEventListener('pointerleave', () => this.hovered.set(null));
+        });
       },
     });
   }
 
   /** Horizontal position of a value. For band scales, that is the left edge of the band. */
-  x(value: ScaleValue<X>): number {
+  x(value: ScaleValue<X> | undefined): number {
     return position(this.fittedX(), value);
   }
 
   /** Vertical position of a value. For band scales, that is the top edge of the band. */
-  y(value: ScaleValue<Y>): number {
+  y(value: ScaleValue<Y> | undefined): number {
     return position(this.fittedY(), value);
+  }
+
+  /**
+   * The values where an event happened: `(click)="add(plot.valueAt($event))"`.
+   *
+   * Outside of the plotting area, these are the closest ones in it. For categories, it is the
+   * closest category.
+   */
+  valueAt({ clientX, clientY }: Point): PlotValues<X, Y> {
+    // From the screen to the plotting area, also if CSS scales or moves the plot.
+    const { x, y } = new DOMPoint(clientX, clientY).matrixTransform(
+      this.svg.getScreenCTM()?.inverse(),
+    );
+    return { x: valueAt(this.fittedX(), x), y: valueAt(this.fittedY(), y) };
   }
 
   private resize(width: number, height: number): void {

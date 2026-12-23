@@ -1,3 +1,4 @@
+import { least } from 'd3-array';
 import type { ScaleBand, ScaleContinuousNumeric, ScalePoint, ScaleTime } from 'd3-scale';
 
 /**
@@ -49,7 +50,23 @@ export function fitY<S extends PlotScale>(scale: S, height: number): S {
 
 export function position<S extends PlotScale>(
   scale: S | null | undefined,
-  value: ScaleValue<S>,
+  value: ScaleValue<S> | undefined,
 ): number {
   return Number((scale as ((value: unknown) => number | undefined) | null)?.(value) ?? NaN);
+}
+
+/** The value closest to a position. Always in the domain, even if the position is not. */
+export function valueAt<S extends PlotScale>(
+  scale: S | null,
+  position: number,
+): TickValue<S> | undefined {
+  if (!scale) {
+    return undefined;
+  }
+  const value = isDiscrete(scale)
+    ? least(scale.domain(), (name) =>
+        Math.abs((scale(name) ?? 0) + scale.bandwidth() / 2 - position),
+      )
+    : scale.copy().clamp(true).invert(position);
+  return value as TickValue<S> | undefined;
 }
