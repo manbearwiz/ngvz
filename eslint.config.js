@@ -27,6 +27,10 @@ export default defineConfig(
       angular.configs.tsRecommended,
     ],
     processor: angular.processInlineTemplates,
+    rules: {
+      // Such as those of a template context guard, which only matter for their types.
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
   },
   { files: ['projects/ngvz/**/*.ts'], rules: selectors('ngvz') },
   { files: ['projects/demo/**/*.ts'], rules: selectors('app') },

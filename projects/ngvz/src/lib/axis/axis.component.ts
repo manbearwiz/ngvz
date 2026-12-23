@@ -9,6 +9,7 @@ import {
   input,
 } from '@angular/core';
 import { ScaleBand, ScaleLinear } from 'd3-scale';
+import type { TickContext } from '../core/chart/slots';
 import { TransformDirective } from '../core/transform/transform.directive';
 
 export type AxisPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -21,7 +22,14 @@ function isBandScale(scale: AxisScale): scale is ScaleBand<string> {
 /** Customizes the tick labels of an axis: `<ng-container *ngvzTick="let tick">`. */
 @Directive({ selector: '[ngvzTick]' })
 export class NgvzTickDirective {
-  readonly template = inject<TemplateRef<{ $implicit: string | number }>>(TemplateRef);
+  readonly template = inject<TemplateRef<TickContext<string | number>>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _directive: NgvzTickDirective,
+    _context: unknown,
+  ): _context is TickContext<string | number> {
+    return true;
+  }
 }
 
 /** Draws an axis for a linear or band scale on a `<g ngvz-axis>`. */
