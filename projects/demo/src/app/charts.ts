@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import { Recipe, recipes } from './recipes';
 
 export interface InputDocs {
   name: string;
@@ -6,6 +7,14 @@ export interface InputDocs {
   /** Left out for required inputs. */
   default?: string;
   description: string;
+  /** Limits and step of the control of a number. */
+  range?: readonly [min: number, max: number, step: number];
+}
+
+export interface MarkDocs {
+  /** Name of the type exported by ngvz. */
+  type: string;
+  fields: string[];
 }
 
 export interface ChartDocs {
@@ -15,12 +24,39 @@ export interface ChartDocs {
   component: string;
   summary: string;
   inputs: InputDocs[];
+  mark: MarkDocs;
+  /** Axes with a slot for their ticks. */
+  axes: readonly ('X' | 'Y')[];
+  recipes: Recipe[];
+  /** Loads the example. */
   load: () => Promise<Type<unknown>>;
+  /** Attributes of the chart in the example. */
+  attributes: Record<string, unknown>;
+  /** What the example binds to its chart. */
+  bindings: (example: unknown) => Record<string, unknown>;
+}
+
+/** Ties the bindings of an example to its type. */
+function example<T>(
+  load: () => Promise<Type<T>>,
+  bindings: (example: T) => Record<string, unknown>,
+): Pick<ChartDocs, 'load' | 'bindings'> {
+  return { load, bindings: (example) => bindings(example as T) };
 }
 
 const size: InputDocs[] = [
-  { name: 'width', type: 'number', description: 'Width of the chart in SVG user units.' },
-  { name: 'height', type: 'number', description: 'Height of the chart in SVG user units.' },
+  {
+    name: 'width',
+    type: 'number',
+    description: 'Width of the chart in SVG user units.',
+    range: [200, 1200, 10],
+  },
+  {
+    name: 'height',
+    type: 'number',
+    description: 'Height of the chart in SVG user units.',
+    range: [200, 1200, 10],
+  },
 ];
 
 const colors: InputDocs = {
@@ -67,12 +103,20 @@ export const charts: ChartDocs[] = [
       {
         name: 'bubblePadding',
         type: 'number',
+        range: [0, 20, 0.5],
         default: '1.5',
         description: 'Space between circles.',
       },
       colors,
     ],
-    load: () => import('./examples/bubble.example').then((m) => m.BubbleExample),
+    mark: { type: 'BubbleMark', fields: ['datum', 'color', 'x', 'y', 'r'] },
+    axes: [],
+    recipes: recipes['bubble'],
+    attributes: { width: 960, height: 960 },
+    ...example(
+      () => import('./examples/bubble.example').then((m) => m.BubbleExample),
+      (e) => ({ nodes: e.nodes.value() }),
+    ),
   },
   {
     id: 'chord',
@@ -94,11 +138,22 @@ export const charts: ChartDocs[] = [
       {
         name: 'tickStep',
         type: 'number',
+        range: [500, 10000, 500],
         default: 'about 100 ticks',
         description: 'Value between two ticks. Every fifth tick has a label.',
       },
     ],
-    load: () => import('./examples/chord.example').then((m) => m.ChordExample),
+    mark: {
+      type: 'ChordMark',
+      fields: ['type', 'index', 'source', 'target', 'value', 'color', 'path', 'centroid'],
+    },
+    axes: [],
+    recipes: recipes['chord'],
+    attributes: { width: 960, height: 960 },
+    ...example(
+      () => import('./examples/chord.example').then((m) => m.ChordExample),
+      (e) => ({ data: e.data }),
+    ),
   },
   {
     id: 'force-directed',
@@ -121,7 +176,14 @@ export const charts: ChartDocs[] = [
         description: 'Whether to show the simulation, or just the settled layout.',
       },
     ],
-    load: () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
+    mark: { type: 'ForceNode', fields: ['datum', 'color', 'x', 'y'] },
+    axes: [],
+    recipes: recipes['force-directed'],
+    attributes: { width: 960, height: 600 },
+    ...example(
+      () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
+      (e) => ({ nodes: e.graph.value()?.nodes, links: e.graph.value()?.links }),
+    ),
   },
   {
     id: 'grouped-bar',
@@ -137,7 +199,17 @@ export const charts: ChartDocs[] = [
       },
       ...barInputs,
     ],
-    load: () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
+    mark: {
+      type: 'Bar',
+      fields: ['datum', 'series', 'value', 'color', 'x', 'y', 'width', 'height'],
+    },
+    axes: ['X', 'Y'],
+    recipes: recipes['grouped-bar'],
+    attributes: { width: 960, height: 500, yLabel: 'Population' },
+    ...example(
+      () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
+      (e) => ({ data: e.data.value() }),
+    ),
   },
   {
     id: 'histogram',
@@ -154,9 +226,22 @@ export const charts: ChartDocs[] = [
         default: 'extent of the data',
         description: 'Range of values covered by the bins.',
       },
-      { name: 'bins', type: 'number', default: '20', description: 'Approximate number of bins.' },
+      {
+        name: 'bins',
+        type: 'number',
+        range: [2, 80, 1],
+        default: '20',
+        description: 'Approximate number of bins.',
+      },
     ],
-    load: () => import('./examples/histogram.example').then((m) => m.HistogramExample),
+    mark: { type: 'HistogramBin', fields: ['range', 'values', 'x', 'y', 'width', 'height'] },
+    axes: ['X'],
+    recipes: recipes['histogram'],
+    attributes: { width: 960, height: 500 },
+    ...example(
+      () => import('./examples/histogram.example').then((m) => m.HistogramExample),
+      (e) => ({ data: e.data }),
+    ),
   },
   {
     id: 'pie',
@@ -169,18 +254,30 @@ export const charts: ChartDocs[] = [
       {
         name: 'outerPadding',
         type: 'number',
+        range: [0, 150, 1],
         default: '10',
         description: 'Distance from the edge of the chart to the outer radius.',
       },
       {
         name: 'innerPadding',
         type: 'number',
+        range: [0, 250, 1],
         default: '100',
         description: 'Distance from the edge of the chart to the inner radius.',
       },
       colors,
     ],
-    load: () => import('./examples/pie.example').then((m) => m.PieExample),
+    mark: {
+      type: 'PieSlice',
+      fields: ['datum', 'share', 'color', 'path', 'centroid', 'startAngle', 'endAngle'],
+    },
+    axes: [],
+    recipes: recipes['pie'],
+    attributes: { width: 960, height: 500 },
+    ...example(
+      () => import('./examples/pie.example').then((m) => m.PieExample),
+      (e) => ({ data: e.data.value() }),
+    ),
   },
   {
     id: 'radial-tree',
@@ -197,12 +294,20 @@ export const charts: ChartDocs[] = [
       {
         name: 'labelMargin',
         type: 'number',
+        range: [0, 300, 5],
         default: '120',
         description: 'Space around the tree for the labels of the outermost nodes.',
       },
       colors,
     ],
-    load: () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
+    mark: { type: 'RadialTreeNode', fields: ['datum', 'label', 'leaf', 'color', 'x', 'y'] },
+    axes: [],
+    recipes: recipes['radial-tree'],
+    attributes: { width: 960, height: 960 },
+    ...example(
+      () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
+      (e) => ({ data: e.data.value() }),
+    ),
   },
   {
     id: 'scatter',
@@ -220,7 +325,14 @@ export const charts: ChartDocs[] = [
         description: 'Any symbol type of d3-shape.',
       },
     ],
-    load: () => import('./examples/scatter.example').then((m) => m.ScatterExample),
+    mark: { type: 'ScatterPoint', fields: ['datum', 'x', 'y'] },
+    axes: ['X', 'Y'],
+    recipes: recipes['scatter'],
+    attributes: { width: 960, height: 500 },
+    ...example(
+      () => import('./examples/scatter.example').then((m) => m.ScatterExample),
+      (e) => ({ data: e.data, symbolType: e.symbol }),
+    ),
   },
   {
     id: 'stacked-bar',
@@ -238,11 +350,22 @@ export const charts: ChartDocs[] = [
       {
         name: 'barPadding',
         type: 'number',
+        range: [0, 0.9, 0.05],
         default: '0.05',
         description: 'Space between bars, as a fraction of their width.',
       },
     ],
-    load: () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
+    mark: {
+      type: 'Bar',
+      fields: ['datum', 'series', 'value', 'color', 'x', 'y', 'width', 'height'],
+    },
+    axes: ['X', 'Y'],
+    recipes: recipes['stacked-bar'],
+    attributes: { width: 960, height: 500, yLabel: 'Population' },
+    ...example(
+      () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
+      (e) => ({ data: e.data.value() }),
+    ),
   },
   {
     id: 'sunburst',
@@ -258,7 +381,28 @@ export const charts: ChartDocs[] = [
       },
       colors,
     ],
-    load: () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
+    mark: {
+      type: 'SunburstArc',
+      fields: [
+        'datum',
+        'node',
+        'value',
+        'color',
+        'path',
+        'centroid',
+        'startAngle',
+        'endAngle',
+        'innerRadius',
+        'outerRadius',
+      ],
+    },
+    axes: [],
+    recipes: recipes['sunburst'],
+    attributes: { width: 960, height: 700 },
+    ...example(
+      () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
+      (e) => ({ data: e.data.value() }),
+    ),
   },
   {
     id: 'treemap',
@@ -275,11 +419,22 @@ export const charts: ChartDocs[] = [
       {
         name: 'innerPadding',
         type: 'number',
+        range: [0, 20, 1],
         default: '1',
         description: 'Space between rectangles.',
       },
       colors,
     ],
-    load: () => import('./examples/treemap.example').then((m) => m.TreemapExample),
+    mark: {
+      type: 'TreemapLeaf',
+      fields: ['datum', 'id', 'group', 'value', 'color', 'x', 'y', 'width', 'height'],
+    },
+    axes: [],
+    recipes: recipes['treemap'],
+    attributes: { width: 960, height: 570 },
+    ...example(
+      () => import('./examples/treemap.example').then((m) => m.TreemapExample),
+      (e) => ({ nodes: e.data.value() }),
+    ),
   },
 ];

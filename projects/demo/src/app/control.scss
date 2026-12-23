@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 12rem;
+}
+
+input[type='range'] {
+  width: 9rem;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+
+output {
+  margin-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.margin {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.25rem 0.5rem;
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  input {
+    width: 3.5rem;
+  }
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  max-width: 12rem;
+  margin-top: 0.25rem;
+}
+
+input[type='color'] {
+  width: 1.75rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
