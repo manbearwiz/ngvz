@@ -11,10 +11,21 @@
   top: var(--bar);
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr);
   gap: 1rem;
   height: calc(100vh - var(--bar));
   padding: 1.5rem;
+}
+
+.stories {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+
+  [aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .chart {
@@ -183,7 +194,7 @@ li {
   .stage {
     grid-area: auto;
     z-index: 1;
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: 50vh;
     padding: 1rem;
     border-bottom: 1px solid var(--border);

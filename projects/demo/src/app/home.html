@@ -1,5 +1,12 @@
 <section class="story" aria-label="Introduction">
   <div class="stage">
+    <div class="stories" role="group" aria-label="Story">
+      @for (item of stories; track item.id) {
+        <button type="button" [attr.aria-pressed]="item === story()" (click)="tell(item)">
+          {{ item.title }}
+        </button>
+      }
+    </div>
     <div class="chart">
       <ng-container [ngComponentOutlet]="component()" />
     </div>
@@ -12,7 +19,7 @@
     </div>
   </div>
   <div class="steps">
-    @for (item of steps; track $index) {
+    @for (item of story().steps; track $index) {
       <article #article [class.current]="step() === $index">
         <div>
           @if ($first) {
@@ -28,7 +35,7 @@
             </p>
           } @else if ($last) {
             <p class="actions">
-              <a class="button primary" routerLink="/charts/solar-system">Open in studio</a>
+              <a class="button primary" [routerLink]="['/charts', story().id]">Open in studio</a>
             </p>
           }
         </div>

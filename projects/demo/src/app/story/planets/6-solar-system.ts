@@ -4,7 +4,7 @@ import { PlotComponent, TooltipComponent } from 'ngvz';
 import { Planet, planets } from './planets';
 
 @Component({
-  selector: 'app-own-step',
+  selector: 'app-solar-system',
   imports: [PlotComponent, TooltipComponent],
   template: `
     <svg ngvzPlot #plot="ngvzPlot" [xScale]="distance">
@@ -96,7 +96,7 @@ import { Planet, planets } from './planets';
     }
   `,
 })
-export class OwnStep {
+export class SolarSystem {
   readonly planets = planets;
   readonly distance = scaleLog().domain([0.15, 32]);
   readonly hovered = signal<Planet | null>(null);

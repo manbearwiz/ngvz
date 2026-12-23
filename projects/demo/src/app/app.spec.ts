@@ -99,6 +99,20 @@ describe('pages', () => {
     );
   });
 
+  it('switches to the other story', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('.chart app-solar-system')).not.toBeNull();
+    const [, other] = page.querySelectorAll<HTMLElement>('.stories button');
+    other.click();
+    harness.detectChanges();
+    expect(other.getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelector('.chart app-mountain-day')).not.toBeNull();
+    expect(page.querySelector('article:last-child a')!.getAttribute('href')).toBe(
+      '/charts/mountain-day',
+    );
+  });
+
   it.each([
     ['/charts/nothing', '/'],
     ['/builder', '/charts/grouped-bar'],

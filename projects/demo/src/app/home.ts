@@ -14,53 +14,12 @@ import {
 import { RouterLink } from '@angular/router';
 import { Example } from './example';
 import { composed, packaged } from './gallery';
-import { PlainStep } from './story/1-plain';
-import { CssStep } from './story/2-css';
-import { MarksStep } from './story/3-marks';
-import { DetailsStep } from './story/4-details';
-import { OwnStep } from './story/5-own';
+import { Story, hike, planets } from './story/stories';
 import { Editor } from './studio/editor';
 import { read } from './studio/source';
 import { transition } from './transition';
 
-const steps = [
-  {
-    file: '5-own',
-    component: OwnStep,
-    title: 'Data visualizations that feel like Angular',
-    text: 'Templates draw marks, CSS handles style, and D3 only does the math. No options objects. This solar system is one short template. Scroll to see how it’s built.',
-  },
-  {
-    file: '1-plain',
-    component: PlainStep,
-    title: 'Start with one element',
-    text: 'Pass your data and get a scatter chart with axes, tooltips, and automatic resizing. Here are the planets plotted by distance from the sun and diameter.',
-  },
-  {
-    file: '2-css',
-    component: CssStep,
-    title: 'Style with CSS',
-    text: 'Charts inherit your page’s font, size, and color-scheme. A few CSS custom properties handle the palette and spacing.',
-  },
-  {
-    file: '3-marks',
-    component: MarksStep,
-    title: 'Draw it your way',
-    text: 'Swap the dots for any SVG you like. It’s fully typed, so you get autocomplete and errors as you write.',
-  },
-  {
-    file: '4-details',
-    component: DetailsStep,
-    title: 'Add labels, ticks, and tooltips',
-    text: 'Every detail is a typed template slot using standard pipes, @if, and bindings. Hover a planet to try the tooltip.',
-  },
-  {
-    file: '5-own',
-    component: OwnStep,
-    title: 'Then invent your own',
-    text: 'Every visualization is built from the same public primitives. D3 runs the math, Angular renders the SVG, and CSS animates the orbits.',
-  },
-];
+const stories = [planets, hike];
 
 @Component({
   selector: 'app-home',
@@ -72,15 +31,21 @@ export class Home {
   protected readonly packaged = packaged;
   protected readonly composed = composed;
 
-  protected readonly steps = steps;
+  protected readonly stories = stories;
+  protected readonly story = signal(planets);
   protected readonly step = signal(0);
-  protected readonly component = computed(() => steps[this.step()].component);
+  protected readonly component = computed(() => this.story().steps[this.step()].component);
 
-  private readonly sources = steps.map(({ file }) => httpResource.text(() => `story/${file}.ts`));
+  /** By the path of the file. */
+  private readonly sources = new Map(
+    stories.flatMap(({ steps }) =>
+      steps.map(({ file }) => [file, httpResource.text(() => `${file}.ts`)]),
+    ),
+  );
   /** The template and styles of the chart that is shown. */
   protected readonly code = computed(() => {
-    const source = this.sources[this.step()];
-    const { template, styles } = read(source.hasValue() ? source.value() : '');
+    const source = this.sources.get(this.story().steps[this.step()].file);
+    const { template, styles } = read(source?.hasValue() ? source.value() : '');
     return styles
       ? `${template}\n\n<style>\n${styles.replace(/^(?=.)/gm, '  ')}\n</style>`
       : template;
@@ -108,14 +73,23 @@ export class Home {
     });
   }
 
+  /** Stays at the same step, as all stories have the same ones. */
+  protected tell(story: Story): void {
+    this.change(() => this.story.set(story));
+  }
+
   private show(step: number): void {
     if (step !== this.step()) {
-      transition(() => {
-        this.step.set(step);
-        return new Promise<void>((resolve) =>
-          afterNextRender(() => resolve(), { injector: this.injector }),
-        );
-      });
+      this.change(() => this.step.set(step));
     }
+  }
+
+  private change(update: () => void): void {
+    transition(() => {
+      update();
+      return new Promise<void>((resolve) =>
+        afterNextRender(() => resolve(), { injector: this.injector }),
+      );
+    });
   }
 }
