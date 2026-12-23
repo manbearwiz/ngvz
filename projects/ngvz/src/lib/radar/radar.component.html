@@ -1,0 +1,96 @@
+<ng-content select="ngvz-legend, [ngvzLegend]">
+  @if (legend().length) {
+    <ngvz-legend [keys]="legend()" />
+  }
+</ng-content>
+
+<svg ngvzPlot [style.--name-length]="nameLength()">
+  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
+    <!-- Marks have their values as a label. -->
+    <g aria-hidden="true">
+      @for (ring of rings(); track ring.value) {
+        <path class="grid" [attr.d]="ring.path"></path>
+      }
+      @for (spoke of spokes(); track spoke.name) {
+        <line class="grid" [attr.x2]="spoke.x" [attr.y2]="spoke.y"></line>
+        <text
+          class="name"
+          [attr.x]="spoke.labelX"
+          [attr.y]="spoke.labelY"
+          [attr.dy]="spoke.dy"
+          [style.text-anchor]="spoke.anchor"
+        >
+          @if (xTickSlot(); as slot) {
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: spoke.name, label: spoke.name }"
+            />
+          } @else {
+            {{ spoke.name }}
+          }
+        </text>
+      }
+    </g>
+
+    @for (shape of marks(); track shape.series) {
+      <g [ngvzChartMark]="shape">
+        @if (!tooltipSlot()) {
+          <title>{{ title(shape) }}</title>
+        }
+        @if (markSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: shape }"
+          />
+        } @else {
+          <g [style.color]="shape.color">
+            <path class="shape" [attr.d]="shape.path"></path>
+            @for (point of shape.points; track point.datum.name) {
+              <circle r="4" [attr.cx]="point.x" [attr.cy]="point.y"></circle>
+            }
+          </g>
+        }
+      </g>
+    }
+
+    <!-- On top of the shapes, or else they would hide the numbers. -->
+    @for (ring of rings(); track ring.value) {
+      <text class="ring" x="-8" dy="0.32em" aria-hidden="true" [attr.y]="ring.y">
+        @if (yTickSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{
+              $implicit: ring.value,
+              label: (ring.value | ngvzCompact),
+            }"
+          />
+        } @else {
+          {{ ring.value | ngvzCompact }}
+        }
+      </text>
+    }
+    @if (labelSlot(); as slot) {
+      @for (shape of marks(); track shape.series) {
+        @let at = labelPosition(shape);
+        <text class="label" dy="0.35em" [attr.x]="at.x" [attr.y]="at.y">
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: shape }"
+          />
+        </text>
+      }
+    }
+    <ng-content />
+  </g>
+</svg>
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
+  }
+}

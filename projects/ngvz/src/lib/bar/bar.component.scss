@@ -1,0 +1,15 @@
+.horizontal {
+  // Fits the longest name, unless that would leave little space for the bars.
+  padding: var(--ngvz-padding, 0.5em 2.5em 2.5em min(calc(var(--name-length) * 1ch + 1.25em), 40%));
+}
+
+.above {
+  text-anchor: middle;
+}
+
+.zero {
+  stroke: currentColor;
+  stroke-opacity: 0.4;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}

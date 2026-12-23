@@ -2,6 +2,7 @@ import { Component, Signal, Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale';
 import { AreaComponent } from './area/area.component';
+import { BarComponent } from './bar/bar.component';
 import { ColorPipe } from './core/color/color';
 import {
   NgvzLabelDirective,
@@ -19,6 +20,7 @@ import { ForceDirectedComponent } from './force-directed/force-directed.componen
 import { HistogramComponent } from './histogram/histogram.component';
 import { LineComponent } from './line/line.component';
 import { PieComponent, PieSlice } from './pie/pie.component';
+import { RadarComponent } from './radar/radar.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
 import { ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
@@ -29,6 +31,7 @@ import { TreemapComponent } from './treemap/treemap.component';
 @Component({
   imports: [
     AreaComponent,
+    BarComponent,
     BubbleComponent,
     ChordComponent,
     ForceDirectedComponent,
@@ -39,6 +42,7 @@ import { TreemapComponent } from './treemap/treemap.component';
     NgvzTooltipDirective,
     NgvzXTickDirective,
     NgvzYTickDirective,
+    RadarComponent,
     RadialTreeComponent,
     ScatterComponent,
     StackedBarComponent,
@@ -55,6 +59,13 @@ import { TreemapComponent } from './treemap/treemap.component';
       >
       <ng-container *ngvzYTick="let value of area">{{ value.toFixed(3) }}</ng-container>
     </ngvz-area>
+    <ngvz-bar #bar [data]="items" (markClick)="clicked($event)">
+      <svg:rect *ngvzMark="let mark of bar" class="custom" [attr.width]="mark.width" />
+      <ng-container *ngvzLabel="let mark of bar">{{ mark.datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of bar">{{ mark.datum.note }}</p>
+      <ng-container *ngvzXTick="let id of bar">id {{ id }}</ng-container>
+      <ng-container *ngvzYTick="let value of bar">{{ value }} kg</ng-container>
+    </ngvz-bar>
     <ngvz-bubble #bubble [nodes]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of bubble" class="custom" [attr.r]="mark.r" />
       <ng-container *ngvzLabel="let mark of bubble">{{ mark.datum.note }}</ng-container>
@@ -91,6 +102,15 @@ import { TreemapComponent } from './treemap/treemap.component';
       >
       <ng-container *ngvzYTick="let value of line">{{ value.toFixed(3) }}</ng-container>
     </ngvz-line>
+    <ngvz-radar #radar [data]="bars" (markClick)="clicked($event)">
+      <svg:path *ngvzMark="let mark of radar" class="custom" [attr.d]="mark.path" />
+      <ng-container *ngvzLabel="let mark of radar">{{ mark.points[0].value }}</ng-container>
+      <p *ngvzTooltip="let mark of radar">{{ mark.series }}</p>
+      <ng-container *ngvzXTick="let name of radar">{{ name.toUpperCase() }}</ng-container>
+      <ng-container *ngvzYTick="let value of radar; let label = label"
+        >{{ value.toFixed(3) }}|{{ label }}</ng-container
+      >
+    </ngvz-radar>
     <ngvz-radial-tree #radial [data]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of radial" class="custom" />
       <ng-container *ngvzLabel="let mark of radial">{{ mark.datum.note }}</ng-container>
@@ -331,12 +351,14 @@ describe('slots', () => {
 describe('every other chart', () => {
   it.each([
     ['area', ['one', 'two', '1000|:01', '2.000'], 2, 'a'],
+    ['bar', ['one', 'two', 'id a', '2 kg'], 2, 'one'],
     ['bubble', ['one', 'two'], 2, 'one'],
     // Two arcs with a label, and three ribbons without.
     ['chord', ['3', '7'], 5, 'arc'],
     ['force-directed', ['one', 'two'], 2, 'one'],
     ['histogram', ['2', '1', '1.000'], 2, '1.0'],
     ['line', ['one', 'two', '1000|:01', '2.000'], 2, 'a'],
+    ['radar', ['2', 'ONE', '2.000|2'], 1, 'a'],
     ['radial-tree', ['one', 'two'], 2, 'a'],
     ['scatter', ['one', 'two', '0.200'], 2, 'one'],
     ['stacked-bar', ['2', 'ONE', '2.000'], 1, 'a'],
@@ -397,6 +419,37 @@ describe('marks of a series', () => {
       centroid: [200, 50],
     });
     expect(b).toMatchObject({ path: null, points: [], centroid: null });
+  });
+});
+
+describe('labels of negative bars', () => {
+  @Component({
+    imports: [BarComponent, NgvzLabelDirective],
+    template: `
+      <ngvz-bar #bars [data]="data" [horizontal]="horizontal()">
+        <ng-container *ngvzLabel="let bar of bars">{{ bar.value }}</ng-container>
+      </ngvz-bar>
+    `,
+  })
+  class NegativeHost {
+    readonly data = [
+      { id: 'a', value: -3 },
+      { id: 'b', value: 1 },
+    ];
+    readonly horizontal = signal(false);
+  }
+
+  it('are across the zero line, away from the names', () => {
+    const fixture = TestBed.createComponent(NegativeHost);
+    const label = (name: string) => {
+      fixture.detectChanges();
+      const [mark] = (fixture.nativeElement as HTMLElement).querySelectorAll('g[role="img"]');
+      return Number(mark.querySelector('text')!.getAttribute(name));
+    };
+    expect(label('y')).toBe(-4);
+    fixture.componentInstance.horizontal.set(true);
+    // The bar is three quarters of the width.
+    expect(label('x')).toBeCloseTo(304);
   });
 });
 

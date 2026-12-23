@@ -1,18 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
+import { Component, computed } from '@angular/core';
 import { extent } from 'd3-array';
-import { ScaleLinear, scaleLinear } from 'd3-scale';
-import { CurveFactory, curveLinear, line } from 'd3-shape';
+import { scaleLinear } from 'd3-scale';
+import { line } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
-import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY } from '../core/scale';
+import { NgvzChart } from '../core/chart/chart';
+import { CrosshairComponent } from '../core/chart/crosshair.component';
+import { NgvzSeriesChart } from '../core/chart/series-chart';
+import { fitY } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
-import { SeriesXScale, seriesKeys, seriesValue, seriesXScale, sortByX } from '../core/series';
+import { seriesValue } from '../core/series';
 import { SeriesDatum } from '../core/types';
 
 /** A value of a line. */
@@ -42,6 +44,7 @@ export interface LineMark<T extends SeriesDatum = SeriesDatum> {
     AxisComponent,
     ChartMarkDirective,
     CompactPipe,
+    CrosshairComponent,
     LegendComponent,
     NgTemplateOutlet,
     PlotComponent,
@@ -49,37 +52,17 @@ export interface LineMark<T extends SeriesDatum = SeriesDatum> {
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: LineComponent }],
   templateUrl: './line.component.html',
-  styleUrls: ['../core/chart/chart.scss', './line.component.scss'],
+  styleUrls: [
+    '../core/chart/chart.scss',
+    '../core/chart/series-chart.scss',
+    './line.component.scss',
+  ],
 })
-export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzXYChart<
+export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeriesChart<
   LineMark<T>,
-  SeriesXScale,
-  ScaleLinear<number, number>
+  T
 > {
-  /** Drawn in the order of `x`, on a time scale if `x` is a `Date`. */
-  readonly data = input.required<readonly T[] | null | undefined>();
-  /** Any d3-shape curve. */
-  readonly curve = input<CurveFactory>(curveLinear);
-  /** Whether to show dates in UTC instead of local time. */
-  readonly utc = input(false, { transform: booleanAttribute });
-
-  private readonly colorScale = inject(OrdinalColorScale);
-
-  /** Names of the series. */
-  private readonly series = computed(() => {
-    const keys = seriesKeys(this.data() ?? []);
-    // In this order, whatever the order that the template asks for them.
-    keys.forEach((key) => this.colorScale.color(key));
-    return keys;
-  });
-
-  /** Names of the series in the legend. A single series doesn't need one. */
   readonly legend = computed(() => (this.series().length > 1 ? this.series() : []));
-
-  readonly xScale = computed(() => {
-    const data = this.data();
-    return data?.length ? fitX(seriesXScale(data, this.utc()), this.width()) : null;
-  });
 
   readonly yScale = computed(() => {
     const data = this.data();
@@ -98,7 +81,7 @@ export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzXYCh
     if (!x || !y) {
       return [];
     }
-    const sorted = sortByX(this.data() ?? []);
+    const sorted = this.sorted();
     const isPoint = (point: LinePoint<T> | null): point is LinePoint<T> => !!point;
     const path = line<LinePoint<T> | null>()
       .defined(isPoint)

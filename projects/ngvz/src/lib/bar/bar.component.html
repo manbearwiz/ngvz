@@ -1,0 +1,74 @@
+<svg
+  ngvzPlot
+  [class.horizontal]="horizontal()"
+  [style.--name-length]="nameLength()"
+  [xScale]="xScale()"
+  [yScale]="yScale()"
+>
+  <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
+
+  @for (bar of marks(); track bar.datum.id) {
+    <g [ngvzChartMark]="bar" [attr.transform]="`translate(${bar.x}, ${bar.y})`">
+      @if (!tooltipSlot()) {
+        <title>{{ title(bar) }}</title>
+      }
+      @if (markSlot(); as slot) {
+        <ng-container
+          [ngTemplateOutlet]="slot.template"
+          [ngTemplateOutletContext]="{ $implicit: bar }"
+        />
+      } @else {
+        <rect [attr.width]="bar.width" [attr.height]="bar.height" [style.fill]="bar.color"></rect>
+      }
+      @if (labelSlot(); as slot) {
+        <!-- For negative values, this is across the zero line, where their names can't be. -->
+        <text
+          [class.above]="!horizontal()"
+          [attr.x]="horizontal() ? bar.width + 4 : bar.width / 2"
+          [attr.y]="horizontal() ? bar.height / 2 : -4"
+          [attr.dy]="horizontal() ? '0.32em' : null"
+        >
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: bar }"
+          />
+        </text>
+      }
+    </g>
+  }
+
+  <!-- The names have no ticks, because every bar is one. -->
+  <g
+    ngvzAxis="bottom"
+    class="no-domain"
+    [tickSize]="horizontal() ? 6 : 0"
+    [tickPadding]="horizontal() ? 3 : 9"
+    [tickTemplate]="xTickSlot()?.template ?? compact"
+  ></g>
+  <g
+    ngvzAxis="left"
+    class="no-domain"
+    [tickSize]="horizontal() ? 0 : 6"
+    [tickPadding]="horizontal() ? 9 : 3"
+    [tickTemplate]="yTickSlot()?.template ?? compact"
+  ></g>
+  @if (marks().length) {
+    @if (horizontal()) {
+      <line class="zero" [attr.x1]="x(0)" [attr.x2]="x(0)" [attr.y2]="height()"></line>
+    } @else {
+      <line class="zero" [attr.x2]="width()" [attr.y1]="y(0)" [attr.y2]="y(0)"></line>
+    }
+  }
+  <ng-content />
+</svg>
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
+  }
+}
