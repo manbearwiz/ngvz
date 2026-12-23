@@ -44,6 +44,13 @@ const made: Recipe[] = [
     load: () => import('./story/daylight/6-daylight').then((m) => m.Daylight),
   },
   {
+    file: 'story/air/6-carbon-dioxide',
+    title: 'Carbon dioxide',
+    description:
+      'One line for each year since 1958. CSS shades them by age and draws them in order.',
+    load: () => import('./story/air/6-carbon-dioxide').then((m) => m.CarbonDioxide),
+  },
+  {
     file: 'examples/bar-race.example',
     title: 'Bar chart race',
     description:
