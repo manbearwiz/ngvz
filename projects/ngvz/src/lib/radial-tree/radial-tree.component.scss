@@ -1,23 +1,18 @@
-:host {
-  display: block;
-}
-
+// The labels of the outermost nodes are in the padding.
 svg {
-  max-width: 100%;
-  height: auto;
+  aspect-ratio: 1;
+  padding: var(--ngvz-padding, 10em);
 }
 
 path {
   fill: none;
   stroke: currentColor;
   stroke-opacity: 0.3;
-  stroke-width: 1.5px;
+  stroke-width: 1.5;
 }
 
 text {
-  fill: currentColor;
-  stroke: var(--ngvz-background, #fff);
-  stroke-width: 2px;
+  stroke: var(--ngvz-background, Canvas);
+  stroke-width: 2;
   paint-order: stroke;
-  font-size: 10px;
 }

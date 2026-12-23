@@ -6,7 +6,7 @@ import { languages } from './data';
   selector: 'app-bubble-slots',
   imports: [BubbleComponent, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective],
   template: `
-    <ngvz-bubble #bubble width="400" height="400" [nodes]="languages">
+    <ngvz-bubble #bubble [nodes]="languages">
       <svg:g *ngvzMark="let mark of bubble">
         <circle [attr.r]="mark.r" fill="none" stroke-width="2" [style.stroke]="mark.color" />
         <circle [attr.r]="mark.r - 4" [style.fill]="mark.color" />

@@ -11,7 +11,7 @@ import { disk } from './data';
   selector: 'app-treemap-slots',
   imports: [NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective, TreemapComponent],
   template: `
-    <ngvz-treemap #chart width="480" height="300" [nodes]="disk" [innerPadding]="4">
+    <ngvz-treemap #chart [nodes]="disk" [innerPadding]="4">
       <svg:rect
         *ngvzMark="let leaf of chart"
         rx="8"

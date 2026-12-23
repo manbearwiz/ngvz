@@ -6,7 +6,7 @@ import { languages } from './data';
   selector: 'app-bubble-css',
   imports: [BubbleComponent, NgvzMarkDirective],
   template: `
-    <ngvz-bubble #chart width="400" height="400" [nodes]="languages">
+    <ngvz-bubble #chart [nodes]="languages">
       <svg:circle
         *ngvzMark="let mark of chart"
         class="mark"
@@ -18,11 +18,14 @@ import { languages } from './data';
   styles: `
     ngvz-bubble {
       --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
+      --ngvz-color-2: #fda4af;
+      --ngvz-color-3: #fde047;
+      --ngvz-color-4: #86efac;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;
       color: #e0e7ff; /* axes, lines and labels next to the marks */
-      fill: #1e1b4b; /* labels on the marks */
     }
 
     /* Elements in a slot are your own, so your styles apply to them. */

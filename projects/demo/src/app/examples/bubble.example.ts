@@ -5,7 +5,7 @@ import { BubbleComponent, BubbleDatum } from 'ngvz';
 @Component({
   selector: 'app-bubble-example',
   imports: [BubbleComponent],
-  template: `<ngvz-bubble width="960" height="960" [nodes]="nodes.value()" />`,
+  template: `<ngvz-bubble [nodes]="nodes.value()" />`,
 })
 export class BubbleExample {
   readonly nodes = httpResource(() => 'data/flare-flat.json', {

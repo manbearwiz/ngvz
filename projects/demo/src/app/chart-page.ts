@@ -20,7 +20,7 @@ export class ChartPage {
     source: this.chart,
     computation: () => ({}),
   });
-  /** Changes when an input goes back to its default, which takes a new chart. */
+  /** Changes when the inputs go back to their defaults, which takes a new chart. */
   protected readonly generation = signal({});
   protected readonly changed = computed(() => Object.keys(this.overrides()).length > 0);
 
@@ -30,14 +30,7 @@ export class ChartPage {
   );
 
   protected set(name: string, value: unknown): void {
-    if (value !== undefined) {
-      this.overrides.update((overrides) => ({ ...overrides, [name]: value }));
-      return;
-    }
-    this.overrides.update((overrides) =>
-      Object.fromEntries(Object.entries(overrides).filter(([key]) => key !== name)),
-    );
-    this.generation.set({});
+    this.overrides.update((overrides) => ({ ...overrides, [name]: value }));
   }
 
   protected reset(): void {

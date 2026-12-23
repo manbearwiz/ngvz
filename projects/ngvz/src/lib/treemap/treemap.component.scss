@@ -1,12 +1,7 @@
-:host {
-  display: block;
-}
-
 svg {
-  max-width: 100%;
-  height: auto;
+  padding: var(--ngvz-padding, 0);
 }
 
-text {
-  font-size: 10px;
+.on-mark {
+  text-anchor: start;
 }

@@ -2,9 +2,10 @@
 <p>{{ chart().summary }}</p>
 
 <section>
-  <div class="live">
+  <figure class="live">
+    <figcaption>{{ chart().caption }}</figcaption>
     <app-playground [chart]="chart()" [overrides]="overrides()" [generation]="generation()" />
-  </div>
+  </figure>
 
   <h2>Inputs</h2>
   <p>
@@ -58,6 +59,45 @@
   <pre><code>{{ code }}</code></pre>
 }
 
+<h2>Style</h2>
+<p>The size, spacing, font and colors of a chart are CSS, on the chart or anywhere above it.</p>
+<div class="table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Property</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>width</code>, <code>height</code> and <code>aspect-ratio</code></th>
+        <td>Size of the chart. By default, it is as wide as its container.</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>color</code> and <code>font</code></th>
+        <td>Text and axes. The text inside of marks has its own color.</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>--ngvz-color-1</code>, <code>--ngvz-color-2</code> and so on</th>
+        <td>Colors of the marks, in the order in which their keys appear in the data.</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>--ngvz-padding</code></th>
+        <td>Space around the plotting area, such as for axes and labels.</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>--ngvz-background</code></th>
+        <td>Lines between marks, and the tooltip. Should match the background of the chart.</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>--ngvz-mark-text</code></th>
+        <td>Text inside of marks.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 <h2>Customize</h2>
 <p>
   Slots are templates that replace a part of the chart. They get their type from a reference to the
@@ -105,6 +145,17 @@
           <td>Text for the ticks of the {{ axis.toLowerCase() }} axis.</td>
         </tr>
       }
+      <tr>
+        <th scope="row">Other content</th>
+        <td>SVG</td>
+        <td>
+          Drawn in the plot, with the prefix <code>svg:</code>. The chart has the signals
+          <code>width()</code> and <code>height()</code> of the plotting area
+          @if (chart().axes.length) {
+            , and the positions <code>x(value)</code> and <code>y(value)</code>
+          }
+        </td>
+      </tr>
       <tr>
         <th scope="row"><code>(markClick)</code></th>
         <td>

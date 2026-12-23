@@ -5,7 +5,7 @@ import { RadialTreeComponent, RadialTreeDatum } from 'ngvz';
 @Component({
   selector: 'app-radial-tree-example',
   imports: [RadialTreeComponent],
-  template: `<ngvz-radial-tree width="960" height="960" [data]="data.value()" />`,
+  template: `<ngvz-radial-tree [data]="data.value()" />`,
 })
 export class RadialTreeExample {
   readonly data = httpResource<RadialTreeDatum[]>(() => 'data/flare-flat.json');

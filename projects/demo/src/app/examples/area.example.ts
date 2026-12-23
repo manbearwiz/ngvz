@@ -6,20 +6,9 @@ import { AreaComponent, SeriesDatum } from 'ngvz';
 @Component({
   selector: 'app-area-example',
   imports: [AreaComponent],
-  template: `<ngvz-area
-    width="960"
-    height="500"
-    [data]="unemployed.value()"
-    [margin]="margin"
-    yLabel="Unemployed people"
-    stacked
-    utc
-  />`,
+  template: `<ngvz-area [data]="unemployed.value()" stacked utc />`,
 })
 export class AreaExample {
-  // Fits the names of the industries in the legend.
-  readonly margin = { top: 20, right: 170, bottom: 30, left: 40 };
-
   readonly unemployed = httpResource(() => 'data/industry-unemployment.json', {
     parse: (json): SeriesDatum[] =>
       (json as { date: string; [industry: string]: string | number }[]).map(

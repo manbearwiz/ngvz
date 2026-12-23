@@ -1,13 +1,19 @@
-<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
-  <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+<svg ngvzPlot>
+  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
     @for (slice of marks(); track slice.datum.id) {
-      <g [ngvz-mark]="slice" [chart]="this">
-        <path [attr.d]="slice.path" [style.fill]="slice.color">
-          @if (!tooltipSlot()) {
-            <title>{{ title(slice) }}</title>
-          }
-        </path>
-        <text ngvzTransform [translate]="slice.centroid" dy="0.35em">
+      <g [ngvzChartMark]="slice">
+        @if (!tooltipSlot()) {
+          <title>{{ title(slice) }}</title>
+        }
+        @if (markSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: slice }"
+          />
+        } @else {
+          <path [attr.d]="slice.path" [style.fill]="slice.color"></path>
+        }
+        <text class="on-mark" [attr.transform]="`translate(${slice.centroid})`" dy="0.35em">
           @if (labelSlot(); as slot) {
             <ng-container
               [ngTemplateOutlet]="slot.template"
@@ -19,8 +25,17 @@
         </text>
       </g>
     }
+    <ng-content />
   </g>
 </svg>
-@if (tooltipSlot() && hover()) {
-  <ngvz-tooltip [chart]="this" />
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
+  }
 }

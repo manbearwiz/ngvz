@@ -31,5 +31,5 @@ export class RecipeView {
     loader: ({ params }) => params.load(),
   });
 
-  protected readonly source = httpResource.text(() => `recipes/${this.recipe().file}.ts`);
+  protected readonly source = httpResource.text(() => `${this.recipe().file}.ts`);
 }

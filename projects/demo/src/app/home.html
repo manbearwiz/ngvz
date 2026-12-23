@@ -1,7 +1,11 @@
 <h1>ngvz</h1>
 <p>
-  Data visualizations built with and for Angular. Templates, bindings and directives draw the SVG;
-  D3 only does the math.
+  Data visualizations built with and for Angular. You make them like the rest of your app: templates
+  draw the marks, HTML does the layout, and CSS the styling. D3 only does the math.
+</p>
+
+<p>
+  New here? <a routerLink="/builder">Make a chart by clicking</a>, and copy the code to your app.
 </p>
 
 <h2>Get started</h2>
@@ -33,16 +37,18 @@
   your data through a reference to the chart, and outputs report which mark is clicked or hovered:
 </p>
 <pre><code>{{ slots }}</code></pre>
-<p>
-  Every chart has live recipes on its page. If none of them fits, you can
-  <a routerLink="/build-your-own">build your own chart</a> from the same parts.
-</p>
+<p>Every chart has live recipes on its page.</p>
 
-<h2>Theming</h2>
+<h2>Styling</h2>
 <p>
-  Charts scale down to the width of their container. Pass <code>colors</code> to a single chart, or
-  provide a palette for all of them:
+  Charts are as large as CSS says, and as wide as their container by default. They use the font and
+  text color of the page, and custom properties for the colors of the marks:
 </p>
-<pre><code>{{ palette }}</code></pre>
-<p>Axes and labels follow the text color, and separators follow a custom property:</p>
 <pre><code>{{ css }}</code></pre>
+
+<h2>Building your own</h2>
+<p>
+  If none of the charts fits, <a routerLink="/build-your-own">build your own</a> from the same
+  parts, in your own template:
+</p>
+<pre><code>{{ plot }}</code></pre>

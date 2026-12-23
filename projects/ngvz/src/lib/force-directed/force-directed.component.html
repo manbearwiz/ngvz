@@ -1,20 +1,26 @@
-<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
-  @for (link of graph().links; track link) {
-    <line
-      [attr.x1]="link.source.x"
-      [attr.y1]="link.source.y"
-      [attr.x2]="link.target.x"
-      [attr.y2]="link.target.y"
-    ></line>
-  }
-  @for (node of marks(); track node.datum.id) {
-    <g [ngvz-mark]="node" [chart]="this" ngvzTransform [translateX]="node.x" [translateY]="node.y">
-      <circle r="5" [style.fill]="node.color">
+<svg ngvzPlot>
+  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
+    @for (link of graph().links; track link) {
+      <line
+        [attr.x1]="link.source.x"
+        [attr.y1]="link.source.y"
+        [attr.x2]="link.target.x"
+        [attr.y2]="link.target.y"
+      ></line>
+    }
+    @for (node of marks(); track node.datum.id) {
+      <g [ngvzChartMark]="node" [attr.transform]="`translate(${node.x}, ${node.y})`">
         @if (!tooltipSlot()) {
           <title>{{ title(node) }}</title>
         }
-      </circle>
-      <ng-container ngProjectAs="text">
+        @if (markSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: node }"
+          />
+        } @else {
+          <circle r="5" [style.fill]="node.color"></circle>
+        }
         @if (labelSlot(); as slot) {
           <text x="8" dy="0.32em">
             <ng-container
@@ -23,10 +29,19 @@
             />
           </text>
         }
-      </ng-container>
-    </g>
-  }
+      </g>
+    }
+    <ng-content />
+  </g>
 </svg>
-@if (tooltipSlot() && hover()) {
-  <ngvz-tooltip [chart]="this" />
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
+  }
 }

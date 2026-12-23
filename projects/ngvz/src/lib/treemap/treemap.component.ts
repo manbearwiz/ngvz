@@ -1,13 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { hierarchy, treemap, treemapResquarify } from 'd3-hierarchy';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { ClipPathToDirective } from '../core/clip-path-to/clip-path-to.directive';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 import { SplitPascalCasePipe } from '../core/split-pascal-case/split-pascal-case.pipe';
-import { TransformDirective } from '../core/transform/transform.directive';
+import { uniqueId } from '../core/unique-id';
 import { TreeNode, isBranchNode, isLeafNode } from '../core/types';
 
 /** A mark of the treemap. */
@@ -28,23 +28,21 @@ export interface TreemapLeaf {
 @Component({
   selector: 'ngvz-treemap',
   imports: [
-    ClipPathToDirective,
-    MarkComponent,
+    ChartMarkDirective,
     NgTemplateOutlet,
-    TooltipComponent,
+    PlotComponent,
     SplitPascalCasePipe,
-    TransformDirective,
+    TooltipComponent,
   ],
-  providers: [OrdinalColorScale],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: TreemapComponent }],
   templateUrl: './treemap.component.html',
-  styleUrl: './treemap.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './treemap.component.scss'],
 })
 export class TreemapComponent extends NgvzChart<TreemapLeaf> {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly nodes = input.required<TreeNode | null | undefined>();
   readonly innerPadding = input(1);
-  readonly colors = input<readonly string[]>();
+
+  protected readonly clipId = uniqueId('clip');
 
   private readonly colorScale = inject(OrdinalColorScale);
 
@@ -74,7 +72,7 @@ export class TreemapComponent extends NgvzChart<TreemapLeaf> {
           id: path.join('.'),
           group,
           value: leaf.value ?? 0,
-          color: this.colorScale.color(group, this.colors()),
+          color: this.colorScale.color(group),
           x: leaf.x0,
           y: leaf.y0,
           width: leaf.x1 - leaf.x0,

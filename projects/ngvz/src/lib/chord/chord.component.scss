@@ -1,25 +1,13 @@
-:host {
-  display: block;
-}
-
 svg {
-  max-width: 100%;
-  height: auto;
-}
-
-text {
-  fill: currentColor;
-  font: 10px sans-serif;
+  aspect-ratio: 1;
+  padding: var(--ngvz-padding, 4em);
 }
 
 line {
   stroke: currentColor;
+  stroke-opacity: 0.4;
 }
 
 .ribbons {
   fill-opacity: 0.67;
-}
-
-.label {
-  text-anchor: middle;
 }

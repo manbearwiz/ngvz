@@ -1,23 +1,13 @@
-:host {
-  display: block;
-}
-
 svg {
-  max-width: 100%;
-  height: auto;
+  padding: var(--ngvz-padding, 0);
 }
 
 line {
-  stroke: #999;
-  stroke-opacity: 0.6;
+  stroke: currentColor;
+  stroke-opacity: 0.3;
 }
 
 circle {
-  stroke: var(--ngvz-background, #fff);
-  stroke-width: 1.5px;
-}
-
-text {
-  fill: currentColor;
-  font: 10px sans-serif;
+  stroke: var(--ngvz-background, Canvas);
+  stroke-width: 1.5;
 }

@@ -1,29 +1,16 @@
-:host {
-  display: block;
-}
-
-svg {
-  max-width: 100%;
-  height: auto;
-}
-
-text {
-  fill: currentColor;
-  font: 10px sans-serif;
-}
-
-.label {
-  font-weight: bold;
-}
-
-.line {
+.line,
+.target {
   fill: none;
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-// Above the end of the line, because the legend is next to it.
+.target {
+  stroke: transparent;
+  stroke-width: 12;
+}
+
 .end {
   text-anchor: end;
 }

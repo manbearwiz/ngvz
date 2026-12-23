@@ -17,7 +17,7 @@ import { disk } from './data';
       />
       {{ size() }} GB
     </label>
-    <ngvz-treemap width="480" height="300" [nodes]="data()" />
+    <ngvz-treemap [nodes]="data()" />
   `,
 })
 export class TreemapUpdate {

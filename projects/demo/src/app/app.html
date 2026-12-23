@@ -1,5 +1,6 @@
 <nav aria-label="Main">
   <a class="brand" routerLink="/">ngvz</a>
+  <a routerLink="/builder" routerLinkActive="active" ariaCurrentWhenActive="page">Chart builder</a>
   @for (chart of charts; track chart.id) {
     <a
       [routerLink]="['/charts', chart.id]"

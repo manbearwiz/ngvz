@@ -12,14 +12,7 @@ import { cities, moves } from './data';
   selector: 'app-chord-slots',
   imports: [ChordComponent, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective],
   template: `
-    <ngvz-chord
-      #chord
-      width="400"
-      height="400"
-      [data]="moves"
-      [tickStep]="10"
-      (markHover)="hovered.set($event)"
-    >
+    <ngvz-chord #chord [data]="moves" [tickStep]="10" (markHover)="hovered.set($event)">
       <svg:path
         *ngvzMark="let mark of chord"
         [attr.d]="mark.path"

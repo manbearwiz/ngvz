@@ -7,7 +7,7 @@ import { moves } from './data';
   imports: [ChordComponent],
   template: `
     <button type="button" (click)="randomize()">Randomize</button>
-    <ngvz-chord width="400" height="400" [data]="data()" [tickStep]="10" />
+    <ngvz-chord [data]="data()" [tickStep]="10" />
   `,
 })
 export class ChordUpdate {

@@ -1,25 +1,30 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { scaleBand, scaleLinear, scaleTime, scaleUtc } from 'd3-scale';
-import { AxisComponent, AxisPosition, AxisScale, NgvzTickDirective } from './axis.component';
+import { scaleBand, scaleLinear, scaleLog, scaleTime, scaleUtc } from 'd3-scale';
+import { NgvzXTickDirective, NgvzYTickDirective } from '../core/chart/slots';
+import { PlotScale } from '../core/scale';
+import { PlotComponent } from '../plot/plot.component';
+import { AxisComponent, AxisPosition } from './axis.component';
 
+// The plotting area is 640 by 400, because jsdom has no layout.
 @Component({
-  imports: [AxisComponent, NgvzTickDirective],
+  imports: [AxisComponent, NgvzXTickDirective, NgvzYTickDirective, PlotComponent],
   template: `
-    <svg>
-      <g class="plain" ngvz-axis [scale]="scale()" [position]="position()"></g>
-      <g class="custom" ngvz-axis [scale]="scale()" position="left">
-        <ng-container *ngvzTick="let tick">{{ tick }}%</ng-container>
+    <svg ngvzPlot #plot="ngvzPlot" [xScale]="scale()" [yScale]="scale()">
+      <g class="plain" [ngvzAxis]="position()"></g>
+      <g class="custom" ngvzAxis="bottom">
+        <ng-container *ngvzXTick="let tick of plot">{{ tick }}%</ng-container>
       </g>
-      <g class="formatted" ngvz-axis [scale]="scale()" [tickFormat]="format" position="left"></g>
-      <g class="counted" ngvz-axis [scale]="scale()" [tickCount]="2" position="bottom"></g>
+      <g class="custom-y" ngvzAxis="left">
+        <ng-container *ngvzYTick="let tick of plot; let label = label">{{ label }}!</ng-container>
+      </g>
+      <g class="counted" ngvzAxis="bottom" [tickCount]="2"></g>
     </svg>
   `,
 })
 class Host {
-  readonly scale = signal<AxisScale>(scaleLinear().domain([0, 0.4]).range([0, 100]));
+  readonly scale = signal<PlotScale | null>(scaleLinear().domain([0, 0.4]));
   readonly position = signal<AxisPosition>('bottom');
-  readonly format = (value: number) => `#${value}`;
 }
 
 function setup() {
@@ -40,11 +45,11 @@ describe('AxisComponent', () => {
 
   it('centers the ticks of a band scale', () => {
     const { fixture, host, all } = setup();
-    host.scale.set(scaleBand().domain(['a', 'b']).range([0, 100]));
+    host.scale.set(scaleBand().domain(['a', 'b']));
     fixture.detectChanges();
     expect(all('.plain .tick').map((e) => e.getAttribute('transform'))).toEqual([
-      'translate(25, 0)',
-      'translate(75, 0)',
+      'translate(160, 0)',
+      'translate(480, 0)',
     ]);
   });
 
@@ -53,41 +58,31 @@ describe('AxisComponent', () => {
     const labels = () => all('.plain .tick').map((e) => e.textContent!.trim());
     const expected = ['2025', 'February', 'March', 'April'];
 
-    host.scale.set(scaleUtc([Date.UTC(2025, 0), Date.UTC(2026, 0)], [0, 100]));
+    host.scale.set(scaleUtc().domain([Date.UTC(2025, 0), Date.UTC(2026, 0)]));
     fixture.detectChanges();
     expect(labels()).toEqual(expect.arrayContaining(expected));
 
-    host.scale.set(scaleTime([new Date(2025, 0), new Date(2026, 0)], [0, 100]));
+    host.scale.set(scaleTime().domain([new Date(2025, 0), new Date(2026, 0)]));
     fixture.detectChanges();
     expect(labels()).toEqual(expect.arrayContaining(expected));
   });
 
   it('passes dates to custom ticks', () => {
     const { fixture, host, all } = setup();
-    const scale = scaleUtc([Date.UTC(2020, 0), Date.UTC(2025, 0)], [0, 100]);
+    const scale = scaleUtc().domain([Date.UTC(2020, 0), Date.UTC(2025, 0)]);
     host.scale.set(scale);
     fixture.detectChanges();
-    expect(all('.custom .tick')[0].textContent!.trim()).toBe(`${scale.ticks()[0]}%`);
-  });
-
-  it('formats numbers like asked to, but not dates', () => {
-    const { fixture, host, all } = setup();
-    const label = () => all('.formatted .tick')[0].textContent!.trim();
-    expect(label()).toBe('#0');
-
-    host.scale.set(scaleUtc([Date.UTC(2020, 0), Date.UTC(2025, 0)], [0, 100]));
-    fixture.detectChanges();
-    expect(label()).toBe('2020');
+    expect(all('.custom .tick')[0].textContent!.trim()).toBe(`${scale.ticks(8)[0]}%`);
   });
 
   it('keeps the elements of dates that are still shown', () => {
     const { fixture, host, all } = setup();
     const domain = [Date.UTC(2020, 0), Date.UTC(2025, 0)];
-    host.scale.set(scaleUtc(domain, [0, 100]));
+    host.scale.set(scaleUtc().domain(domain));
     fixture.detectChanges();
     const before = all('.plain .tick');
 
-    host.scale.set(scaleUtc(domain, [0, 200]));
+    host.scale.set(scaleUtc().domain([domain[0], domain[1] + 1000]));
     fixture.detectChanges();
     expect(all('.plain .tick')).toEqual(before);
   });
@@ -96,7 +91,7 @@ describe('AxisComponent', () => {
     const { fixture, host, all } = setup();
     expect(all('.counted .tick')).toHaveLength(3);
 
-    host.scale.set(scaleUtc([Date.UTC(2020, 0), Date.UTC(2024, 0)], [0, 100]));
+    host.scale.set(scaleUtc().domain([Date.UTC(2020, 0), Date.UTC(2024, 0)]));
     fixture.detectChanges();
     expect(all('.counted .tick')).toHaveLength(3);
   });
@@ -114,6 +109,40 @@ describe('AxisComponent', () => {
   });
 
   it('renders custom ticks', () => {
-    expect(setup().all('.custom .tick')[0].textContent!.trim()).toBe('0%');
+    const { all } = setup();
+    expect(all('.custom .tick')[0].textContent!.trim()).toBe('0%');
+    expect(all('.custom-y .tick')[0].textContent!.trim()).toBe('0.00!');
+  });
+
+  it('is on its side of the plot', () => {
+    const { fixture, host, all } = setup();
+    const transform = () => all('.plain')[0].getAttribute('transform');
+    expect(transform()).toBe('translate(0, 400)');
+    host.position.set('right');
+    fixture.detectChanges();
+    expect(transform()).toBe('translate(640, 0)');
+    host.position.set('left');
+    fixture.detectChanges();
+    expect(transform()).toBeNull();
+  });
+
+  it('leaves out categories whose labels would overlap', () => {
+    const { fixture, host, all } = setup();
+    const names = Array.from({ length: 100 }, (_, i) => `name ${i}`);
+    host.scale.set(scaleBand().domain(names));
+    fixture.detectChanges();
+    const shown = all('.plain .tick').map((e) => e.textContent!.trim());
+    expect(shown.length).toBeLessThan(15);
+    expect(shown.slice(0, 2)).toEqual(['name 0', 'name 9']);
+  });
+
+  it('supports other continuous scales, and none at all', () => {
+    const { fixture, host, all } = setup();
+    host.scale.set(scaleLog().domain([1, 1000]));
+    fixture.detectChanges();
+    expect(all('.plain .tick').length).toBeGreaterThan(3);
+    host.scale.set(null);
+    fixture.detectChanges();
+    expect(all('.tick, path[d]')).toEqual([]);
   });
 });

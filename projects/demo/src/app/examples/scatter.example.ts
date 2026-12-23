@@ -7,7 +7,7 @@ import { Coordinates, ScatterComponent } from 'ngvz';
 @Component({
   selector: 'app-scatter-example',
   imports: [ScatterComponent],
-  template: `<ngvz-scatter width="960" height="500" [data]="cars.value()" [symbolType]="symbol" />`,
+  template: `<ngvz-scatter [data]="cars.value()" [symbolType]="symbol" />`,
 })
 export class ScatterExample {
   readonly symbol = symbolCircle;

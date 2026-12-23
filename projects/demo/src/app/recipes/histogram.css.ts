@@ -6,7 +6,7 @@ import { times } from './data';
   selector: 'app-histogram-css',
   imports: [HistogramComponent, NgvzMarkDirective],
   template: `
-    <ngvz-histogram #chart width="480" height="300" [data]="times" [bins]="10">
+    <ngvz-histogram #chart [data]="times" [bins]="10">
       <svg:rect
         *ngvzMark="let mark of chart"
         class="mark"
@@ -18,6 +18,7 @@ import { times } from './data';
   styles: `
     ngvz-histogram {
       --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;
@@ -26,7 +27,7 @@ import { times } from './data';
 
     /* Elements in a slot are your own, so your styles apply to them. */
     .mark {
-      fill: #7dd3fc;
+      fill: var(--ngvz-color-1);
       stroke: #1e1b4b;
       stroke-width: 2px;
       transition: filter 0.2s;

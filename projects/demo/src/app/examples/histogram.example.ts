@@ -6,7 +6,7 @@ import { HistogramComponent } from 'ngvz';
 @Component({
   selector: 'app-histogram-example',
   imports: [HistogramComponent],
-  template: `<ngvz-histogram width="960" height="500" [data]="rates.value()" />`,
+  template: `<ngvz-histogram [data]="rates.value()" />`,
 })
 export class HistogramExample {
   readonly rates = httpResource<number[]>(() => 'data/unemployment.json');

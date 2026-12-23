@@ -16,7 +16,7 @@ import { fruits } from './data';
         (input)="setApples(apples.valueAsNumber)"
       />
     </label>
-    <ngvz-pie width="400" height="400" [data]="data()" />
+    <ngvz-pie [data]="data()" />
   `,
 })
 export class PieUpdate {

@@ -1,43 +1,42 @@
-@if (chart(); as chart) {
-  <svg
-    [attr.width]="width()"
-    [attr.height]="height()"
-    [attr.viewBox]="`0 0 ${width()} ${height()}`"
-  >
-    <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
-      @for (bin of marks(); track bin.x) {
-        <g
-          class="bar"
-          [ngvz-mark]="bin"
-          [chart]="this"
-          ngvzTransform
-          [translateX]="bin.x"
-          [translateY]="bin.y"
-        >
-          <rect [attr.width]="bin.width" [attr.height]="bin.height"></rect>
-          <text dy=".75em" y="6" [attr.x]="bin.width / 2">
-            @if (labelSlot(); as slot) {
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: bin }"
-              />
-            } @else {
-              {{ bin.values.length }}
-            }
-          </text>
-        </g>
+<svg ngvzPlot [xScale]="xScale()" [yScale]="yScale()">
+  @for (bin of marks(); track bin.range[0]) {
+    <g class="bar" [ngvzChartMark]="bin" [attr.transform]="`translate(${bin.x}, ${bin.y})`">
+      @if (!tooltipSlot()) {
+        <title>{{ title(bin) }}</title>
       }
-      <g
-        ngvz-axis
-        ngvzTransform
-        [translateY]="chart.innerHeight"
-        [scale]="chart.x"
-        position="bottom"
-        [tickTemplate]="xTickSlot()?.template"
-      ></g>
+      @if (markSlot(); as slot) {
+        <ng-container
+          [ngTemplateOutlet]="slot.template"
+          [ngTemplateOutletContext]="{ $implicit: bin }"
+        />
+      } @else {
+        <rect [attr.width]="bin.width" [attr.height]="bin.height"></rect>
+      }
+      @if (labelSlot(); as slot) {
+        <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: bin }"
+          />
+        </text>
+      } @else if (fits(bin)) {
+        <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
+          {{ bin.values.length }}
+        </text>
+      }
     </g>
-  </svg>
-  @if (tooltipSlot() && hover()) {
-    <ngvz-tooltip [chart]="this" />
+  }
+  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+  <ng-content />
+</svg>
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
   }
 }

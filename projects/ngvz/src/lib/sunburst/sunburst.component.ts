@@ -1,13 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { HierarchyRectangularNode, hierarchy, partition } from 'd3-hierarchy';
 import { scaleLinear, scaleSqrt } from 'd3-scale';
 import { arc } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
-import { TransformDirective } from '../core/transform/transform.directive';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 import { TreeNode, isBranchNode, isLeafNode } from '../core/types';
 
 /** A mark of the sunburst chart. */
@@ -30,16 +30,13 @@ export interface SunburstArc {
 
 @Component({
   selector: 'ngvz-sunburst',
-  imports: [MarkComponent, NgTemplateOutlet, TooltipComponent, TransformDirective],
-  providers: [OrdinalColorScale],
+  imports: [ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: SunburstComponent }],
   templateUrl: './sunburst.component.html',
-  styleUrl: './sunburst.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './sunburst.component.scss'],
 })
 export class SunburstComponent extends NgvzChart<SunburstArc> {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly data = input.required<TreeNode | null | undefined>();
-  readonly colors = input<readonly string[]>();
 
   private readonly colorScale = inject(OrdinalColorScale);
 
@@ -66,7 +63,7 @@ export class SunburstComponent extends NgvzChart<SunburstArc> {
   >({ source: this.nodes, computation: () => null });
 
   readonly marks = computed(() => {
-    const radius = Math.min(this.width(), this.height()) / 2 - 10;
+    const radius = Math.min(this.width(), this.height()) / 2;
     const { x0, x1, y0 } = this.focus() ?? { x0: 0, x1: 1, y0: 0 };
     const x = scaleLinear()
       .domain([x0, x1])
@@ -91,7 +88,7 @@ export class SunburstComponent extends NgvzChart<SunburstArc> {
         datum: node.data,
         node,
         value: node.value ?? 0,
-        color: this.colorScale.color(group, this.colors()),
+        color: this.colorScale.color(group),
         path: path(shape) ?? '',
         centroid: path.centroid(shape),
         ...shape,

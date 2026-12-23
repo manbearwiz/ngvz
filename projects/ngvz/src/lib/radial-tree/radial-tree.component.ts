@@ -1,12 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { HierarchyPointLink, HierarchyPointNode, stratify, tree } from 'd3-hierarchy';
 import { linkRadial } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
-import { TransformDirective } from '../core/transform/transform.directive';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 
 export interface RadialTreeDatum {
   /** Dot-separated path of the node, e.g. `root.branch.leaf`. Every ancestor must be present. */
@@ -30,20 +30,15 @@ export interface RadialTreeNode<T extends RadialTreeDatum = RadialTreeDatum> {
 
 @Component({
   selector: 'ngvz-radial-tree',
-  imports: [MarkComponent, NgTemplateOutlet, TooltipComponent, TransformDirective],
-  providers: [OrdinalColorScale],
+  imports: [ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: RadialTreeComponent }],
   templateUrl: './radial-tree.component.html',
-  styleUrl: './radial-tree.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './radial-tree.component.scss'],
 })
 export class RadialTreeComponent<T extends RadialTreeDatum = RadialTreeDatum> extends NgvzChart<
   RadialTreeNode<T>
 > {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly data = input.required<readonly T[] | null | undefined>();
-  /** Space around the tree for the labels of the outermost nodes. */
-  readonly labelMargin = input(120);
-  readonly colors = input<readonly string[]>();
 
   private readonly colorScale = inject(OrdinalColorScale);
 
@@ -52,7 +47,7 @@ export class RadialTreeComponent<T extends RadialTreeDatum = RadialTreeDatum> ex
     if (!data?.length) {
       return null;
     }
-    const radius = Math.max(Math.min(this.width(), this.height()) / 2 - this.labelMargin(), 0);
+    const radius = Math.min(this.width(), this.height()) / 2;
     const root = tree<T>()
       .size([2 * Math.PI, radius])
       .separation((a, b) => (a.parent === b.parent ? 1 : 2) / a.depth)(
@@ -73,7 +68,7 @@ export class RadialTreeComponent<T extends RadialTreeDatum = RadialTreeDatum> ex
           datum: d.data,
           label: id.substring(id.lastIndexOf('.') + 1),
           leaf: !d.children,
-          color: this.colorScale.color(parentId(id), this.colors()),
+          color: this.colorScale.color(parentId(id)),
           x: d.y * Math.cos(angle),
           y: d.y * Math.sin(angle),
         };
@@ -88,4 +83,8 @@ export class RadialTreeComponent<T extends RadialTreeDatum = RadialTreeDatum> ex
   });
 
   readonly marks = computed(() => this.chart()?.nodes.map(({ mark }) => mark) ?? []);
+
+  override title({ datum }: RadialTreeNode<T>): string {
+    return datum.id;
+  }
 }

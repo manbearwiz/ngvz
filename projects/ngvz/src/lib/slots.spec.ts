@@ -2,16 +2,15 @@ import { Component, Signal, Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale';
 import { AreaComponent } from './area/area.component';
-import { NGVZ_ORDINAL_COLORS } from './core/color-scale/color-scale';
+import { ColorPipe } from './core/color/color';
 import {
   NgvzLabelDirective,
   NgvzMarkDirective,
   NgvzTooltipDirective,
   NgvzXTickDirective,
   NgvzYTickDirective,
-  TickValue,
 } from './core/chart/slots';
-import { FillOrdinalDirective } from './core/fill-ordinal/fill-ordinal.directive';
+import { TickValue } from './core/scale';
 import { Bar, TreeNode } from './core/types';
 import { GroupedBarComponent } from './grouped-bar/grouped-bar.component';
 import { BubbleComponent } from './bubble/bubble.component';
@@ -47,7 +46,7 @@ import { TreemapComponent } from './treemap/treemap.component';
     TreemapComponent,
   ],
   template: `
-    <ngvz-area #area width="400" height="300" [data]="months" utc (markClick)="clicked($event)">
+    <ngvz-area #area [data]="months" utc (markClick)="clicked($event)">
       <svg:path *ngvzMark="let mark of area" class="custom" [attr.d]="mark.path" />
       <ng-container *ngvzLabel="let mark of area">{{ mark.points[0].datum.note }}</ng-container>
       <p *ngvzTooltip="let mark of area">{{ mark.series }}</p>
@@ -56,20 +55,18 @@ import { TreemapComponent } from './treemap/treemap.component';
       >
       <ng-container *ngvzYTick="let value of area">{{ value.toFixed(3) }}</ng-container>
     </ngvz-area>
-    <ngvz-bubble #bubble width="400" height="300" [nodes]="items" (markClick)="clicked($event)">
+    <ngvz-bubble #bubble [nodes]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of bubble" class="custom" [attr.r]="mark.r" />
       <ng-container *ngvzLabel="let mark of bubble">{{ mark.datum.note }}</ng-container>
       <p *ngvzTooltip="let mark of bubble">{{ mark.datum.note }}</p>
     </ngvz-bubble>
-    <ngvz-chord #chord width="400" height="300" [data]="flows" (markClick)="clicked($event)">
+    <ngvz-chord #chord [data]="flows" (markClick)="clicked($event)">
       <svg:path *ngvzMark="let mark of chord" class="custom" [attr.d]="mark.path" />
       <ng-container *ngvzLabel="let mark of chord">{{ mark.value }}</ng-container>
       <p *ngvzTooltip="let mark of chord">{{ mark.type }}</p>
     </ngvz-chord>
     <ngvz-force-directed
       #force
-      width="400"
-      height="300"
       [nodes]="items"
       [links]="[]"
       [animate]="false"
@@ -79,20 +76,13 @@ import { TreemapComponent } from './treemap/treemap.component';
       <ng-container *ngvzLabel="let mark of force">{{ mark.datum.note }}</ng-container>
       <p *ngvzTooltip="let mark of force">{{ mark.datum.note }}</p>
     </ngvz-force-directed>
-    <ngvz-histogram
-      #histogram
-      width="400"
-      height="300"
-      [data]="[1, 1, 2]"
-      [bins]="2"
-      (markClick)="clicked($event)"
-    >
+    <ngvz-histogram #histogram [data]="[1, 1, 2]" [bins]="2" (markClick)="clicked($event)">
       <svg:rect *ngvzMark="let mark of histogram" class="custom" [attr.width]="mark.width" />
       <ng-container *ngvzLabel="let mark of histogram">{{ mark.values.length }}</ng-container>
       <p *ngvzTooltip="let mark of histogram">{{ mark.range[0].toFixed(1) }}</p>
       <ng-container *ngvzXTick="let value of histogram">{{ value.toFixed(3) }}</ng-container>
     </ngvz-histogram>
-    <ngvz-line #line width="400" height="300" [data]="months" utc (markClick)="clicked($event)">
+    <ngvz-line #line [data]="months" utc (markClick)="clicked($event)">
       <svg:path *ngvzMark="let mark of line" class="custom" [attr.d]="mark.path" />
       <ng-container *ngvzLabel="let mark of line">{{ mark.points[0].datum.note }}</ng-container>
       <p *ngvzTooltip="let mark of line">{{ mark.series }}</p>
@@ -101,31 +91,31 @@ import { TreemapComponent } from './treemap/treemap.component';
       >
       <ng-container *ngvzYTick="let value of line">{{ value.toFixed(3) }}</ng-container>
     </ngvz-line>
-    <ngvz-radial-tree #radial width="400" height="300" [data]="items" (markClick)="clicked($event)">
+    <ngvz-radial-tree #radial [data]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of radial" class="custom" />
       <ng-container *ngvzLabel="let mark of radial">{{ mark.datum.note }}</ng-container>
       <p *ngvzTooltip="let mark of radial">{{ mark.label }}</p>
     </ngvz-radial-tree>
-    <ngvz-scatter #scatter width="400" height="300" [data]="items" (markClick)="clicked($event)">
+    <ngvz-scatter #scatter [data]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of scatter" class="custom" />
       <ng-container *ngvzLabel="let mark of scatter">{{ mark.datum.note }}</ng-container>
       <p *ngvzTooltip="let mark of scatter">{{ mark.datum.note }}</p>
       <ng-container *ngvzXTick="let value of scatter">{{ value.toFixed(3) }}</ng-container>
       <ng-container *ngvzYTick="let value of scatter">{{ value.toFixed(3) }}</ng-container>
     </ngvz-scatter>
-    <ngvz-stacked-bar #stacked width="400" height="300" [data]="bars" (markClick)="clicked($event)">
+    <ngvz-stacked-bar #stacked [data]="bars" (markClick)="clicked($event)">
       <svg:rect *ngvzMark="let mark of stacked" class="custom" [attr.width]="mark.width" />
       <ng-container *ngvzLabel="let mark of stacked">{{ mark.value }}</ng-container>
       <p *ngvzTooltip="let mark of stacked">{{ mark.series }}</p>
       <ng-container *ngvzXTick="let name of stacked">{{ name.toUpperCase() }}</ng-container>
       <ng-container *ngvzYTick="let value of stacked">{{ value.toFixed(3) }}</ng-container>
     </ngvz-stacked-bar>
-    <ngvz-sunburst #sunburst width="400" height="300" [data]="tree" (markClick)="clicked($event)">
+    <ngvz-sunburst #sunburst [data]="tree" (markClick)="clicked($event)">
       <svg:path *ngvzMark="let mark of sunburst" class="custom" [attr.d]="mark.path" />
       <ng-container *ngvzLabel="let mark of sunburst">{{ mark.datum.name }}</ng-container>
       <p *ngvzTooltip="let mark of sunburst">{{ mark.value }}</p>
     </ngvz-sunburst>
-    <ngvz-treemap #treemap width="400" height="300" [nodes]="tree" (markClick)="clicked($event)">
+    <ngvz-treemap #treemap [nodes]="tree" (markClick)="clicked($event)">
       <svg:rect *ngvzMark="let mark of treemap" class="custom" [attr.width]="mark.width" />
       <ng-container *ngvzLabel="let mark of treemap">{{ mark.datum.name }}</ng-container>
       <p *ngvzTooltip="let mark of treemap">{{ mark.value }}</p>
@@ -170,18 +160,10 @@ const fruits: Fruit[] = [
 ];
 
 @Component({
-  imports: [
-    FillOrdinalDirective,
-    NgvzLabelDirective,
-    NgvzMarkDirective,
-    NgvzTooltipDirective,
-    PieComponent,
-  ],
+  imports: [ColorPipe, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective, PieComponent],
   template: `
     <ngvz-pie
       #pie
-      width="400"
-      height="300"
       [data]="data()"
       (markClick)="clicked.set($event)"
       (markHover)="hovered.set($event)"
@@ -193,7 +175,7 @@ const fruits: Fruit[] = [
             [style.fill]="slice.color"
             [style.opacity]="hovered() === slice ? 1 : 0.5"
           ></path>
-          <circle r="1" [ngvzFillOrdinal]="slice.datum.id"></circle>
+          <circle r="1" [style.fill]="slice.datum.id | ngvzColor"></circle>
         </svg:g>
       }
       @if (customLabel()) {
@@ -205,7 +187,7 @@ const fruits: Fruit[] = [
       @if (customTooltip()) {
         <div *ngvzTooltip="let slice of pie">
           <b>{{ slice.datum.note }} {{ slice.datum.value }}</b>
-          <ngvz-pie #nested class="nested" width="10" height="10" [data]="fruits">
+          <ngvz-pie #nested class="nested" [data]="fruits">
             <ng-container *ngvzLabel="let inner of nested"
               >nested {{ inner.datum.note }}</ng-container
             >
@@ -234,13 +216,7 @@ class PieHost {
     NgvzYTickDirective,
   ],
   template: `
-    <ngvz-grouped-bar
-      #bars
-      width="400"
-      height="300"
-      [data]="data"
-      (markClick)="clicked.set($event)"
-    >
+    <ngvz-grouped-bar #bars [data]="data" (markClick)="clicked.set($event)">
       <svg:line *ngvzMark="let bar of bars" [attr.y2]="bar.height"></svg:line>
       <ng-container *ngvzLabel="let bar of bars">{{ bar.datum.code }}{{ bar.value }}</ng-container>
       <ng-container *ngvzXTick="let name of bars">{{ name.toUpperCase() }}</ng-container>
@@ -257,6 +233,18 @@ class BarHost {
   ];
   readonly clicked = signal<Bar | null>(null);
 }
+
+/** Gives plots a size, which jsdom doesn't. */
+function resize(width: number, height: number) {
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(height);
+}
+
+beforeEach(() => {
+  document.documentElement.style.setProperty('--ngvz-padding', '0px');
+  resize(400, 300);
+});
+afterEach(() => vi.restoreAllMocks());
 
 function setup() {
   const fixture = TestBed.createComponent(PieHost);
@@ -276,7 +264,9 @@ function setup() {
   };
 }
 
-const enter = () => new MouseEvent('mouseenter', { clientX: 10, clientY: 20 });
+const enter = () => new MouseEvent('mouseenter');
+const point = (clientX: number, clientY: number) =>
+  document.dispatchEvent(new MouseEvent('pointermove', { clientX, clientY }));
 const leave = () => new MouseEvent('mouseleave');
 
 describe('slots', () => {
@@ -284,7 +274,7 @@ describe('slots', () => {
     const { all, text } = setup();
     expect(all('.custom, ngvz-tooltip')).toEqual([]);
     expect(text('text')).toEqual(['apple', 'pear']);
-    expect(text('path > title')).toEqual(['apple 1', 'pear 3']);
+    expect(text('title')).toEqual(['apple 1', 'pear 3']);
   });
 
   it('replace the shapes, but keep the labels and titles', () => {
@@ -306,14 +296,12 @@ describe('slots', () => {
   });
 
   it('share the colors of the chart', () => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: NGVZ_ORDINAL_COLORS, useValue: ['red', 'green'] }],
-    });
     const { fixture, host, all } = setup();
     host.customMark.set(true);
     fixture.detectChanges();
-    expect(all('.custom path').map((e) => e.style.fill)).toEqual(['red', 'green']);
-    expect(all('.custom circle').map((e) => e.style.fill)).toEqual(['red', 'green']);
+    const fills = all('.custom path').map((e) => e.style.fill);
+    expect(new Set(fills).size).toBe(2);
+    expect(all('.custom circle').map((e) => e.style.fill)).toEqual(fills);
   });
 
   it('fill the labels', () => {
@@ -329,12 +317,12 @@ describe('slots', () => {
     const element: HTMLElement = fixture.nativeElement;
     const text = (selector: string) =>
       Array.from(element.querySelectorAll(selector), (e) => e.textContent!.trim());
-    expect(text('.tick')).toEqual(expect.arrayContaining(['ONE', 'TWO', '0.0|0', '2000.0|2k']));
+    expect(text('.tick')).toEqual(expect.arrayContaining(['ONE', 'TWO', '0.0|0', '2000.0|2,000']));
     expect(text('.value')).toEqual(['#2000', '$1000']);
-    expect(element.querySelectorAll('line[y2="250"]')).toHaveLength(1);
+    expect(element.querySelectorAll('line[y2="300"]')).toHaveLength(1);
 
     element
-      .querySelector('line[y2="250"]')!
+      .querySelector('line[y2="300"]')!
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(fixture.componentInstance.clicked()).toMatchObject({ series: 'a', value: 2000 });
   });
@@ -350,7 +338,7 @@ describe('every other chart', () => {
     ['histogram', ['2', '1', '1.000'], 2, '1.0'],
     ['line', ['one', 'two', '1000|:01', '2.000'], 2, 'a'],
     ['radial-tree', ['one', 'two'], 2, 'a'],
-    ['scatter', ['one', 'two', '0.500'], 2, 'one'],
+    ['scatter', ['one', 'two', '0.200'], 2, 'one'],
     ['stacked-bar', ['2', 'ONE', '2.000'], 1, 'a'],
     ['sunburst', ['root', 'leaf'], 2, '3'],
     ['treemap', ['leaf'], 1, '3'],
@@ -381,10 +369,11 @@ describe('marks of a series', () => {
       { x: 0, values: new Map([['a', 2]]) },
       { x: 1, values: new Map([['b', null]]) },
     ];
-    const margin = { top: 0, right: 0, bottom: 0, left: 0 };
-    Object.entries({ data, margin, width: 200, height: 100, ...inputs }).forEach(([name, value]) =>
+    Object.entries({ data, ...inputs }).forEach(([name, value]) =>
       fixture.componentRef.setInput(name, value),
     );
+    resize(200, 100);
+    fixture.detectChanges();
     return fixture.componentInstance.marks();
   }
 
@@ -481,11 +470,12 @@ describe('tooltip', () => {
     expect(all('title, ngvz-tooltip')).toEqual([]);
 
     const mark = all('path')[0].parentElement!;
+    point(10, 20);
     fire(mark, enter());
     expect(text('ngvz-tooltip b')).toEqual(['crisp 1']);
     expect(all('ngvz-tooltip')[0].style.left).toBe('22px');
 
-    fire(mark, new MouseEvent('mousemove', { clientX: 30, clientY: 20 }));
+    point(30, 20);
     expect(all('ngvz-tooltip')[0].style.left).toBe('42px');
 
     fire(mark, leave());

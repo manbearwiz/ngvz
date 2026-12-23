@@ -1,18 +1,8 @@
-:host {
-  display: block;
-}
-
+// There is no vertical axis.
 svg {
-  max-width: 100%;
-  height: auto;
+  padding: var(--ngvz-padding, 1.25em 1.25em 2.5em);
 }
 
-.bar rect {
-  fill: steelblue;
-}
-
-.bar text {
-  fill: #fff;
-  font: 10px sans-serif;
-  text-anchor: middle;
+rect {
+  fill: var(--ngvz-color-1, light-dark(#257de0, #338ced));
 }

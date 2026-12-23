@@ -1,0 +1,26 @@
+// The legend above the plot. Pages can change the size, the direction and the font of the chart.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  // Or else it would follow from the aspect ratio when a page sets the height.
+  width: 100%;
+  min-height: 0;
+  font-size: 0.6875rem;
+}
+
+// Has the aspect ratio of a plot, unless the chart has a height to fill.
+svg {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  font-size: inherit;
+}
+
+// Text on top of a mark. Black has more contrast than white on all of the default colors together.
+.on-mark {
+  fill: var(--ngvz-mark-text, #0b0b0b);
+  text-anchor: middle;
+  pointer-events: none;
+}

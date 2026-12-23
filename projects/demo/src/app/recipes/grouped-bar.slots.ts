@@ -20,13 +20,7 @@ import { sales } from './data';
     NgvzYTickDirective,
   ],
   template: `
-    <ngvz-grouped-bar
-      #chart
-      width="480"
-      height="300"
-      [data]="sales"
-      (markClick)="selected.set($event.id)"
-    >
+    <ngvz-grouped-bar #chart [data]="sales" (markClick)="selected.set($event.id)">
       <svg:rect
         *ngvzMark="let bar of chart"
         rx="6"
@@ -41,7 +35,22 @@ import { sales } from './data';
       </div>
       <ng-container *ngvzXTick="let region of chart">{{ icons[region] }} {{ region }}</ng-container>
       <ng-container *ngvzYTick="let value of chart">€{{ value }}k</ng-container>
+
+      <!-- Anything else is drawn in the plot. -->
+      <svg:line
+        class="target"
+        [attr.x2]="chart.width()"
+        [attr.y1]="chart.y(25)"
+        [attr.y2]="chart.y(25)"
+      />
     </ngvz-grouped-bar>
+  `,
+  styles: `
+    .target {
+      stroke: currentColor;
+      stroke-dasharray: 4;
+      pointer-events: none;
+    }
   `,
 })
 export class GroupedBarSlots {

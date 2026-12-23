@@ -1,26 +1,31 @@
-<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
-  <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+<svg ngvzPlot>
+  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
     @for (group of arcs(); track group.mark.index) {
-      <g [ngvz-mark]="group.mark" [chart]="this">
-        <path [attr.d]="group.mark.path" [style.fill]="group.mark.color"></path>
-        <ng-container ngProjectAs="text">
-          @if (labelSlot(); as slot) {
-            <text class="label" ngvzTransform [translate]="group.mark.centroid" dy="0.32em">
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: group.mark }"
-              />
-            </text>
-          }
-        </ng-container>
+      <g [ngvzChartMark]="group.mark">
+        @if (markSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: group.mark }"
+          />
+        } @else {
+          <path [attr.d]="group.mark.path" [style.fill]="group.mark.color"></path>
+        }
+        @if (labelSlot(); as slot) {
+          <text class="on-mark" [attr.transform]="`translate(${group.mark.centroid})`" dy="0.32em">
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: group.mark }"
+            />
+          </text>
+        }
       </g>
       @for (tick of group.ticks; track tick.value) {
-        <g class="tick" ngvzTransform [rotate]="tick.rotate" [translateX]="outerRadius()">
+        <g class="tick" [attr.transform]="`rotate(${tick.rotate}) translate(${outerRadius()}, 0)`">
           <line x2="6"></line>
           @if (tick.labelled) {
             <text
               x="8"
-              dy=".35em"
+              dy="0.35em"
               [attr.transform]="tick.flipped ? 'rotate(180) translate(-16)' : null"
               [style.text-anchor]="tick.flipped ? 'end' : null"
             >
@@ -32,13 +37,29 @@
     }
     <g class="ribbons">
       @for (ribbon of ribbons(); track $index) {
-        <g [ngvz-mark]="ribbon" [chart]="this">
-          <path [attr.d]="ribbon.path" [style.fill]="ribbon.color"></path>
+        <g [ngvzChartMark]="ribbon">
+          @if (markSlot(); as slot) {
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: ribbon }"
+            />
+          } @else {
+            <path [attr.d]="ribbon.path" [style.fill]="ribbon.color"></path>
+          }
         </g>
       }
     </g>
+    <ng-content />
   </g>
 </svg>
-@if (tooltipSlot() && hover()) {
-  <ngvz-tooltip [chart]="this" />
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
+  }
 }

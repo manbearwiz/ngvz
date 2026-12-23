@@ -18,7 +18,7 @@ import { PieComponent } from 'ngvz';
 @Component({
   selector: 'app-root',
   imports: [PieComponent],
-  template: '<ngvz-pie width="400" height="400" [data]="data" />',
+  template: '<ngvz-pie [data]="data" />',
 })
 export class App {
   readonly data = [
@@ -27,18 +27,26 @@ export class App {
   ];
 }`;
 
-  protected readonly slots = `<ngvz-pie #pie width="400" height="400" [data]="data" (markClick)="open($event.datum)">
+  protected readonly slots = `<ngvz-pie #pie [data]="data" (markClick)="open($event.datum)">
   <svg:path *ngvzMark="let slice of pie" [attr.d]="slice.path" [style.fill]="slice.color" />
   <ng-container *ngvzLabel="let slice of pie">{{ slice.datum.id }}</ng-container>
   <p *ngvzTooltip="let slice of pie">{{ slice.share | percent }}</p>
 </ngvz-pie>`;
 
-  protected readonly palette = `providers: [
-  { provide: NGVZ_ORDINAL_COLORS, useValue: ['#4e79a7', '#f28e2b', '#e15759'] },
-]`;
+  protected readonly css = `:root {
+  --ngvz-color-1: #4e79a7;
+  --ngvz-color-2: #f28e2b;
+}
 
-  protected readonly css = `ngvz-scatter {
-  color: white; /* axes and labels */
-  --ngvz-background: black; /* separators, in charts that have them */
+ngvz-line {
+  height: 20rem;
+  color: gray; /* axes, legend and labels */
 }`;
+
+  protected readonly plot = `<svg ngvzPlot #plot="ngvzPlot" [xScale]="age" [yScale]="score">
+  <g ngvzAxis="bottom"></g>
+  @for (player of players(); track player.id) {
+    <circle r="4" [attr.cx]="plot.x(player.age)" [attr.cy]="plot.y(player.score)" />
+  }
+</svg>`;
 }

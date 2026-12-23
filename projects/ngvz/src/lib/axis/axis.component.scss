@@ -1,19 +1,28 @@
-svg {
-  overflow: visible;
-  font: 10px sans-serif;
+text {
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
 }
 
-.tick text {
-  fill: currentColor;
+.left {
+  text-anchor: end;
 }
 
-path,
-line {
+.right {
+  text-anchor: start;
+}
+
+line,
+.domain {
   fill: none;
   stroke: currentColor;
+  stroke-opacity: 0.4;
   shape-rendering: crispEdges;
 }
 
 :host(.no-domain) .domain {
   display: none;
+}
+
+:host(.grid) line {
+  stroke-opacity: 0.15;
 }

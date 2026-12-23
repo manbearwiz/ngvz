@@ -1,17 +1,9 @@
-:host {
-  display: block;
-}
-
 svg {
-  max-width: 100%;
-  height: auto;
+  aspect-ratio: 1;
+  padding: var(--ngvz-padding, 0.5rem);
 }
 
 path {
-  stroke: var(--ngvz-background, #fff);
-}
-
-text {
-  font-size: 10px;
-  text-anchor: middle;
+  stroke: var(--ngvz-background, Canvas);
+  stroke-width: 2;
 }

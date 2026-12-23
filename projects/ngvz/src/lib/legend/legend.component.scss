@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+// Inherited, so that the page can turn the list into a column.
+ul {
+  display: flex;
+  flex-flow: inherit;
+  flex-wrap: wrap;
+  gap: 0.375em 1.25em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.swatch {
+  flex: none;
+  width: 0.875em;
+  height: 0.875em;
+  border-radius: 2px;
+}
+
+:host(.lines) .swatch {
+  width: 1.25em;
+  height: 3px;
+}

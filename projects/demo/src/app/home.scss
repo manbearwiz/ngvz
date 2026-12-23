@@ -30,15 +30,15 @@ li a {
 }
 
 .preview {
-  display: grid;
-  align-items: center;
   height: 11rem;
   margin-bottom: 0.5rem;
   overflow: hidden;
 
-  ::ng-deep svg {
-    display: block;
-    max-height: 11rem;
-    margin: auto;
+  // The whole chart, seen from a distance.
+  ::ng-deep app-example > * > * {
+    width: 250%;
+    height: 27.5rem;
+    transform: scale(0.4);
+    transform-origin: 0 0;
   }
 }
