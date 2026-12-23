@@ -52,7 +52,9 @@ export interface Import {
 
 function withImports(source: string, imports: Import[]): string {
   const missing = imports.filter(
-    ({ name, used }) => used !== new RegExp(`\\b${name}\\b`).test(source),
+    // The component may use the name for something of its own, so its field tells them apart.
+    ({ name, field, used }) =>
+      used !== (field ? source.includes(field) : new RegExp(`\\b${name}\\b`).test(source)),
   );
   if (!missing.length) {
     return source;

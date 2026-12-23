@@ -136,7 +136,7 @@ readonly age = scaleLinear().domain([18, 40]);
 readonly score = scaleLinear().domain([0, 100]);
 ```
 
-Browse [8 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
+Browse [16 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, radar chart, bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
 
 ## Contributing
 
