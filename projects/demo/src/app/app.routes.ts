@@ -11,6 +11,11 @@ export const routes: Routes = [
     data: { chart },
   })),
   {
+    path: 'builder',
+    loadComponent: () => import('./builder/builder').then((m) => m.Builder),
+    title: 'Chart builder | ngvz',
+  },
+  {
     path: 'build-your-own',
     loadComponent: () => import('./build-your-own').then((m) => m.BuildYourOwn),
     title: 'Build your own chart | ngvz',

@@ -11,7 +11,7 @@ import { disk } from './data';
   selector: 'app-sunburst-slots',
   imports: [NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective, SunburstComponent],
   template: `
-    <ngvz-sunburst #chart width="400" height="400" [data]="disk">
+    <ngvz-sunburst #chart [data]="disk">
       <svg:path
         *ngvzMark="let arc of chart"
         stroke="white"

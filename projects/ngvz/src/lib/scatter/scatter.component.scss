@@ -1,18 +1,4 @@
-:host {
-  display: block;
-}
-
-svg {
-  max-width: 100%;
-  height: auto;
-}
-
 .point {
-  fill: steelblue;
-  stroke: currentColor;
-}
-
-text {
-  fill: currentColor;
-  font: 10px sans-serif;
+  fill: var(--ngvz-color-1, light-dark(#257de0, #338ced));
+  stroke: var(--ngvz-background, Canvas);
 }

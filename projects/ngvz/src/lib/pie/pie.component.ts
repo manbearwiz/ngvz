@@ -1,12 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { sum } from 'd3-array';
 import { PieArcDatum, arc, pie } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
-import { TransformDirective } from '../core/transform/transform.directive';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 
 export interface PieDatum {
   id: string;
@@ -28,25 +28,17 @@ export interface PieSlice<T extends PieDatum = PieDatum> {
   endAngle: number;
 }
 
-/** Distance from the edge of the chart to the slice labels. */
-const LABEL_INSET = 40;
-
 @Component({
   selector: 'ngvz-pie',
-  imports: [MarkComponent, NgTemplateOutlet, TooltipComponent, TransformDirective],
-  providers: [OrdinalColorScale],
+  imports: [ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: PieComponent }],
   templateUrl: './pie.component.html',
-  styleUrl: './pie.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './pie.component.scss'],
 })
 export class PieComponent<T extends PieDatum = PieDatum> extends NgvzChart<PieSlice<T>> {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly data = input.required<readonly T[] | null | undefined>();
-  /** Distance from the edge of the chart to the outer radius. */
-  readonly outerPadding = input(10);
-  /** Distance from the edge of the chart to the inner radius. */
-  readonly innerPadding = input(100);
-  readonly colors = input<readonly string[]>();
+  /** Radius of the hole, as a fraction of the radius of the chart. */
+  readonly innerRadius = input(0.6);
 
   private readonly colorScale = inject(OrdinalColorScale);
 
@@ -55,11 +47,8 @@ export class PieComponent<T extends PieDatum = PieDatum> extends NgvzChart<PieSl
     const total = sum(data, (d) => d.value);
     const radius = Math.min(this.width(), this.height()) / 2;
     const slice = arc<PieArcDatum<T>>()
-      .outerRadius(radius - this.outerPadding())
-      .innerRadius(Math.max(radius - this.innerPadding(), 0));
-    const label = arc<PieArcDatum<T>>()
-      .outerRadius(radius - LABEL_INSET)
-      .innerRadius(radius - LABEL_INSET);
+      .outerRadius(radius)
+      .innerRadius(radius * this.innerRadius());
 
     return pie<T>()
       .sort(null)
@@ -67,9 +56,9 @@ export class PieComponent<T extends PieDatum = PieDatum> extends NgvzChart<PieSl
       .map((d): PieSlice<T> => ({
         datum: d.data,
         share: total ? d.value / total : 0,
-        color: this.colorScale.color(d.data.id, this.colors()),
+        color: this.colorScale.color(d.data.id),
         path: slice(d) ?? '',
-        centroid: label.centroid(d),
+        centroid: slice.centroid(d),
         startAngle: d.startAngle,
         endAngle: d.endAngle,
       }));

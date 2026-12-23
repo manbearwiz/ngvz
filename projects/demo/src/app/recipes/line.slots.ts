@@ -23,14 +23,7 @@ import { toSeries } from './data';
     NgvzYTickDirective,
   ],
   template: `
-    <ngvz-line
-      #chart
-      width="480"
-      height="300"
-      [data]="rates.value()"
-      utc
-      (markHover)="hovered.set($event?.series)"
-    >
+    <ngvz-line #chart [data]="rates.value()" utc (markHover)="hovered.set($event?.series)">
       <svg:g
         *ngvzMark="let line of chart"
         fill="none"
@@ -52,6 +45,7 @@ import { toSeries } from './data';
       </div>
       <ng-container *ngvzXTick="let date of chart">{{ date | date: "''yy" : 'UTC' }}</ng-container>
       <ng-container *ngvzYTick="let rate of chart">{{ rate }}%</ng-container>
+      <svg:text y="-8">Unemployment rate</svg:text>
     </ngvz-line>
   `,
 })

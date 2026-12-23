@@ -7,13 +7,7 @@ import { fruits } from './data';
   selector: 'app-pie-slots',
   imports: [DecimalPipe, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective, PieComponent],
   template: `
-    <ngvz-pie
-      #pie
-      width="400"
-      height="400"
-      [data]="fruits"
-      (markHover)="hovered.set($event?.datum?.id)"
-    >
+    <ngvz-pie #pie [data]="fruits" (markHover)="hovered.set($event?.datum?.id)">
       <svg:path
         *ngvzMark="let slice of pie"
         [attr.d]="slice.path"

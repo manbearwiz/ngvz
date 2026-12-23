@@ -17,7 +17,7 @@ import { disk } from './data';
       />
       {{ size() }} GB
     </label>
-    <ngvz-sunburst width="400" height="400" [data]="data()" />
+    <ngvz-sunburst [data]="data()" />
   `,
 })
 export class SunburstUpdate {

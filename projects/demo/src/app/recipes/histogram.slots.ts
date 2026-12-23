@@ -18,7 +18,7 @@ import { times } from './data';
     NgvzXTickDirective,
   ],
   template: `
-    <ngvz-histogram #chart width="480" height="300" [data]="times" [bins]="10">
+    <ngvz-histogram #chart [data]="times" [bins]="10">
       <svg:rect
         *ngvzMark="let bin of chart"
         rx="3"

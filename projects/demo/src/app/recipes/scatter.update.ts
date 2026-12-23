@@ -7,7 +7,7 @@ import { planets } from './data';
   imports: [ScatterComponent],
   template: `
     <button type="button" (click)="add()">Discover a planet</button>
-    <ngvz-scatter width="480" height="300" [data]="data()" />
+    <ngvz-scatter [data]="data()" />
   `,
 })
 export class ScatterUpdate {

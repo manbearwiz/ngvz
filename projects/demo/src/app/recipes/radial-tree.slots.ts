@@ -11,7 +11,7 @@ import { animals } from './data';
   selector: 'app-radial-tree-slots',
   imports: [NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective, RadialTreeComponent],
   template: `
-    <ngvz-radial-tree #tree width="400" height="400" [data]="animals" [labelMargin]="70">
+    <ngvz-radial-tree #tree [data]="animals">
       <svg:rect
         *ngvzMark="let node of tree"
         x="-4"
@@ -26,6 +26,11 @@ import { animals } from './data';
       </ng-container>
       <div *ngvzTooltip="let node of tree">{{ node.datum.id.split('.').join(' › ') }}</div>
     </ngvz-radial-tree>
+  `,
+  styles: `
+    ngvz-radial-tree {
+      --ngvz-padding: 5rem; /* room for the labels */
+    }
   `,
 })
 export class RadialTreeSlots {

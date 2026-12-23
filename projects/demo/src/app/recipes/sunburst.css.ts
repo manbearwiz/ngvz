@@ -6,7 +6,7 @@ import { disk } from './data';
   selector: 'app-sunburst-css',
   imports: [NgvzMarkDirective, SunburstComponent],
   template: `
-    <ngvz-sunburst #chart width="400" height="400" [data]="disk">
+    <ngvz-sunburst #chart [data]="disk">
       <svg:path
         *ngvzMark="let mark of chart"
         class="mark"
@@ -18,6 +18,10 @@ import { disk } from './data';
   styles: `
     ngvz-sunburst {
       --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
+      --ngvz-color-2: #fda4af;
+      --ngvz-color-3: #fde047;
+      --ngvz-color-4: #86efac;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;

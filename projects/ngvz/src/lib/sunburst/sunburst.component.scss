@@ -1,22 +1,12 @@
-:host {
-  display: block;
-}
-
 svg {
-  max-width: 100%;
-  height: auto;
+  aspect-ratio: 1;
+  padding: var(--ngvz-padding, 0.5rem);
 }
 
-g {
+.arc {
   cursor: pointer;
 }
 
 path {
-  stroke: var(--ngvz-background, #fff);
-}
-
-text {
-  font-size: 10px;
-  text-anchor: middle;
-  pointer-events: none;
+  stroke: var(--ngvz-background, Canvas);
 }

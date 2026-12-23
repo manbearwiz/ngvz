@@ -1,14 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { descending, range, tickStep } from 'd3-array';
 import { Chord, ChordGroup, ChordSubgroup, chord, ribbon } from 'd3-chord';
 import { arc } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 import { FormatPrefixPipe } from '../core/format-prefix/format-prefix.pipe';
-import { TransformDirective } from '../core/transform/transform.directive';
 
 /** Ticks between two labelled ticks. */
 const LABEL_EVERY = 5;
@@ -42,27 +42,24 @@ export interface ChordRibbon {
 @Component({
   selector: 'ngvz-chord',
   imports: [
+    ChartMarkDirective,
     FormatPrefixPipe,
-    MarkComponent,
     NgTemplateOutlet,
+    PlotComponent,
     TooltipComponent,
-    TransformDirective,
   ],
-  providers: [OrdinalColorScale],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: ChordComponent }],
   templateUrl: './chord.component.html',
-  styleUrl: './chord.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './chord.component.scss'],
 })
 export class ChordComponent extends NgvzChart<ChordMark> {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   /** Square matrix: `data[i][j]` is the flow from group `i` to group `j`. */
   readonly data = input.required<number[][] | null | undefined>();
-  readonly colors = input<readonly string[]>(['#000000', '#FFDD89', '#957244', '#F26223']);
   /** Value between two ticks. Defaults to a round number giving about 100 ticks in total. */
   readonly tickStep = input<number>();
 
-  protected readonly outerRadius = computed(() => Math.min(this.width(), this.height()) / 2 - 40);
-  private readonly innerRadius = computed(() => this.outerRadius() - 30);
+  protected readonly outerRadius = computed(() => Math.min(this.width(), this.height()) / 2);
+  private readonly innerRadius = computed(() => 0.93 * this.outerRadius());
 
   private readonly layout = computed(() =>
     chord().padAngle(0.05).sortSubgroups(descending)(this.data() ?? []),
@@ -85,7 +82,7 @@ export class ChordComponent extends NgvzChart<ChordMark> {
         type: 'arc',
         index: group.index,
         value: group.value,
-        color: this.colorScale.color(group.index, this.colors()),
+        color: this.colorScale.color(group.index),
         path: path(group) ?? '',
         centroid: path.centroid(group),
       };
@@ -100,7 +97,7 @@ export class ChordComponent extends NgvzChart<ChordMark> {
       source: d.source.index,
       target: d.target.index,
       value: d.source.value,
-      color: this.colorScale.color(d.target.index, this.colors()),
+      color: this.colorScale.color(d.target.index),
       // Without a canvas context, the generator returns path data; the typings only declare void.
       path: path(d) as unknown as string,
     }));

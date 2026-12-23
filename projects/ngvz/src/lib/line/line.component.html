@@ -1,68 +1,55 @@
-@if (chart(); as chart) {
-  <svg
-    [attr.width]="width()"
-    [attr.height]="height()"
-    [attr.viewBox]="`0 0 ${width()} ${height()}`"
-  >
-    <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
-      <g
-        ngvz-axis
-        ngvzTransform
-        [translateY]="chart.innerHeight"
-        [scale]="chart.x"
-        [tickCount]="chart.xTickCount"
-        position="bottom"
-        [tickTemplate]="xTickSlot()?.template"
-      ></g>
-      <g
-        ngvz-axis
-        class="no-domain"
-        [scale]="chart.y"
-        position="left"
-        [tickFormat]="tickFormat()"
-        [tickTemplate]="yTickSlot()?.template"
-      ></g>
-      <text class="label" x="2" y="-10" dy="0.32em">{{ yLabel() }}</text>
+<ng-content select="ngvz-legend, [ngvzLegend]">
+  @if (legend().length) {
+    <ngvz-legend class="lines" [keys]="legend()" />
+  }
+</ng-content>
 
-      @for (line of marks(); track line.series) {
-        <g [ngvz-mark]="line" [chart]="this">
-          <path class="line" [attr.d]="line.path" [style.stroke]="line.color">
-            @if (!tooltipSlot()) {
-              <title>{{ title(line) }}</title>
-            }
-          </path>
-          @for (dot of line.dots; track $index) {
-            <circle r="3" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
-          }
-          <ng-container ngProjectAs="text">
-            @if (labelSlot(); as slot) {
-              @if (line.points.at(-1); as end) {
-                <text class="end" [attr.x]="end.x" [attr.y]="end.y - 6">
-                  <ng-container
-                    [ngTemplateOutlet]="slot.template"
-                    [ngTemplateOutletContext]="{ $implicit: line }"
-                  />
-                </text>
-              }
-            }
-          </ng-container>
-        </g>
+<svg ngvzPlot [xScale]="xScale()" [yScale]="yScale()">
+  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+  <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
+
+  <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
+
+  @for (line of marks(); track line.series) {
+    <g [ngvzChartMark]="line">
+      @if (!tooltipSlot()) {
+        <title>{{ title(line) }}</title>
       }
-
-      @for (key of chart.legend; track key) {
-        <g
-          class="legend"
-          ngvzTransform
-          [translateX]="chart.innerWidth + 12"
-          [translateY]="$index * 20"
-        >
-          <rect y="8" width="19" height="3" [ngvzFillOrdinal]="key" [colors]="chart.colors"></rect>
-          <text x="24" y="9.5" dy="0.32em">{{ key }}</text>
-        </g>
+      @if (markSlot(); as slot) {
+        <ng-container
+          [ngTemplateOutlet]="slot.template"
+          [ngTemplateOutletContext]="{ $implicit: line }"
+        />
+      } @else {
+        <path class="line" [attr.d]="line.path" [style.stroke]="line.color"></path>
+        <!-- Easier to point at. -->
+        <path class="target" [attr.d]="line.path"></path>
+      }
+      @for (dot of line.dots; track $index) {
+        <circle r="4" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
+      }
+      @if (labelSlot(); as slot) {
+        @if (line.points.at(-1); as end) {
+          <text class="end" [attr.x]="end.x" [attr.y]="end.y - 6">
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: line }"
+            />
+          </text>
+        }
       }
     </g>
-  </svg>
-  @if (tooltipSlot() && hover()) {
-    <ngvz-tooltip [chart]="this" />
+  }
+  <ng-content />
+</svg>
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
   }
 }

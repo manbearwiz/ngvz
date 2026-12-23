@@ -1,12 +1,14 @@
 :host {
   position: fixed;
   inset: auto;
+  width: max-content;
+  max-width: 20rem;
   margin: 0;
   padding: 0.375rem 0.625rem;
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 4px;
-  background: var(--ngvz-background, #fff);
+  background: var(--ngvz-background, Canvas);
   color: inherit;
-  font: 12px sans-serif;
+  font-size: 0.75rem;
   pointer-events: none;
 }

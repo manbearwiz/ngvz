@@ -14,8 +14,6 @@ import { ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
 import { SunburstComponent } from './sunburst/sunburst.component';
 import { TreemapComponent } from './treemap/treemap.component';
-import { NGVZ_ORDINAL_COLORS } from './core/color-scale/color-scale';
-import { formatCompact } from './core/format-compact';
 import { BarDatum, SeriesDatum, TreeNode } from './core/types';
 
 function render<T>(type: Type<T>, inputs: Record<string, unknown>) {
@@ -24,9 +22,21 @@ function render<T>(type: Type<T>, inputs: Record<string, unknown>) {
     Object.entries(values).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
     fixture.detectChanges();
   };
-  set({ width: 400, height: 300, ...inputs });
+  set(inputs);
   return { fixture, set, all: (selector: string) => all(fixture, selector) };
 }
+
+/** Gives plots a size, which jsdom doesn't. */
+function resize(width: number, height: number) {
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(height);
+}
+
+beforeEach(() => {
+  document.documentElement.style.setProperty('--ngvz-padding', '0px');
+  resize(400, 300);
+});
+afterEach(() => vi.restoreAllMocks());
 
 function all(fixture: ComponentFixture<unknown>, selector: string): SVGElement[] {
   return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<SVGElement>(selector));
@@ -39,7 +49,14 @@ const positions = (elements: Element[]) =>
   elements.map((e) =>
     /translate\((.+), (.+)\)/.exec(e.parentElement!.getAttribute('transform')!)!.slice(1),
   );
+/** The shapes that clip the elements. */
+const clips = (elements: Element[]) =>
+  elements.map((e) => {
+    const id = /^url\(#(.+)\)$/.exec(e.getAttribute('clip-path')!)![1];
+    return e.closest('svg')!.querySelector(`[id="${id}"] > *`)!;
+  });
 const fills = (elements: SVGElement[]) => elements.map((e) => e.style.fill);
+const swatches = (elements: SVGElement[]) => elements.map((e) => e.style.background);
 
 const tree: TreeNode = {
   name: 'root',
@@ -100,7 +117,7 @@ describe('without data', () => {
     ['treemap', TreemapComponent, ['nodes']],
   ])('%s renders no marks for null, as emitted by the async pipe', (_name, type, names) => {
     const { all } = render(type, Object.fromEntries(names.map((name) => [name, null])));
-    expect(all('path, rect, circle, text')).toEqual([]);
+    expect(all('path[d], rect, circle, text, li')).toEqual([]);
   });
 });
 
@@ -117,10 +134,26 @@ describe('BubbleComponent', () => {
     expect(radii).toHaveLength(3);
     expect(radii[1] / radii[0]).toBeGreaterThan(1.5);
     expect(text(all('tspan'))).toEqual(['Two', 'Words', 'b', 'c']);
-    const [a, b, c] = fills(all('circle'));
+    const [a, b, c] = fills(all('circle:not(clipPath *)'));
     expect(a).toBe(b);
     expect(a).not.toBe(c);
+    expect(attributes(clips(all('text')), 'r').map(Number)).toEqual(radii);
   });
+});
+
+it('keeps the arrangement of bubbles at any size', () => {
+  const nodes = Array.from({ length: 60 }, (_, i) => ({ id: `${i}`, value: 1 + ((i * 7) % 13) }));
+  const centers = (width: number, height: number) => {
+    resize(width, height);
+    const { all } = render(BubbleComponent, { nodes });
+    const size = Math.min(width, height);
+    return positions(all('circle:not(clipPath *)')).flatMap(([x, y]) => [
+      (Number(x) - width / 2) / size,
+      (Number(y) - height / 2) / size,
+    ]);
+  };
+  const large = centers(900, 800);
+  centers(150, 300).forEach((center, index) => expect(center).toBeCloseTo(large[index]));
 });
 
 describe('ChordComponent', () => {
@@ -194,59 +227,52 @@ describe('ForceDirectedComponent', () => {
 
 describe('GroupedBarComponent', () => {
   it('draws the bars, axes and legend', () => {
-    const { all } = render(GroupedBarComponent, { data: bars, yLabel: 'People' });
-    const heights = attributes(all('rect:has(title)'), 'height').map(Number);
-    expect(heights).toEqual([62, 125, 250, 187]);
-    expect(text(all('.label'))).toEqual(['People']);
-    expect(text(all('.legend'))).toEqual(['old', 'young']);
+    const { all } = render(GroupedBarComponent, { data: bars });
+    const heights = attributes(all('rect'), 'height').map(Number);
+    expect(heights).toEqual([75, 150, 300, 225]);
+    expect(text(all('li'))).toEqual(['young', 'old']);
     expect(text(all('.tick'))).toEqual(expect.arrayContaining(['A', 'B', '0', '40']));
   });
 
-  it('gives legend entries the color of their bars, also after re-rendering', () => {
+  it('gives legend entries the color of their bars, also after new data', () => {
     const { all, set } = render(GroupedBarComponent, { data: bars });
     const check = () => {
-      const [young, old] = fills(all('rect:has(title)'));
+      const [young, old] = fills(all('rect'));
       expect(young).not.toBe(old);
-      expect(fills(all('.legend rect'))).toEqual([old, young]);
+      expect(swatches(all('.swatch'))).toEqual([young, old]);
     };
     check();
-    set({ width: 500 });
+    set({ data: [...bars].reverse() });
     check();
-  });
-});
-
-describe('formatCompact', () => {
-  it.each([
-    [0, '0'],
-    [0.1 + 0.2, '0.3'],
-    [800, '800'],
-    [1500, '1.5k'],
-  ])('formats %d as %s', (value, expected) => {
-    expect(formatCompact(value)).toBe(expected);
   });
 });
 
 describe('StackedBarComponent', () => {
   it('sorts by total and stacks the series', () => {
-    const { all } = render(StackedBarComponent, { data: bars, tickFormat: (v: number) => `${v}!` });
-    expect(text(all('rect title'))).toEqual(['B, young', 'A, young', 'B, old', 'A, old']);
-    const [bottom, , top] = all('rect:has(title)');
+    const { all } = render(StackedBarComponent, { data: bars });
+    expect(text(all('title'))).toEqual([
+      'B, young: 40',
+      'A, young: 10',
+      'B, old: 30',
+      'A, old: 20',
+    ]);
+    const [bottom, , top] = all('rect');
     const [[, bottomY], [, topY]] = positions([bottom, top]);
     expect(Number(topY) + Number(top.getAttribute('height'))).toBe(Number(bottomY));
-    expect(text(all('.tick'))).toContain('70!');
+    expect(text(all('.tick'))).toContain('70');
   });
 
   it('gives legend entries the color of their bars', () => {
     const { all } = render(StackedBarComponent, { data: bars });
-    const [young, , old] = fills(all('rect:has(title)'));
-    expect(fills(all('.legend rect'))).toEqual([old, young]);
+    const [young, , old] = fills(all('rect'));
+    expect(swatches(all('.swatch'))).toEqual([old, young]);
   });
 });
 
 describe('HistogramComponent', () => {
   it('counts values outside of 0 to 1', () => {
     const { all } = render(HistogramComponent, { data: [100, 101, 119, 200], bins: 5 });
-    expect(text(all('.bar'))).toEqual(['3', '1']);
+    expect(text(all('.bar text'))).toEqual(['3', '1']);
     expect(
       attributes(all('.bar rect'), 'width')
         .map(Number)
@@ -256,37 +282,37 @@ describe('HistogramComponent', () => {
 
   it('restricts the bins to the given domain', () => {
     const { all } = render(HistogramComponent, { data: [1, 2, 50], domain: [0, 10] });
-    expect(text(all('.bar'))).toEqual(['1', '1']);
+    expect(text(all('.bar text'))).toEqual(['1', '1']);
   });
 
   it('draws a single distinct value', () => {
     const { all } = render(HistogramComponent, { data: [5, 5] });
-    expect(text(all('.bar'))).toEqual(['2']);
+    expect(text(all('.bar text'))).toEqual(['2']);
+  });
+
+  it('leaves out counts that do not fit', () => {
+    const data = [...Array.from({ length: 99 }, () => 1), 9];
+    const { all } = render(HistogramComponent, { data, bins: 2 });
+    expect(text(all('.bar text'))).toEqual(['99']);
+    expect(text(all('.bar title'))).toEqual(['0 to 5: 99', '5 to 10: 1']);
   });
 });
 
-// The plotting area is 200 by 100.
-const seriesSize = {
-  width: 220,
-  height: 120,
-  margin: { top: 10, right: 10, bottom: 10, left: 10 },
-};
-
 describe('LineComponent', () => {
+  beforeEach(() => resize(200, 100));
+
   const paths = (elements: Element[]) => attributes(elements, 'd');
 
   it('draws a line per series, in the order of x', () => {
     const { all } = render(LineComponent, {
-      ...seriesSize,
       data: series([2, 0, 1], { a: [10, 0, 5], b: [0, 10, 10] }),
     });
     expect(paths(all('.line'))).toEqual(['M0,100L100,50L200,0', 'M0,0L100,0L200,100']);
-    expect(text(all('.line title'))).toEqual(['a', 'b']);
+    expect(text(all('title'))).toEqual(['a', 'b']);
   });
 
   it.each([null, undefined, NaN])('leaves a gap for %s', (missing) => {
     const { all } = render(LineComponent, {
-      ...seriesSize,
       data: series([0, 1, 2, 3, 4], { a: [0, 10, missing, 10, 0] }),
     });
     expect(paths(all('.line'))).toEqual(['M0,100L50,0M150,0L200,100']);
@@ -294,7 +320,6 @@ describe('LineComponent', () => {
 
   it('draws a dot for a point between two gaps', () => {
     const { all } = render(LineComponent, {
-      ...seriesSize,
       data: series([0, 1, 2, 3, 4], { a: [0, 0, null, 10, null] }),
     });
     expect(attributes(all('circle'), 'cx')).toEqual(['150']);
@@ -304,7 +329,6 @@ describe('LineComponent', () => {
 
   it('leaves a gap where a series is absent, even from the first datum', () => {
     const { all } = render(LineComponent, {
-      ...seriesSize,
       data: [
         { x: 0, values: new Map([['a', 0]]) },
         {
@@ -324,7 +348,6 @@ describe('LineComponent', () => {
     const dates = [2023, 2024, 2025].map((year) => new Date(Date.UTC(year, 0)));
     const { all } = render(LineComponent, {
       data: series(dates, { a: [1, 2, 3] }),
-      width: 340,
       utc: true,
     });
     const ticks = all('.tick').map((e) => e.textContent!.trim());
@@ -335,7 +358,6 @@ describe('LineComponent', () => {
     const draw = (ys: (number | null)[]) =>
       paths(
         render(LineComponent, {
-          ...seriesSize,
           data: series([...ys.keys()], { a: ys }),
         }).all('.line'),
       );
@@ -348,26 +370,15 @@ describe('LineComponent', () => {
     const { all, set } = render(LineComponent, { data: series([0, 1], { a: [1, 2], b: [2, 1] }) });
     const strokes = all('.line').map((e) => e.style.stroke);
     expect(strokes[0]).not.toBe(strokes[1]);
-    expect(fills(all('.legend rect'))).toEqual(strokes);
-    expect(text(all('.legend'))).toEqual(['a', 'b']);
+    expect(swatches(all('.swatch'))).toEqual(strokes);
+    expect(text(all('li'))).toEqual(['a', 'b']);
 
     set({ data: series([0, 1], { a: [1, 2] }) });
-    expect(all('.legend')).toEqual([]);
-  });
-
-  it('uses the provided palette, unless given colors', () => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: NGVZ_ORDINAL_COLORS, useValue: ['red'] }],
-    });
-    const { all, set } = render(LineComponent, { data: series([0, 1], { a: [1, 2] }) });
-    expect(all('.line')[0].style.stroke).toBe('red');
-    set({ colors: ['blue'] });
-    expect(all('.line')[0].style.stroke).toBe('blue');
+    expect(all('ngvz-legend')).toEqual([]);
   });
 
   it('draws the given curve', () => {
     const { all } = render(LineComponent, {
-      ...seriesSize,
       data: series([0, 1], { a: [0, 1] }),
       curve: curveStep,
     });
@@ -376,11 +387,12 @@ describe('LineComponent', () => {
 });
 
 describe('AreaComponent', () => {
+  beforeEach(() => resize(200, 100));
+
   const paths = (elements: Element[]) => attributes(elements, 'd');
 
   it('overlays the series from zero', () => {
     const { all } = render(AreaComponent, {
-      ...seriesSize,
       data: series([0, 1], { a: [5, 10], b: [10, 5] }),
     });
     expect(paths(all('.area'))).toEqual([
@@ -388,24 +400,22 @@ describe('AreaComponent', () => {
       'M0,0L200,50L200,100L0,100Z',
     ]);
     expect(all('.overlaid')).toHaveLength(2);
-    expect(text(all('.legend'))).toEqual(['a', 'b']);
+    expect(text(all('li'))).toEqual(['a', 'b']);
   });
 
   it('stacks the series, with the legend in the same order', () => {
     const { all } = render(AreaComponent, {
-      ...seriesSize,
       data: series([0, 1], { a: [5, 4], b: [5, 6] }),
       stacked: true,
     });
     expect(paths(all('.area'))).toEqual(['M0,50L200,60L200,100L0,100Z', 'M0,0L200,0L200,60L0,50Z']);
     expect(all('.overlaid')).toEqual([]);
-    expect(text(all('.legend'))).toEqual(['b', 'a']);
-    expect(fills(all('.legend rect'))).toEqual(fills(all('.area')).reverse());
+    expect(text(all('li'))).toEqual(['b', 'a']);
+    expect(swatches(all('.swatch'))).toEqual(fills(all('.area')).reverse());
   });
 
   it('leaves a gap in a stacked series, and rests the others on what is left', () => {
     const { all } = render(AreaComponent, {
-      ...seriesSize,
       data: series([0, 1, 2, 3, 4], { a: [5, 5, null, 5, 5], b: [5, 5, 5, 5, 5] }),
       stacked: true,
     });
@@ -417,7 +427,6 @@ describe('AreaComponent', () => {
 
   it('includes zero for negative values', () => {
     const { all } = render(AreaComponent, {
-      ...seriesSize,
       data: series([0, 1], { a: [-10, -5] }),
     });
     expect(paths(all('.area'))).toEqual(['M0,100L200,50L200,0L0,0Z']);
@@ -431,10 +440,11 @@ describe('PieComponent', () => {
         { id: 'a', value: 1 },
         { id: 'b', value: 2 },
       ],
-      colors: ['red', 'blue'],
     });
     expect(text(all('text'))).toEqual(['a', 'b']);
-    expect(fills(all('path'))).toEqual(['red', 'blue']);
+    const [a, b] = fills(all('path'));
+    expect(a).toContain('--ngvz-color-1');
+    expect(b).toContain('--ngvz-color-2');
   });
 });
 
@@ -442,7 +452,6 @@ describe('RadialTreeComponent', () => {
   it('draws nodes and links inside the chart', () => {
     const { all } = render(RadialTreeComponent, {
       data: [{ id: 'root' }, { id: 'root.a' }, { id: 'root.b' }, { id: 'root.b.c' }],
-      labelMargin: 50,
     });
     expect(text(all('text'))).toEqual(['root', 'a', 'b', 'c']);
     expect(all('path')).toHaveLength(3);
@@ -458,8 +467,8 @@ describe('ScatterComponent', () => {
       ],
     });
     expect(positions(all('.point'))).toEqual([
-      ['0', '250'],
-      ['340', '0'],
+      ['0', '300'],
+      ['400', '0'],
     ]);
     expect(all('.point')[0].getAttribute('d')).toMatch(/^M/);
   });
@@ -473,7 +482,7 @@ describe('SunburstComponent', () => {
     expect(initial).toHaveLength(5);
 
     all('path')
-      .find((e) => e.textContent!.startsWith('branch'))!
+      .find((e) => e.parentElement!.textContent!.trim().startsWith('branch'))!
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     expect(paths()).not.toEqual(initial);
@@ -487,7 +496,7 @@ describe('TreemapComponent', () => {
   it('draws leaves with area proportional to size, without changing the input', () => {
     const before = structuredClone(tree);
     const { all } = render(TreemapComponent, { nodes: tree, innerPadding: 0 });
-    const areas = all('rect').map(
+    const areas = all('rect:not(clipPath *)').map(
       (e) => Number(e.getAttribute('width')) * Number(e.getAttribute('height')),
     );
     expect(areas).toHaveLength(3);
@@ -495,11 +504,14 @@ describe('TreemapComponent', () => {
     expect(text(all('title'))).toEqual(
       expect.arrayContaining(['root.branch.LeafOne 3', 'root.branch.LeafTwo 1', 'root.LeafOne 2']),
     );
+    expect(attributes(clips(all('text')), 'width')).toEqual(
+      attributes(all('rect:not(clipPath *)'), 'width'),
+    );
     expect(tree).toEqual(before);
   });
 });
 
-it('scales with its container through a viewBox', () => {
-  const { all } = render(PieComponent, { data: [], width: '400' });
-  expect(all('svg')[0].getAttribute('viewBox')).toBe('0 0 400 300');
+it('names the marks for screen readers, also without a visible title', () => {
+  const { all } = render(ScatterComponent, { data: [{ x: 1, y: 2 }] });
+  expect(attributes(all('[role=img]'), 'aria-label')).toEqual(['1, 2']);
 });

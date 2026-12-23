@@ -25,6 +25,7 @@ import { ChartDocs } from './charts';
       }
     }
   `,
+  host: { '[style]': 'chart().style' },
 })
 export class Playground {
   readonly chart = input.required<ChartDocs>();

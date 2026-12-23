@@ -7,7 +7,7 @@ import { sales } from './data';
   imports: [StackedBarComponent],
   template: `
     <button type="button" (click)="randomize()">Randomize</button>
-    <ngvz-stacked-bar width="480" height="300" [data]="data()" />
+    <ngvz-stacked-bar [data]="data()" />
   `,
 })
 export class StackedBarUpdate {

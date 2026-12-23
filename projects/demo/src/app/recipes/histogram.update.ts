@@ -7,7 +7,7 @@ import { times } from './data';
   imports: [HistogramComponent],
   template: `
     <button type="button" (click)="measure()">Measure 100 more</button>
-    <ngvz-histogram width="480" height="300" [data]="data()" [bins]="10" />
+    <ngvz-histogram [data]="data()" [bins]="10" />
   `,
 })
 export class HistogramUpdate {

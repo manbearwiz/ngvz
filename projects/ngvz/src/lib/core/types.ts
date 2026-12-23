@@ -1,11 +1,3 @@
-/** Space, in SVG user units, reserved around a chart's plotting area. */
-export interface Margin {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
-
 /** One category of a grouped or stacked bar chart, with a value per series. */
 export interface BarDatum {
   name: string;
@@ -22,6 +14,7 @@ export interface Bar<T extends BarDatum = BarDatum> {
   /** Name of the series. */
   series: string;
   value: number;
+  /** Any CSS color. */
   color: string;
   x: number;
   y: number;

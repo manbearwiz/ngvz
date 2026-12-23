@@ -7,7 +7,7 @@ import { sales } from './data';
   imports: [GroupedBarComponent],
   template: `
     <button type="button" (click)="randomize()">Randomize</button>
-    <ngvz-grouped-bar width="480" height="300" [data]="data()" />
+    <ngvz-grouped-bar [data]="data()" />
   `,
 })
 export class GroupedBarUpdate {

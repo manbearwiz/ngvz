@@ -1,26 +1,25 @@
-@if (chart(); as chart) {
-  <svg
-    [attr.width]="width()"
-    [attr.height]="height()"
-    [attr.viewBox]="`0 0 ${width()} ${height()}`"
-  >
-    <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+<svg ngvzPlot>
+  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
+    @if (chart(); as chart) {
       @for (link of chart.links; track link.id) {
         <path [attr.d]="link.path"></path>
       }
       @for (node of chart.nodes; track node.mark.datum.id) {
         <g
-          [ngvz-mark]="node.mark"
-          [chart]="this"
-          ngvzTransform
-          [translateX]="node.mark.x"
-          [translateY]="node.mark.y"
+          [ngvzChartMark]="node.mark"
+          [attr.transform]="`translate(${node.mark.x}, ${node.mark.y})`"
         >
-          <circle r="2.5" [style.fill]="node.mark.color"></circle>
+          @if (markSlot(); as slot) {
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: node.mark }"
+            />
+          } @else {
+            <circle r="2.5" [style.fill]="node.mark.color"></circle>
+          }
           <text
             dy="0.31em"
-            ngvzTransform
-            [rotate]="node.textRotate"
+            [attr.transform]="`rotate(${node.textRotate})`"
             [attr.x]="node.textX"
             [attr.text-anchor]="node.textAnchor"
           >
@@ -35,9 +34,18 @@
           </text>
         </g>
       }
-    </g>
-  </svg>
-  @if (tooltipSlot() && hover()) {
-    <ngvz-tooltip [chart]="this" />
+    }
+    <ng-content />
+  </g>
+</svg>
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
   }
 }

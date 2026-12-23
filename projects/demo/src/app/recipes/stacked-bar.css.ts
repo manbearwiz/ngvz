@@ -6,7 +6,7 @@ import { sales } from './data';
   selector: 'app-stacked-bar-css',
   imports: [NgvzMarkDirective, StackedBarComponent],
   template: `
-    <ngvz-stacked-bar #chart width="480" height="300" [data]="sales">
+    <ngvz-stacked-bar #chart [data]="sales">
       <svg:rect
         *ngvzMark="let mark of chart"
         class="mark"
@@ -19,6 +19,10 @@ import { sales } from './data';
   styles: `
     ngvz-stacked-bar {
       --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
+      --ngvz-color-2: #fda4af;
+      --ngvz-color-3: #fde047;
+      --ngvz-color-4: #86efac;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;

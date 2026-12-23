@@ -7,7 +7,12 @@ import { animals } from './data';
   imports: [RadialTreeComponent],
   template: `
     <button type="button" (click)="add()">Add a fish</button>
-    <ngvz-radial-tree width="400" height="400" [data]="data()" [labelMargin]="70" />
+    <ngvz-radial-tree [data]="data()" />
+  `,
+  styles: `
+    ngvz-radial-tree {
+      --ngvz-padding: 5rem; /* room for the labels */
+    }
   `,
 })
 export class RadialTreeUpdate {

@@ -1,17 +1,19 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, input, numberAttribute } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { extent } from 'd3-array';
 import { ScaleLinear, scaleLinear } from 'd3-scale';
-import { SymbolType, symbolCross } from 'd3-shape';
+import { SymbolType, symbol, symbolCircle } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
-import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { NgvzXTickDirective, NgvzYTickDirective } from '../core/chart/slots';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { SymbolDirective } from '../core/symbol/symbol.directive';
-import { Coordinates } from '../core/symbol/symbol.pipe';
-import { TransformDirective } from '../core/transform/transform.directive';
-import { Margin } from '../core/types';
+import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
+import { fitX, fitY } from '../core/scale';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+
+export interface Coordinates {
+  x: number;
+  y: number;
+}
 
 /** A mark of the scatter plot. */
 export interface ScatterPoint<T extends Coordinates = Coordinates> {
@@ -22,59 +24,49 @@ export interface ScatterPoint<T extends Coordinates = Coordinates> {
 
 @Component({
   selector: 'ngvz-scatter',
-  imports: [
-    AxisComponent,
-    MarkComponent,
-    NgTemplateOutlet,
-    SymbolDirective,
-    TooltipComponent,
-    TransformDirective,
-  ],
+  imports: [AxisComponent, ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  providers: [{ provide: NgvzChart, useExisting: ScatterComponent }],
   templateUrl: './scatter.component.html',
-  styleUrl: './scatter.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './scatter.component.scss'],
 })
-export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzChart<
-  ScatterPoint<T>
+export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzXYChart<
+  ScatterPoint<T>,
+  ScaleLinear<number, number>,
+  ScaleLinear<number, number>
 > {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly data = input.required<readonly T[] | null | undefined>();
-  readonly margin = input<Margin>({ top: 20, right: 20, bottom: 30, left: 40 });
   /** Any d3-shape symbol type. */
-  readonly symbolType = input<SymbolType>(symbolCross);
+  readonly symbolType = input<SymbolType>(symbolCircle);
 
-  protected readonly xTickSlot = contentChild<NgvzXTickDirective<ScaleLinear<number, number>>>(
-    NgvzXTickDirective,
-    { descendants: false },
-  );
-  protected readonly yTickSlot = contentChild<NgvzYTickDirective<ScaleLinear<number, number>>>(
-    NgvzYTickDirective,
-    { descendants: false },
-  );
+  protected readonly symbol = computed(() => symbol(this.symbolType(), 64)());
 
-  protected readonly chart = computed(() => {
-    const data = this.data();
-    if (!data?.length) {
-      return null;
-    }
-    const margin = this.margin();
-    const innerWidth = this.width() - margin.left - margin.right;
-    const innerHeight = this.height() - margin.top - margin.bottom;
-    const [minX = 0, maxX = 0] = extent(data, (d) => d.x);
-    const [minY = 0, maxY = 0] = extent(data, (d) => d.y);
-
-    const x = scaleLinear().range([0, innerWidth]).domain([minX, maxX]).nice();
-    const y = scaleLinear().range([innerHeight, 0]).domain([minY, maxY]).nice();
-
-    return {
-      innerHeight,
-      x,
-      y,
-      points: data.map((datum): ScatterPoint<T> => ({ datum, x: x(datum.x), y: y(datum.y) })),
-    };
+  readonly xScale = computed(() => {
+    const domain = this.domain((d) => d.x);
+    return domain ? fitX(scaleLinear().domain(domain).nice(), this.width()) : null;
   });
 
-  readonly marks = computed(() => this.chart()?.points ?? []);
-  readonly xScale = computed(() => this.chart()?.x ?? null);
-  readonly yScale = computed(() => this.chart()?.y ?? null);
+  readonly yScale = computed(() => {
+    const domain = this.domain((d) => d.y);
+    return domain ? fitY(scaleLinear().domain(domain).nice(), this.height()) : null;
+  });
+
+  readonly marks = computed(() => {
+    const [x, y] = [this.xScale(), this.yScale()];
+    return x && y
+      ? (this.data() ?? []).map((datum): ScatterPoint<T> => ({
+          datum,
+          x: x(datum.x),
+          y: y(datum.y),
+        }))
+      : [];
+  });
+
+  override title({ datum }: ScatterPoint<T>): string {
+    return `${datum.x}, ${datum.y}`;
+  }
+
+  private domain(value: (datum: T) => number): [number, number] | null {
+    const [min, max] = extent(this.data() ?? [], value);
+    return min === undefined ? null : [min, max];
+  }
 }

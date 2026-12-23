@@ -1,79 +1,66 @@
-@if (chart(); as chart) {
-  <svg
-    [attr.width]="width()"
-    [attr.height]="height()"
-    [attr.viewBox]="`0 0 ${width()} ${height()}`"
-  >
-    <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
-      <g
-        ngvz-axis
-        ngvzTransform
-        [translateY]="chart.innerHeight"
-        [scale]="chart.x"
-        [tickCount]="chart.xTickCount"
-        position="bottom"
-        [tickTemplate]="xTickSlot()?.template"
-      ></g>
-      <g
-        ngvz-axis
-        class="no-domain"
-        [scale]="chart.y"
-        position="left"
-        [tickFormat]="tickFormat()"
-        [tickTemplate]="yTickSlot()?.template"
-      ></g>
-      <text class="label" x="2" y="-10" dy="0.32em">{{ yLabel() }}</text>
+<ng-content select="ngvz-legend, [ngvzLegend]">
+  @if (legend().length) {
+    <ngvz-legend [keys]="legend()" />
+  }
+</ng-content>
 
-      @for (area of marks(); track area.series) {
-        <g [ngvz-mark]="area" [chart]="this">
-          <path
-            class="area"
-            [class.overlaid]="!stacked()"
-            [attr.d]="area.path"
-            [style.fill]="area.color"
-            [style.stroke]="area.color"
-          >
-            @if (!tooltipSlot()) {
-              <title>{{ title(area) }}</title>
-            }
-          </path>
-        </g>
+<svg ngvzPlot [xScale]="xScale()" [yScale]="yScale()">
+  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+  <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
+
+  <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
+
+  @for (area of marks(); track area.series) {
+    <g [ngvzChartMark]="area">
+      @if (!tooltipSlot()) {
+        <title>{{ title(area) }}</title>
       }
-
-      <!-- On top of all areas, because a label can be wider than the thick part of its area. -->
-      @if (labelSlot(); as slot) {
-        @for (area of marks(); track area.series) {
-          @if (area.centroid; as centroid) {
-            <text
-              class="value"
-              ngvzTransform
-              [translate]="centroid"
-              [style.text-anchor]="anchor(centroid[0] / chart.innerWidth)"
-              dy="0.32em"
-            >
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: area }"
-              />
-            </text>
-          }
-        }
-      }
-
-      @for (key of chart.legend; track key) {
-        <g
-          class="legend"
-          ngvzTransform
-          [translateX]="chart.innerWidth + 12"
-          [translateY]="$index * 20"
-        >
-          <rect width="19" height="19" [ngvzFillOrdinal]="key" [colors]="chart.colors"></rect>
-          <text x="24" y="9.5" dy="0.32em">{{ key }}</text>
-        </g>
+      @if (markSlot(); as slot) {
+        <ng-container
+          [ngTemplateOutlet]="slot.template"
+          [ngTemplateOutletContext]="{ $implicit: area }"
+        />
+      } @else {
+        <path
+          class="area"
+          [class.overlaid]="!stacked()"
+          [attr.d]="area.path"
+          [style.fill]="area.color"
+          [style.stroke]="area.color"
+        ></path>
       }
     </g>
-  </svg>
-  @if (tooltipSlot() && hover()) {
-    <ngvz-tooltip [chart]="this" />
+  }
+
+  <!-- On top of all areas, because a label can be wider than the thick part of its area. -->
+  @if (labelSlot(); as slot) {
+    @for (area of marks(); track area.series) {
+      @if (area.centroid; as centroid) {
+        <text
+          class="value"
+          [attr.x]="centroid[0]"
+          [attr.y]="centroid[1]"
+          [style.text-anchor]="anchor(centroid[0] / width())"
+          dy="0.32em"
+        >
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: area }"
+          />
+        </text>
+      }
+    }
+  }
+  <ng-content />
+</svg>
+
+@if (tooltipSlot(); as slot) {
+  @if (hovered(); as mark) {
+    <ngvz-tooltip>
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: mark() }"
+      />
+    </ngvz-tooltip>
   }
 }

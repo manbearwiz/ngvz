@@ -7,7 +7,7 @@ import { toSeries } from './data';
   selector: 'app-line-css',
   imports: [LineComponent, NgvzMarkDirective],
   template: `
-    <ngvz-line #chart width="480" height="300" [data]="rates.value()" utc>
+    <ngvz-line #chart [data]="rates.value()" utc>
       <svg:path
         *ngvzMark="let mark of chart"
         class="mark"
@@ -18,6 +18,11 @@ import { toSeries } from './data';
   `,
   styles: `
     ngvz-line {
+      --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
+      --ngvz-color-2: #fda4af;
+      --ngvz-color-3: #fde047;
+      --ngvz-color-4: #86efac;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;

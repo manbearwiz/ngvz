@@ -30,6 +30,10 @@ export interface ChartDocs {
   recipes: Recipe[];
   /** Loads the example. */
   load: () => Promise<Type<unknown>>;
+  /** What the data of the example is about. */
+  caption: string;
+  /** Styles of the chart in the example. */
+  style?: string;
   /** Attributes of the chart in the example. */
   attributes: Record<string, unknown>;
   /** What the example binds to its chart. */
@@ -44,48 +48,8 @@ function example<T>(
   return { load, bindings: (example) => bindings(example as T) };
 }
 
-const size: InputDocs[] = [
-  {
-    name: 'width',
-    type: 'number',
-    description: 'Width of the chart in SVG user units.',
-    range: [200, 1200, 10],
-  },
-  {
-    name: 'height',
-    type: 'number',
-    description: 'Height of the chart in SVG user units.',
-    range: [200, 1200, 10],
-  },
-];
-
-const colors: InputDocs = {
-  name: 'colors',
-  type: 'string[]',
-  default: 'NGVZ_ORDINAL_COLORS',
-  description: 'Categorical palette.',
-};
-
-function margin(top: number, right: number, bottom: number, left: number): InputDocs {
-  return {
-    name: 'margin',
-    type: 'Margin',
-    default: `{ top: ${top}, right: ${right}, bottom: ${bottom}, left: ${left} }`,
-    description: 'Space around the plotting area, for the axes.',
-  };
-}
-
-const barInputs: InputDocs[] = [
-  margin(20, 20, 30, 40),
-  { ...colors, default: 'YlOrBr', description: 'One color per series.' },
-  { name: 'yLabel', type: 'string', default: "''", description: 'Title of the value axis.' },
-  {
-    name: 'tickFormat',
-    type: '(value: number) => string',
-    default: '1500 as 1.5k',
-    description: 'Formats the labels of the value axis.',
-  },
-];
+/** Ages have an order, so the example gives them shades of a single color. */
+const ages = `--ngvz-color-1: #cfe2fb; --ngvz-color-2: #bbd5f5; --ngvz-color-3: #a8c8ef; --ngvz-color-4: #94bae9; --ngvz-color-5: #80ade3; --ngvz-color-6: #6ca0dd; --ngvz-color-7: #5892d7; --ngvz-color-8: #4585d1; --ngvz-color-9: #3178cb;`;
 
 const seriesInputs: InputDocs[] = [
   {
@@ -93,15 +57,6 @@ const seriesInputs: InputDocs[] = [
     type: 'SeriesDatum[]',
     description:
       'Items with an x, either a number or a Date, and a Map of series name to value. A missing value leaves a gap.',
-  },
-  {
-    ...margin(20, 100, 30, 40),
-    description: 'Space around the plotting area, for the axes and the legend on the right.',
-  },
-  {
-    ...colors,
-    default: 'NGVZ_ORDINAL_COLORS if provided, or else Dark2',
-    description: 'One color per series.',
   },
   {
     name: 'curve',
@@ -115,13 +70,6 @@ const seriesInputs: InputDocs[] = [
     default: 'false',
     description: 'Whether to show dates in UTC instead of local time.',
   },
-  { name: 'yLabel', type: 'string', default: "''", description: 'Title of the value axis.' },
-  {
-    name: 'tickFormat',
-    type: '(value: number) => string',
-    default: '1500 as 1.5k',
-    description: 'Formats the labels of the value axis.',
-  },
 ];
 
 export const charts: ChartDocs[] = [
@@ -131,7 +79,6 @@ export const charts: ChartDocs[] = [
     component: 'AreaComponent',
     summary: 'Shows how values change, overlaid or stacked to a total.',
     inputs: [
-      ...size,
       ...seriesInputs,
       {
         name: 'stacked',
@@ -143,14 +90,8 @@ export const charts: ChartDocs[] = [
     mark: { type: 'AreaMark', fields: ['series', 'color', 'path', 'points', 'centroid'] },
     axes: ['X', 'Y'],
     recipes: recipes['area'],
-    attributes: {
-      width: 960,
-      height: 500,
-      margin: { top: 20, right: 170, bottom: 30, left: 40 },
-      yLabel: 'Unemployed people',
-      stacked: true,
-      utc: true,
-    },
+    caption: 'Unemployed people in the US by industry',
+    attributes: { stacked: true, utc: true },
     ...example(
       () => import('./examples/area.example').then((m) => m.AreaExample),
       (e) => ({ data: e.unemployed.value() }),
@@ -162,7 +103,6 @@ export const charts: ChartDocs[] = [
     component: 'BubbleComponent',
     summary: 'Packs circles whose area encodes a value.',
     inputs: [
-      ...size,
       {
         name: 'nodes',
         type: 'BubbleDatum[]',
@@ -175,12 +115,12 @@ export const charts: ChartDocs[] = [
         default: '1.5',
         description: 'Space between circles.',
       },
-      colors,
     ],
     mark: { type: 'BubbleMark', fields: ['datum', 'color', 'x', 'y', 'r'] },
     axes: [],
     recipes: recipes['bubble'],
-    attributes: { width: 960, height: 960 },
+    caption: 'Size of the files in a software project, colored by folder',
+    attributes: {},
     ...example(
       () => import('./examples/bubble.example').then((m) => m.BubbleExample),
       (e) => ({ nodes: e.nodes.value() }),
@@ -192,16 +132,10 @@ export const charts: ChartDocs[] = [
     component: 'ChordComponent',
     summary: 'Shows flows between the members of a group.',
     inputs: [
-      ...size,
       {
         name: 'data',
         type: 'number[][]',
         description: 'Square matrix, where data[i][j] is the flow from group i to group j.',
-      },
-      {
-        ...colors,
-        default: "['#000000', '#FFDD89', '#957244', '#F26223']",
-        description: 'One color per group.',
       },
       {
         name: 'tickStep',
@@ -217,7 +151,8 @@ export const charts: ChartDocs[] = [
     },
     axes: [],
     recipes: recipes['chord'],
-    attributes: { width: 960, height: 960 },
+    caption: 'Flows between four groups',
+    attributes: {},
     ...example(
       () => import('./examples/chord.example').then((m) => m.ChordExample),
       (e) => ({ data: e.data }),
@@ -229,14 +164,12 @@ export const charts: ChartDocs[] = [
     component: 'ForceDirectedComponent',
     summary: 'Lays out a network by simulating physical forces between its nodes.',
     inputs: [
-      ...size,
       { name: 'nodes', type: 'GraphNode[]', description: 'Nodes with an id and a group.' },
       {
         name: 'links',
         type: 'GraphLink[]',
         description: 'Links, whose source and target are the ids of nodes.',
       },
-      colors,
       {
         name: 'animate',
         type: 'boolean',
@@ -247,7 +180,8 @@ export const charts: ChartDocs[] = [
     mark: { type: 'ForceNode', fields: ['datum', 'color', 'x', 'y'] },
     axes: [],
     recipes: recipes['force-directed'],
-    attributes: { width: 960, height: 600 },
+    caption: 'Characters who appear together in Les Misérables',
+    attributes: {},
     ...example(
       () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
       (e) => ({ nodes: e.graph.value()?.nodes, links: e.graph.value()?.links }),
@@ -259,13 +193,11 @@ export const charts: ChartDocs[] = [
     component: 'GroupedBarComponent',
     summary: 'Compares several series side by side within each category.',
     inputs: [
-      ...size,
       {
         name: 'data',
         type: 'BarDatum[]',
         description: 'Categories with a name and a Map of series name to value.',
       },
-      ...barInputs,
     ],
     mark: {
       type: 'Bar',
@@ -273,7 +205,9 @@ export const charts: ChartDocs[] = [
     },
     axes: ['X', 'Y'],
     recipes: recipes['grouped-bar'],
-    attributes: { width: 960, height: 500, yLabel: 'Population' },
+    caption: 'Population of the six largest US states by age',
+    style: ages,
+    attributes: {},
     ...example(
       () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
       (e) => ({ data: e.data.value() }),
@@ -285,9 +219,7 @@ export const charts: ChartDocs[] = [
     component: 'HistogramComponent',
     summary: 'Shows the distribution of values by counting them in bins.',
     inputs: [
-      ...size,
       { name: 'data', type: 'number[]', description: 'Values to count.' },
-      margin(10, 30, 30, 30),
       {
         name: 'domain',
         type: '[number, number]',
@@ -305,7 +237,8 @@ export const charts: ChartDocs[] = [
     mark: { type: 'HistogramBin', fields: ['range', 'values', 'x', 'y', 'width', 'height'] },
     axes: ['X'],
     recipes: recipes['histogram'],
-    attributes: { width: 960, height: 500 },
+    caption: 'Unemployment rate of each US county in August 2016, in percent',
+    attributes: {},
     ...example(
       () => import('./examples/histogram.example').then((m) => m.HistogramExample),
       (e) => ({ data: e.rates.value() }),
@@ -316,11 +249,12 @@ export const charts: ChartDocs[] = [
     title: 'Line',
     component: 'LineComponent',
     summary: 'Shows how one or more series change, usually over time.',
-    inputs: [...size, ...seriesInputs],
+    inputs: seriesInputs,
     mark: { type: 'LineMark', fields: ['series', 'color', 'path', 'points', 'dots'] },
     axes: ['X', 'Y'],
     recipes: recipes['line'],
-    attributes: { width: 960, height: 500, yLabel: 'Unemployment (%)', utc: true },
+    caption: 'Unemployment rate of four US metropolitan areas, in percent',
+    attributes: { utc: true },
     ...example(
       () => import('./examples/line.example').then((m) => m.LineExample),
       (e) => ({ data: e.rates.value() }),
@@ -332,23 +266,14 @@ export const charts: ChartDocs[] = [
     component: 'PieComponent',
     summary: 'Shows parts of a whole, as a donut by default.',
     inputs: [
-      ...size,
       { name: 'data', type: 'PieDatum[]', description: 'Slices with an id and a value.' },
       {
-        name: 'outerPadding',
+        name: 'innerRadius',
         type: 'number',
-        range: [0, 150, 1],
-        default: '10',
-        description: 'Distance from the edge of the chart to the outer radius.',
+        range: [0, 0.95, 0.05],
+        default: '0.6',
+        description: 'Radius of the hole, as a fraction of the radius of the chart.',
       },
-      {
-        name: 'innerPadding',
-        type: 'number',
-        range: [0, 250, 1],
-        default: '100',
-        description: 'Distance from the edge of the chart to the inner radius.',
-      },
-      colors,
     ],
     mark: {
       type: 'PieSlice',
@@ -356,7 +281,9 @@ export const charts: ChartDocs[] = [
     },
     axes: [],
     recipes: recipes['pie'],
-    attributes: { width: 960, height: 500 },
+    caption: 'US population by age',
+    style: ages,
+    attributes: {},
     ...example(
       () => import('./examples/pie.example').then((m) => m.PieExample),
       (e) => ({ data: e.data.value() }),
@@ -368,25 +295,17 @@ export const charts: ChartDocs[] = [
     component: 'RadialTreeComponent',
     summary: 'Draws a hierarchy outwards from its root.',
     inputs: [
-      ...size,
       {
         name: 'data',
         type: 'RadialTreeDatum[]',
         description: 'Every node of the tree, with its dot-separated path as id.',
       },
-      {
-        name: 'labelMargin',
-        type: 'number',
-        range: [0, 300, 5],
-        default: '120',
-        description: 'Space around the tree for the labels of the outermost nodes.',
-      },
-      colors,
     ],
     mark: { type: 'RadialTreeNode', fields: ['datum', 'label', 'leaf', 'color', 'x', 'y'] },
     axes: [],
     recipes: recipes['radial-tree'],
-    attributes: { width: 960, height: 960 },
+    caption: 'Folders and files of a software project',
+    attributes: {},
     ...example(
       () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
       (e) => ({ data: e.data.value() }),
@@ -398,20 +317,19 @@ export const charts: ChartDocs[] = [
     component: 'ScatterComponent',
     summary: 'Plots points by two values.',
     inputs: [
-      ...size,
       { name: 'data', type: 'Coordinates[]', description: 'Points with an x and a y.' },
-      margin(20, 20, 30, 40),
       {
         name: 'symbolType',
         type: 'SymbolType',
-        default: 'symbolCross',
+        default: 'symbolCircle',
         description: 'Any symbol type of d3-shape.',
       },
     ],
     mark: { type: 'ScatterPoint', fields: ['datum', 'x', 'y'] },
     axes: ['X', 'Y'],
     recipes: recipes['scatter'],
-    attributes: { width: 960, height: 500 },
+    caption: 'Fuel efficiency in miles per gallon (x) and horsepower (y) of cars from the 1970s',
+    attributes: {},
     ...example(
       () => import('./examples/scatter.example').then((m) => m.ScatterExample),
       (e) => ({ data: e.cars.value(), symbolType: e.symbol }),
@@ -423,13 +341,11 @@ export const charts: ChartDocs[] = [
     component: 'StackedBarComponent',
     summary: 'Compares totals and their composition, sorted by total.',
     inputs: [
-      ...size,
       {
         name: 'data',
         type: 'BarDatum[]',
         description: 'Categories with a name and a Map of series name to value.',
       },
-      ...barInputs,
       {
         name: 'barPadding',
         type: 'number',
@@ -444,7 +360,9 @@ export const charts: ChartDocs[] = [
     },
     axes: ['X', 'Y'],
     recipes: recipes['stacked-bar'],
-    attributes: { width: 960, height: 500, yLabel: 'Population' },
+    caption: 'Population of the 20 largest US states by age',
+    style: ages,
+    attributes: {},
     ...example(
       () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
       (e) => ({ data: e.data.value() }),
@@ -456,13 +374,11 @@ export const charts: ChartDocs[] = [
     component: 'SunburstComponent',
     summary: 'Shows a hierarchy as rings. Click a node to zoom in, and the center to zoom out.',
     inputs: [
-      ...size,
       {
         name: 'data',
         type: 'TreeNode',
         description: 'Root of a tree, whose nodes have a name and either children or a size.',
       },
-      colors,
     ],
     mark: {
       type: 'SunburstArc',
@@ -481,7 +397,8 @@ export const charts: ChartDocs[] = [
     },
     axes: [],
     recipes: recipes['sunburst'],
-    attributes: { width: 960, height: 700 },
+    caption: 'Size of the folders and files of a software project',
+    attributes: {},
     ...example(
       () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
       (e) => ({ data: e.data.value() }),
@@ -493,7 +410,6 @@ export const charts: ChartDocs[] = [
     component: 'TreemapComponent',
     summary: 'Shows a hierarchy as nested rectangles whose area encodes a value.',
     inputs: [
-      ...size,
       {
         name: 'nodes',
         type: 'TreeNode',
@@ -506,7 +422,6 @@ export const charts: ChartDocs[] = [
         default: '1',
         description: 'Space between rectangles.',
       },
-      colors,
     ],
     mark: {
       type: 'TreemapLeaf',
@@ -514,7 +429,8 @@ export const charts: ChartDocs[] = [
     },
     axes: [],
     recipes: recipes['treemap'],
-    attributes: { width: 960, height: 570 },
+    caption: 'Size of the files in a software project, colored by folder',
+    attributes: {},
     ...example(
       () => import('./examples/treemap.example').then((m) => m.TreemapExample),
       (e) => ({ nodes: e.data.value() }),

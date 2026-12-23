@@ -7,7 +7,6 @@ import {
   effect,
   inject,
   input,
-  numberAttribute,
   signal,
 } from '@angular/core';
 import {
@@ -18,10 +17,10 @@ import {
   forceSimulation,
 } from 'd3-force';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
-import { TransformDirective } from '../core/transform/transform.directive';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 
 export interface GraphNode {
   id: string;
@@ -40,6 +39,7 @@ export interface GraphLink {
 export interface ForceNode<T extends GraphNode = GraphNode> {
   datum: T;
   color: string;
+  /** Relative to the center of the chart. */
   x: number;
   y: number;
 }
@@ -55,19 +55,16 @@ interface PositionedLink<T> {
 
 @Component({
   selector: 'ngvz-force-directed',
-  imports: [MarkComponent, NgTemplateOutlet, TooltipComponent, TransformDirective],
-  providers: [OrdinalColorScale],
+  imports: [ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: ForceDirectedComponent }],
   templateUrl: './force-directed.component.html',
-  styleUrl: './force-directed.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './force-directed.component.scss'],
 })
 export class ForceDirectedComponent<T extends GraphNode = GraphNode> extends NgvzChart<
   ForceNode<T>
 > {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly nodes = input.required<readonly T[] | null | undefined>();
   readonly links = input.required<readonly GraphLink[] | null | undefined>();
-  readonly colors = input<readonly string[]>();
   /** Set to `false` to render the settled layout straight away. */
   readonly animate = input(true, { transform: booleanAttribute });
 
@@ -81,7 +78,7 @@ export class ForceDirectedComponent<T extends GraphNode = GraphNode> extends Ngv
   readonly marks = computed(() =>
     this.graph().nodes.map(({ datum, x = 0, y = 0 }): ForceNode<T> => ({
       datum,
-      color: this.colorScale.color(datum.group, this.colors()),
+      color: this.colorScale.color(datum.group),
       x,
       y,
     })),
@@ -104,7 +101,7 @@ export class ForceDirectedComponent<T extends GraphNode = GraphNode> extends Ngv
           ),
         )
         .force('charge', forceManyBody())
-        .force('center', forceCenter(this.width() / 2, this.height() / 2));
+        .force('center', forceCenter());
 
       // forceLink has replaced the ids in source and target with the nodes themselves.
       const links = linkData as unknown as PositionedLink<T>[];

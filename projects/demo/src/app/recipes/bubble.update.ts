@@ -18,7 +18,7 @@ import { languages } from './data';
       />
       until {{ until() }}
     </label>
-    <ngvz-bubble width="400" height="400" [nodes]="nodes()" />
+    <ngvz-bubble [nodes]="nodes()" />
   `,
 })
 export class BubbleUpdate {

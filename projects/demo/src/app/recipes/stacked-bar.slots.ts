@@ -20,13 +20,7 @@ import { sales } from './data';
     StackedBarComponent,
   ],
   template: `
-    <ngvz-stacked-bar
-      #chart
-      width="480"
-      height="300"
-      [data]="sales"
-      (markClick)="selected.set($event.id)"
-    >
+    <ngvz-stacked-bar #chart [data]="sales" (markClick)="selected.set($event.id)">
       <svg:rect
         *ngvzMark="let bar of chart"
         rx="6"

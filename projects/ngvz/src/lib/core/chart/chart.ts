@@ -1,16 +1,27 @@
-import { Directive, Signal, contentChild, output, signal } from '@angular/core';
-import { HasMarks, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective } from './slots';
+import {
+  Directive,
+  Signal,
+  computed,
+  contentChild,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { PlotComponent } from '../../plot/plot.component';
+import { PlotScale, ScaleValue, position } from '../scale';
+import {
+  HasMarks,
+  HasXScale,
+  HasYScale,
+  NgvzLabelDirective,
+  NgvzMarkDirective,
+  NgvzTooltipDirective,
+  NgvzXTickDirective,
+  NgvzYTickDirective,
+} from './slots';
 
-/** The mark under the pointer, and where to show its tooltip in the viewport. */
-export interface MarkHover<M> {
-  /** A signal, because the mark changes along with the data. */
-  readonly mark: Signal<M>;
-  readonly x: number;
-  readonly y: number;
-}
-
-/** What all charts have in common: marks, and the slots and outputs to customize them. */
-@Directive()
+/** What all charts have in common: a size, marks, and the slots and outputs to customize them. */
+@Directive({ host: { role: 'figure' } })
 export abstract class NgvzChart<M> implements HasMarks<M> {
   /** What the chart draws for its data. */
   abstract readonly marks: Signal<readonly M[]>;
@@ -20,20 +31,54 @@ export abstract class NgvzChart<M> implements HasMarks<M> {
   readonly markHover = output<M | null>();
 
   // Direct children only, or the slots of a chart inside of a tooltip would apply to this one too.
-  readonly markSlot = contentChild<NgvzMarkDirective<M>>(NgvzMarkDirective, {
+  protected readonly markSlot = contentChild<NgvzMarkDirective<M>>(NgvzMarkDirective, {
     descendants: false,
   });
-  readonly labelSlot = contentChild<NgvzLabelDirective<M>>(NgvzLabelDirective, {
+  protected readonly labelSlot = contentChild<NgvzLabelDirective<M>>(NgvzLabelDirective, {
     descendants: false,
   });
-  readonly tooltipSlot = contentChild<NgvzTooltipDirective<M>>(NgvzTooltipDirective, {
+  protected readonly tooltipSlot = contentChild<NgvzTooltipDirective<M>>(NgvzTooltipDirective, {
     descendants: false,
   });
 
-  readonly hover = signal<MarkHover<M> | null>(null);
+  /** The mark under the pointer, as a signal because it changes along with the data. */
+  readonly hovered = signal<Signal<M> | null>(null);
 
-  /** Text of the browser's own tooltip, if the chart has one. */
+  private readonly plot = viewChild.required(PlotComponent);
+  /** Width of the plotting area in pixels, which follows from CSS. */
+  readonly width = computed(() => this.plot().width());
+  /** Height of the plotting area in pixels, which follows from CSS. */
+  readonly height = computed(() => this.plot().height());
+
+  /** Describes a mark, for screen readers and as the browser's own tooltip. */
   title(_mark: M): string | null {
     return null;
+  }
+}
+
+/** A chart with a horizontal and a vertical axis. */
+@Directive()
+export abstract class NgvzXYChart<M, X extends PlotScale, Y extends PlotScale>
+  extends NgvzChart<M>
+  implements HasXScale<X>, HasYScale<Y>
+{
+  abstract readonly xScale: Signal<X | null>;
+  abstract readonly yScale: Signal<Y | null>;
+
+  protected readonly xTickSlot = contentChild<NgvzXTickDirective<X>>(NgvzXTickDirective, {
+    descendants: false,
+  });
+  protected readonly yTickSlot = contentChild<NgvzYTickDirective<Y>>(NgvzYTickDirective, {
+    descendants: false,
+  });
+
+  /** Horizontal position of a value, to draw something of your own in the chart. */
+  x(value: ScaleValue<X>): number {
+    return position(this.xScale(), value);
+  }
+
+  /** Vertical position of a value, to draw something of your own in the chart. */
+  y(value: ScaleValue<Y>): number {
+    return position(this.yScale(), value);
   }
 }

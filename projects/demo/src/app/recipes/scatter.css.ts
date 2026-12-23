@@ -6,13 +6,14 @@ import { planets } from './data';
   selector: 'app-scatter-css',
   imports: [NgvzMarkDirective, ScatterComponent],
   template: `
-    <ngvz-scatter #chart width="480" height="300" [data]="planets">
+    <ngvz-scatter #chart [data]="planets">
       <svg:circle *ngvzMark="let mark of chart" class="mark" r="6" />
     </ngvz-scatter>
   `,
   styles: `
     ngvz-scatter {
       --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;
@@ -21,7 +22,7 @@ import { planets } from './data';
 
     /* Elements in a slot are your own, so your styles apply to them. */
     .mark {
-      fill: #7dd3fc;
+      fill: var(--ngvz-color-1);
       stroke: #1e1b4b;
       stroke-width: 2px;
       transition: filter 0.2s;

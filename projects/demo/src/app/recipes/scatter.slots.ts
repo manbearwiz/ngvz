@@ -20,7 +20,7 @@ import { planets } from './data';
     ScatterComponent,
   ],
   template: `
-    <ngvz-scatter #chart width="480" height="300" [data]="planets" [margin]="margin">
+    <ngvz-scatter #chart [data]="planets">
       <svg:circle
         *ngvzMark="let planet of chart"
         fill="orange"
@@ -43,8 +43,12 @@ import { planets } from './data';
       <ng-container *ngvzYTick="let diameter of chart">{{ diameter }}k</ng-container>
     </ngvz-scatter>
   `,
+  styles: `
+    ngvz-scatter {
+      --ngvz-padding: 1.5em 5em 2.5em 3.5em; /* room for the names on the right */
+    }
+  `,
 })
 export class ScatterSlots {
   readonly planets = planets;
-  readonly margin = { top: 20, right: 50, bottom: 30, left: 40 };
 }

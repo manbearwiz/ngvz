@@ -11,7 +11,7 @@ import { friendships, people } from './data';
   selector: 'app-force-directed-slots',
   imports: [ForceDirectedComponent, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective],
   template: `
-    <ngvz-force-directed #graph width="400" height="300" [nodes]="people" [links]="friendships">
+    <ngvz-force-directed #graph [nodes]="people" [links]="friendships">
       <svg:circle
         *ngvzMark="let node of graph"
         [attr.r]="4 + 3 * friends(node.datum.id)"

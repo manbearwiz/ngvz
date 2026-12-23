@@ -4,7 +4,7 @@ import { ChordComponent } from 'ngvz';
 @Component({
   selector: 'app-chord-example',
   imports: [ChordComponent],
-  template: `<ngvz-chord width="960" height="960" [data]="data" />`,
+  template: `<ngvz-chord [data]="data" />`,
 })
 export class ChordExample {
   readonly data = [

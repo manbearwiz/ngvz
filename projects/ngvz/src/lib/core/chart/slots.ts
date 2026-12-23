@@ -1,33 +1,28 @@
 import { Directive, Signal, TemplateRef, inject, input } from '@angular/core';
-import { ScaleBand, ScaleTime } from 'd3-scale';
-import type { AxisScale } from '../../axis/axis.component';
+import { PlotScale, TickValue } from '../scale';
 
 /** Anything with marks, such as a reference to a chart: `<ngvz-pie #pie>`. */
 export interface HasMarks<M> {
   readonly marks: Signal<readonly M[]>;
 }
 
-export interface HasXScale<S extends AxisScale> {
+export interface HasXScale<S extends PlotScale> {
   /** `null` without data. */
-  readonly xScale: Signal<S | null>;
+  readonly xScale: Signal<S | null | undefined>;
 }
 
-export interface HasYScale<S extends AxisScale> {
+export interface HasYScale<S extends PlotScale> {
   /** `null` without data. */
-  readonly yScale: Signal<S | null>;
+  readonly yScale: Signal<S | null | undefined>;
 }
 
 export interface MarkContext<M> {
   $implicit: M;
 }
 
-/** The type of the ticks of a scale. */
-export type TickValue<S extends AxisScale> =
-  S extends ScaleBand<string> ? string : S extends ScaleTime<number, number> ? Date : number;
-
 export interface TickContext<T> {
   $implicit: T;
-  /** The text that the tick has by default. */
+  /** The value as formatted by the scale. */
   label: string;
 }
 
@@ -88,14 +83,17 @@ export class NgvzTooltipDirective<M> {
   }
 }
 
-/** Fills the tick labels of a chart's x axis: `<ng-container *ngvzXTick="let name of bars">`. */
+/**
+ * Fills the tick labels of the x axis of a chart, or of a plot when inside of its `ngvzAxis`:
+ * `<ng-container *ngvzXTick="let name of bars">`.
+ */
 @Directive({ selector: '[ngvzXTick]' })
-export class NgvzXTickDirective<S extends AxisScale> {
+export class NgvzXTickDirective<S extends PlotScale> {
   /** Only used to infer the type of the ticks. */
   readonly ngvzXTickOf = input.required<HasXScale<S>>();
   readonly template = inject<TemplateRef<TickContext<TickValue<S>>>>(TemplateRef);
 
-  static ngTemplateContextGuard<S extends AxisScale>(
+  static ngTemplateContextGuard<S extends PlotScale>(
     _directive: NgvzXTickDirective<S>,
     _context: unknown,
   ): _context is TickContext<TickValue<S>> {
@@ -103,14 +101,17 @@ export class NgvzXTickDirective<S extends AxisScale> {
   }
 }
 
-/** Fills the tick labels of a chart's y axis: `<ng-container *ngvzYTick="let value of bars">`. */
+/**
+ * Fills the tick labels of the y axis of a chart, or of a plot when inside of its `ngvzAxis`:
+ * `<ng-container *ngvzYTick="let value of bars">`.
+ */
 @Directive({ selector: '[ngvzYTick]' })
-export class NgvzYTickDirective<S extends AxisScale> {
+export class NgvzYTickDirective<S extends PlotScale> {
   /** Only used to infer the type of the ticks. */
   readonly ngvzYTickOf = input.required<HasYScale<S>>();
   readonly template = inject<TemplateRef<TickContext<TickValue<S>>>>(TemplateRef);
 
-  static ngTemplateContextGuard<S extends AxisScale>(
+  static ngTemplateContextGuard<S extends PlotScale>(
     _directive: NgvzYTickDirective<S>,
     _context: unknown,
   ): _context is TickContext<TickValue<S>> {

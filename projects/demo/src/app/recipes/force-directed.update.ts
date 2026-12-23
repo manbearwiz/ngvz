@@ -7,7 +7,7 @@ import { friendships, people } from './data';
   imports: [ForceDirectedComponent],
   template: `
     <button type="button" (click)="add()">Add a friend of Ada</button>
-    <ngvz-force-directed width="400" height="300" [nodes]="nodes()" [links]="links()" />
+    <ngvz-force-directed [nodes]="nodes()" [links]="links()" />
   `,
 })
 export class ForceDirectedUpdate {

@@ -7,15 +7,7 @@ import { toSeries } from './data';
   selector: 'app-area-css',
   imports: [AreaComponent, NgvzMarkDirective],
   template: `
-    <ngvz-area
-      #chart
-      width="480"
-      height="300"
-      [data]="unemployed.value()"
-      [margin]="margin"
-      stacked
-      utc
-    >
+    <ngvz-area #chart [data]="unemployed.value()" stacked utc>
       <svg:path
         *ngvzMark="let mark of chart"
         class="mark"
@@ -26,6 +18,12 @@ import { toSeries } from './data';
   `,
   styles: `
     ngvz-area {
+      color-scheme: dark; /* default colors */
+      --ngvz-background: #1e1b4b; /* separators and outlines */
+      --ngvz-color-1: #7dd3fc;
+      --ngvz-color-2: #fda4af;
+      --ngvz-color-3: #fde047;
+      --ngvz-color-4: #86efac;
       padding: 1rem;
       border-radius: 1rem;
       background: #1e1b4b;
@@ -46,5 +44,4 @@ import { toSeries } from './data';
 })
 export class AreaCss {
   readonly unemployed = httpResource(() => 'data/industry-unemployment.json', { parse: toSeries });
-  readonly margin = { top: 20, right: 170, bottom: 30, left: 40 };
 }

@@ -19,7 +19,7 @@ import { toSeries } from './data';
       />
       {{ since() }}
     </label>
-    <ngvz-line width="480" height="300" [data]="data()" utc />
+    <ngvz-line [data]="data()" utc />
   `,
 })
 export class LineUpdate {

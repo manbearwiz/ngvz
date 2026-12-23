@@ -1,25 +1,3 @@
-:host {
-  display: block;
-}
-
-svg {
-  max-width: 100%;
-  height: auto;
-}
-
-text {
-  fill: currentColor;
-  font: 10px sans-serif;
-}
-
-.label {
-  font-weight: bold;
-}
-
-.legend {
-  text-anchor: end;
-}
-
 .value {
   text-anchor: middle;
 }

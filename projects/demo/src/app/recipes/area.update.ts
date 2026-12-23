@@ -19,12 +19,11 @@ import { toSeries } from './data';
       />
       {{ since() }}
     </label>
-    <ngvz-area width="480" height="300" [data]="data()" [margin]="margin" stacked utc />
+    <ngvz-area [data]="data()" stacked utc />
   `,
 })
 export class AreaUpdate {
   readonly unemployed = httpResource(() => 'data/industry-unemployment.json', { parse: toSeries });
-  readonly margin = { top: 20, right: 170, bottom: 30, left: 40 };
   readonly since = signal(2000);
 
   readonly data = computed(() =>

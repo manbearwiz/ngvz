@@ -26,10 +26,7 @@ import { toSeries } from './data';
   template: `
     <ngvz-area
       #chart
-      width="480"
-      height="300"
       [data]="unemployed.value()"
-      [margin]="margin"
       stacked
       utc
       (markClick)="selected.set($event.series)"
@@ -56,6 +53,5 @@ import { toSeries } from './data';
 })
 export class AreaSlots {
   readonly unemployed = httpResource(() => 'data/industry-unemployment.json', { parse: toSeries });
-  readonly margin = { top: 20, right: 170, bottom: 30, left: 40 };
   readonly selected = signal('Construction');
 }

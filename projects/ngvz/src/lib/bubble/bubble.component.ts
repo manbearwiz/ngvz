@@ -1,14 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { hierarchy, pack } from 'd3-hierarchy';
 import { NgvzChart } from '../core/chart/chart';
-import { MarkComponent } from '../core/chart/mark.component';
-import { TooltipComponent } from '../core/chart/tooltip.component';
-import { ClipPathToDirective } from '../core/clip-path-to/clip-path-to.directive';
-import { OrdinalColorScale } from '../core/color-scale/color-scale';
+import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { PlotComponent } from '../plot/plot.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
+import { OrdinalColorScale } from '../core/color/color';
 import { SplitPascalCasePipe } from '../core/split-pascal-case/split-pascal-case.pipe';
-import { TextColumnComponent } from '../core/text-column/text-column.component';
-import { TransformDirective } from '../core/transform/transform.directive';
+import { uniqueId } from '../core/unique-id';
 
 export interface BubbleDatum {
   id: string;
@@ -29,31 +28,32 @@ export interface BubbleMark<T extends BubbleDatum = BubbleDatum> {
   r: number;
 }
 
+/** Size to pack the bubbles in. Another one could give them other places, because of the padding. */
+const PACKED = 400;
+
 @Component({
   selector: 'ngvz-bubble',
   imports: [
-    ClipPathToDirective,
-    MarkComponent,
+    ChartMarkDirective,
     NgTemplateOutlet,
-    TooltipComponent,
+    PlotComponent,
     SplitPascalCasePipe,
-    TextColumnComponent,
-    TransformDirective,
+    TooltipComponent,
   ],
-  providers: [OrdinalColorScale],
+  providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: BubbleComponent }],
   templateUrl: './bubble.component.html',
-  styleUrl: './bubble.component.scss',
+  styleUrls: ['../core/chart/chart.scss', './bubble.component.scss'],
 })
 export class BubbleComponent<T extends BubbleDatum = BubbleDatum> extends NgvzChart<BubbleMark<T>> {
-  readonly width = input.required<number, unknown>({ transform: numberAttribute });
-  readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly nodes = input.required<readonly T[] | null | undefined>();
+  /** Space between bubbles, in pixels for a chart of 400 by 400. It scales along with the bubbles. */
   readonly bubblePadding = input(1.5);
-  readonly colors = input<readonly string[]>();
+
+  protected readonly clipId = uniqueId('clip');
 
   private readonly colorScale = inject(OrdinalColorScale);
 
-  readonly marks = computed(() => {
+  private readonly packed = computed(() => {
     const nodes = this.nodes();
     if (!nodes?.length) {
       return [];
@@ -63,22 +63,21 @@ export class BubbleComponent<T extends BubbleDatum = BubbleDatum> extends NgvzCh
       children: nodes.map((datum) => ({ datum })),
     }).sum(({ datum }) => datum?.value ?? 0);
     return pack<(typeof root)['data']>()
-      .size([this.width(), this.height()])
+      .size([PACKED, PACKED])
       .padding(this.bubblePadding())(root)
       .leaves()
-      .flatMap(({ data: { datum }, x, y, r }): BubbleMark<T>[] =>
-        datum
-          ? [
-              {
-                datum,
-                color: this.colorScale.color(datum.group ?? datum.id, this.colors()),
-                x,
-                y,
-                r,
-              },
-            ]
-          : [],
-      );
+      .flatMap(({ data: { datum }, x, y, r }) => (datum ? [{ datum, x, y, r }] : []));
+  });
+
+  readonly marks = computed(() => {
+    const scale = Math.min(this.width(), this.height()) / PACKED;
+    return this.packed().map(({ datum, x, y, r }): BubbleMark<T> => ({
+      datum,
+      color: this.colorScale.color(datum.group ?? datum.id),
+      x: this.width() / 2 + (x - PACKED / 2) * scale,
+      y: this.height() / 2 + (y - PACKED / 2) * scale,
+      r: r * scale,
+    }));
   });
 
   override title({ datum }: BubbleMark<T>): string {

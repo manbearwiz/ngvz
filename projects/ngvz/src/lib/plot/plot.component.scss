@@ -1,0 +1,14 @@
+// Without specificity, so any style of the page wins.
+:where(:host) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  // Fits the ticks of a bottom and a left axis.
+  padding: var(--ngvz-padding, 1.25em 1.25em 2.5em 3.5em);
+  // The axes are in the padding.
+  overflow: visible;
+  font-size: 0.6875rem;
+  // Text and shapes without a color of their own are visible on any background.
+  fill: currentColor;
+}

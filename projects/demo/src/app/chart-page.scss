@@ -1,5 +1,6 @@
 // Stays in view next to the controls, which end with the surrounding section.
 .live {
+  margin: 0;
   position: sticky;
   z-index: 1;
   top: 0;
@@ -8,7 +9,7 @@
   background: var(--background);
 
   // Leave room for the controls.
-  ::ng-deep svg {
+  ::ng-deep app-playground > * {
     max-height: 55vh;
   }
 
@@ -37,4 +38,10 @@ td {
 
 .placeholder {
   min-height: 24rem;
+}
+
+figcaption {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
