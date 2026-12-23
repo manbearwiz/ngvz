@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, contentChild, inject, input, numberAttribute } from '@angular/core';
 import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
-import { AxisComponent, NgvzTickDirective } from '../axis/axis.component';
+import { AxisComponent } from '../axis/axis.component';
 import { barColors } from '../core/bar-colors';
 import { NgvzChart } from '../core/chart/chart';
 import { MarkComponent } from '../core/chart/mark.component';
@@ -20,7 +20,6 @@ import { Bar, BarDatum, Margin } from '../core/types';
     FillOrdinalDirective,
     MarkComponent,
     NgTemplateOutlet,
-    NgvzTickDirective,
     TooltipComponent,
     TransformDirective,
   ],

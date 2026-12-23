@@ -50,7 +50,13 @@ export class AxisComponent {
   /** Shifts ticks along the axis. Defaults to the middle of the band for band scales. */
   readonly tickOffset = input<number>();
 
-  protected readonly tick = contentChild(NgvzTickDirective);
+  /** Formats the labels of a linear scale. Defaults to the format of the scale. */
+  readonly tickFormat = input<(value: number) => string>();
+  /** Fills the labels, for charts that pass a template on. Otherwise, use `*ngvzTick`. */
+  readonly tickTemplate = input<TemplateRef<TickContext<string | number>>>();
+
+  private readonly tick = contentChild(NgvzTickDirective);
+  protected readonly template = computed(() => this.tickTemplate() ?? this.tick()?.template);
 
   protected readonly vertical = computed(
     () => this.position() === 'left' || this.position() === 'right',
@@ -71,7 +77,7 @@ export class AxisComponent {
         .domain()
         .map((value) => ({ value, label: value, offset: (scale(value) ?? 0) + offset }));
     }
-    const format = scale.tickFormat();
+    const format = this.tickFormat() ?? scale.tickFormat();
     const offset = this.tickOffset() ?? 0;
     return scale
       .ticks()

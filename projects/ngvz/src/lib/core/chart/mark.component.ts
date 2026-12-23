@@ -22,13 +22,12 @@ import { NgvzChart } from './chart';
     }
     <ng-content select="text" />
   `,
+  // No focus events: Chrome makes SVG elements that listen to them focusable.
   host: {
     '(click)': 'chart().markClick.emit(mark())',
     '(mouseenter)': 'enter($event.clientX, $event.clientY)',
     '(mousemove)': 'move($event.clientX, $event.clientY)',
     '(mouseleave)': 'leave()',
-    '(focusin)': 'focus($event)',
-    '(focusout)': 'leave()',
   },
 })
 export class MarkComponent<M> {
@@ -59,11 +58,5 @@ export class MarkComponent<M> {
       this.chart().hover.set(null);
       this.chart().markHover.emit(null);
     }
-  }
-
-  /** Custom marks can be focusable. */
-  protected focus(event: FocusEvent): void {
-    const { right, top } = (event.target as Element).getBoundingClientRect();
-    this.enter(right, top);
   }
 }

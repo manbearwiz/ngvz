@@ -30,30 +30,16 @@
         [translateY]="chart.innerHeight"
         [scale]="chart.x"
         position="bottom"
-      >
-        <ng-container *ngvzTick="let name; let label = label">
-          @if (xTickSlot(); as slot) {
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: `${name}`, label }"
-            />
-          } @else {
-            {{ label }}
-          }
-        </ng-container>
-      </g>
-      <g ngvz-axis class="no-domain" [scale]="chart.y" position="left">
-        <ng-container *ngvzTick="let value">
-          @if (yTickSlot(); as slot) {
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: +value, label: tickFormat()(+value) }"
-            />
-          } @else {
-            {{ tickFormat()(+value) }}
-          }
-        </ng-container>
-      </g>
+        [tickTemplate]="xTickSlot()?.template"
+      ></g>
+      <g
+        ngvz-axis
+        class="no-domain"
+        [scale]="chart.y"
+        position="left"
+        [tickFormat]="tickFormat()"
+        [tickTemplate]="yTickSlot()?.template"
+      ></g>
       <text class="label" x="2" y="0.5" dy="0.32em">{{ yLabel() }}</text>
 
       @for (key of chart.legend; track key) {

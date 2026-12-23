@@ -7,7 +7,16 @@ svg {
   height: auto;
 }
 
-path {
+g {
   cursor: pointer;
+}
+
+path {
   stroke: var(--ngvz-background, #fff);
+}
+
+text {
+  font-size: 10px;
+  text-anchor: middle;
+  pointer-events: none;
 }

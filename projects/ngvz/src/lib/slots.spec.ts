@@ -9,9 +9,118 @@ import {
   NgvzYTickDirective,
 } from './core/chart/slots';
 import { FillOrdinalDirective } from './core/fill-ordinal/fill-ordinal.directive';
-import { Bar } from './core/types';
+import { Bar, TreeNode } from './core/types';
 import { GroupedBarComponent } from './grouped-bar/grouped-bar.component';
+import { BubbleComponent } from './bubble/bubble.component';
+import { ChordComponent } from './chord/chord.component';
+import { ForceDirectedComponent } from './force-directed/force-directed.component';
+import { HistogramComponent } from './histogram/histogram.component';
 import { PieComponent, PieSlice } from './pie/pie.component';
+import { RadialTreeComponent } from './radial-tree/radial-tree.component';
+import { ScatterComponent } from './scatter/scatter.component';
+import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
+import { SunburstComponent } from './sunburst/sunburst.component';
+import { TreemapComponent } from './treemap/treemap.component';
+
+/** The slots of the charts that aren't covered in detail below. */
+@Component({
+  imports: [
+    BubbleComponent,
+    ChordComponent,
+    ForceDirectedComponent,
+    HistogramComponent,
+    NgvzLabelDirective,
+    NgvzMarkDirective,
+    NgvzTooltipDirective,
+    NgvzXTickDirective,
+    NgvzYTickDirective,
+    RadialTreeComponent,
+    ScatterComponent,
+    StackedBarComponent,
+    SunburstComponent,
+    TreemapComponent,
+  ],
+  template: `
+    <ngvz-bubble #bubble width="400" height="300" [nodes]="items" (markClick)="clicked($event)">
+      <svg:circle *ngvzMark="let mark of bubble" class="custom" [attr.r]="mark.r" />
+      <ng-container *ngvzLabel="let mark of bubble">{{ mark.datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of bubble">{{ mark.datum.note }}</p>
+    </ngvz-bubble>
+    <ngvz-chord #chord width="400" height="300" [data]="flows" (markClick)="clicked($event)">
+      <svg:path *ngvzMark="let mark of chord" class="custom" [attr.d]="mark.path" />
+      <ng-container *ngvzLabel="let mark of chord">{{ mark.value }}</ng-container>
+      <p *ngvzTooltip="let mark of chord">{{ mark.type }}</p>
+    </ngvz-chord>
+    <ngvz-force-directed
+      #force
+      width="400"
+      height="300"
+      [nodes]="items"
+      [links]="[]"
+      [animate]="false"
+      (markClick)="clicked($event)"
+    >
+      <svg:circle *ngvzMark="let mark of force" class="custom" />
+      <ng-container *ngvzLabel="let mark of force">{{ mark.datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of force">{{ mark.datum.note }}</p>
+    </ngvz-force-directed>
+    <ngvz-histogram
+      #histogram
+      width="400"
+      height="300"
+      [data]="[1, 1, 2]"
+      [bins]="2"
+      (markClick)="clicked($event)"
+    >
+      <svg:rect *ngvzMark="let mark of histogram" class="custom" [attr.width]="mark.width" />
+      <ng-container *ngvzLabel="let mark of histogram">{{ mark.values.length }}</ng-container>
+      <p *ngvzTooltip="let mark of histogram">{{ mark.range[0].toFixed(1) }}</p>
+      <ng-container *ngvzXTick="let value of histogram">{{ value.toFixed(3) }}</ng-container>
+    </ngvz-histogram>
+    <ngvz-radial-tree #radial width="400" height="300" [data]="items" (markClick)="clicked($event)">
+      <svg:circle *ngvzMark="let mark of radial" class="custom" />
+      <ng-container *ngvzLabel="let mark of radial">{{ mark.datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of radial">{{ mark.label }}</p>
+    </ngvz-radial-tree>
+    <ngvz-scatter #scatter width="400" height="300" [data]="items" (markClick)="clicked($event)">
+      <svg:circle *ngvzMark="let mark of scatter" class="custom" />
+      <ng-container *ngvzLabel="let mark of scatter">{{ mark.datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of scatter">{{ mark.datum.note }}</p>
+      <ng-container *ngvzXTick="let value of scatter">{{ value.toFixed(3) }}</ng-container>
+      <ng-container *ngvzYTick="let value of scatter">{{ value.toFixed(3) }}</ng-container>
+    </ngvz-scatter>
+    <ngvz-stacked-bar #stacked width="400" height="300" [data]="bars" (markClick)="clicked($event)">
+      <svg:rect *ngvzMark="let mark of stacked" class="custom" [attr.width]="mark.width" />
+      <ng-container *ngvzLabel="let mark of stacked">{{ mark.value }}</ng-container>
+      <p *ngvzTooltip="let mark of stacked">{{ mark.series }}</p>
+      <ng-container *ngvzXTick="let name of stacked">{{ name.toUpperCase() }}</ng-container>
+      <ng-container *ngvzYTick="let value of stacked">{{ value.toFixed(3) }}</ng-container>
+    </ngvz-stacked-bar>
+    <ngvz-sunburst #sunburst width="400" height="300" [data]="tree" (markClick)="clicked($event)">
+      <svg:path *ngvzMark="let mark of sunburst" class="custom" [attr.d]="mark.path" />
+      <ng-container *ngvzLabel="let mark of sunburst">{{ mark.datum.name }}</ng-container>
+      <p *ngvzTooltip="let mark of sunburst">{{ mark.value }}</p>
+    </ngvz-sunburst>
+    <ngvz-treemap #treemap width="400" height="300" [nodes]="tree" (markClick)="clicked($event)">
+      <svg:rect *ngvzMark="let mark of treemap" class="custom" [attr.width]="mark.width" />
+      <ng-container *ngvzLabel="let mark of treemap">{{ mark.datum.name }}</ng-container>
+      <p *ngvzTooltip="let mark of treemap">{{ mark.value }}</p>
+    </ngvz-treemap>
+  `,
+})
+class AllHost {
+  readonly items = [
+    { id: 'a', value: 1, group: 'g', x: 0, y: 1, note: 'one' },
+    { id: 'a.b', value: 2, group: 'g', x: 1, y: 0, note: 'two' },
+  ];
+  readonly flows = [
+    [1, 2],
+    [3, 4],
+  ];
+  readonly bars = [{ name: 'one', values: new Map([['a', 2]]) }];
+  readonly tree: TreeNode = { name: 'root', children: [{ name: 'leaf', size: 3 }] };
+  readonly clicked = vi.fn();
+}
 
 interface Fruit {
   id: string;
@@ -45,7 +154,6 @@ const fruits: Fruit[] = [
       @if (customMark()) {
         <svg:g *ngvzMark="let slice of pie" class="custom">
           <path
-            tabindex="0"
             [attr.d]="slice.path"
             [style.fill]="slice.color"
             [style.opacity]="hovered() === slice ? 1 : 0.5"
@@ -197,6 +305,37 @@ describe('slots', () => {
   });
 });
 
+describe('every other chart', () => {
+  it.each([
+    ['bubble', ['one', 'two'], 2, 'one'],
+    // Two arcs with a label, and three ribbons without.
+    ['chord', ['3', '7'], 5, 'arc'],
+    ['force-directed', ['one', 'two'], 2, 'one'],
+    ['histogram', ['2', '1', '1.000'], 2, '1.0'],
+    ['radial-tree', ['one', 'two'], 2, 'a'],
+    ['scatter', ['one', 'two', '0.500'], 2, 'one'],
+    ['stacked-bar', ['2', 'ONE', '2.000'], 1, 'a'],
+    ['sunburst', ['root', 'leaf'], 2, '3'],
+    ['treemap', ['leaf'], 1, '3'],
+  ])('%s has slots and events', (name, labels, marks, tooltip) => {
+    const fixture = TestBed.createComponent(AllHost);
+    fixture.detectChanges();
+    const chart = (fixture.nativeElement as HTMLElement).querySelector(`ngvz-${name}`)!;
+    const text = Array.from(chart.querySelectorAll('text'), (e) => e.textContent!.trim());
+    expect(text).toEqual(expect.arrayContaining(labels));
+    expect(chart.querySelector('title, [clip-path]')).toBeNull();
+    const custom = chart.querySelectorAll('.custom');
+    expect(custom).toHaveLength(marks);
+
+    custom[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(fixture.componentInstance.clicked).toHaveBeenCalledOnce();
+
+    custom[0].parentElement!.dispatchEvent(enter());
+    fixture.detectChanges();
+    expect(chart.querySelector('ngvz-tooltip')!.textContent!.trim()).toBe(tooltip);
+  });
+});
+
 describe('outputs', () => {
   it('report the clicked mark', () => {
     const { host, all, fire } = setup();
@@ -265,12 +404,12 @@ describe('tooltip', () => {
     expect(text('ngvz-tooltip b')).toEqual(['crisp 7']);
   });
 
-  it('shows for focused marks', () => {
-    const { fixture, host, all, text, fire } = withTooltip();
-    host.customMark.set(true);
-    fixture.detectChanges();
-    fire(all('.custom path')[1], new FocusEvent('focusin', { bubbles: true }));
-    expect(text('ngvz-tooltip b')).toEqual(['soft 3']);
+  it('does not listen to focus, which would make marks focusable in Chrome', () => {
+    const listen = vi.spyOn(SVGElement.prototype, 'addEventListener');
+    withTooltip();
+    const types = listen.mock.calls.map(([type]) => type);
+    expect(types).toContain('mouseenter');
+    expect(types.filter((type) => type.startsWith('focus'))).toEqual([]);
   });
 
   it('keeps the slots of a nested chart apart', () => {

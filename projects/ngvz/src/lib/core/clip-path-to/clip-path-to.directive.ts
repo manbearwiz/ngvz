@@ -5,8 +5,9 @@ let nextId = 0;
 /** Clips an SVG element to the outline of another element in the same coordinate system. */
 @Directive({ selector: '[ngvzClipPathTo]' })
 export class ClipPathToDirective {
+  /** `null` leaves the element unclipped. */
   // Not SVGGraphicsElement: Angular types template references to SVG elements as HTMLElement.
-  readonly ngvzClipPathTo = input.required<Element>();
+  readonly ngvzClipPathTo = input.required<Element | null>();
 
   constructor() {
     const element = inject<ElementRef<SVGElement>>(ElementRef).nativeElement;
@@ -17,6 +18,9 @@ export class ClipPathToDirective {
     afterRenderEffect({
       write: (onCleanup) => {
         const target = this.ngvzClipPathTo();
+        if (!target) {
+          return;
+        }
         target.id ||= `${id}-target`;
 
         const clipPath: SVGClipPathElement = renderer.createElement('clipPath', 'svg');
@@ -27,7 +31,10 @@ export class ClipPathToDirective {
         renderer.insertBefore(renderer.parentNode(element), clipPath, element);
         renderer.setAttribute(element, 'clip-path', `url(#${id})`);
 
-        onCleanup(() => clipPath.remove());
+        onCleanup(() => {
+          clipPath.remove();
+          renderer.removeAttribute(element, 'clip-path');
+        });
       },
     });
   }

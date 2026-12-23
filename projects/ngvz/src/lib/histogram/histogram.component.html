@@ -5,10 +5,26 @@
     [attr.viewBox]="`0 0 ${width()} ${height()}`"
   >
     <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
-      @for (bar of chart.bars; track bar.x) {
-        <g class="bar" ngvzTransform [translateX]="bar.x" [translateY]="bar.y">
-          <rect x="1" [attr.width]="bar.width" [attr.height]="bar.height"></rect>
-          <text dy=".75em" y="6" [attr.x]="1 + bar.width / 2">{{ bar.count }}</text>
+      @for (bin of marks(); track bin.x) {
+        <g
+          class="bar"
+          [ngvz-mark]="bin"
+          [chart]="this"
+          ngvzTransform
+          [translateX]="bin.x"
+          [translateY]="bin.y"
+        >
+          <rect [attr.width]="bin.width" [attr.height]="bin.height"></rect>
+          <text dy=".75em" y="6" [attr.x]="bin.width / 2">
+            @if (labelSlot(); as slot) {
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: bin }"
+              />
+            } @else {
+              {{ bin.values.length }}
+            }
+          </text>
         </g>
       }
       <g
@@ -17,7 +33,11 @@
         [translateY]="chart.innerHeight"
         [scale]="chart.x"
         position="bottom"
+        [tickTemplate]="xTickSlot()?.template"
       ></g>
     </g>
   </svg>
+  @if (tooltipSlot() && hover()) {
+    <ngvz-tooltip [chart]="this" />
+  }
 }

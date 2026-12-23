@@ -1,8 +1,9 @@
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   PLATFORM_ID,
   booleanAttribute,
+  computed,
   effect,
   inject,
   input,
@@ -16,8 +17,11 @@ import {
   forceManyBody,
   forceSimulation,
 } from 'd3-force';
+import { NgvzChart } from '../core/chart/chart';
+import { MarkComponent } from '../core/chart/mark.component';
+import { TooltipComponent } from '../core/chart/tooltip.component';
 import { OrdinalColorScale } from '../core/color-scale/color-scale';
-import { FillOrdinalDirective } from '../core/fill-ordinal/fill-ordinal.directive';
+import { TransformDirective } from '../core/transform/transform.directive';
 
 export interface GraphNode {
   id: string;
@@ -32,52 +36,78 @@ export interface GraphLink {
   target: string;
 }
 
-type PositionedNode = GraphNode & SimulationNodeDatum;
+/** A mark of the graph. */
+export interface ForceNode<T extends GraphNode = GraphNode> {
+  datum: T;
+  color: string;
+  x: number;
+  y: number;
+}
 
-interface PositionedLink {
-  source: PositionedNode;
-  target: PositionedNode;
+interface PositionedNode<T> extends SimulationNodeDatum {
+  datum: T;
+}
+
+interface PositionedLink<T> {
+  source: PositionedNode<T>;
+  target: PositionedNode<T>;
 }
 
 @Component({
   selector: 'ngvz-force-directed',
-  imports: [FillOrdinalDirective],
+  imports: [MarkComponent, NgTemplateOutlet, TooltipComponent, TransformDirective],
   providers: [OrdinalColorScale],
   templateUrl: './force-directed.component.html',
   styleUrl: './force-directed.component.scss',
 })
-export class ForceDirectedComponent {
+export class ForceDirectedComponent<T extends GraphNode = GraphNode> extends NgvzChart<
+  ForceNode<T>
+> {
   readonly width = input.required<number, unknown>({ transform: numberAttribute });
   readonly height = input.required<number, unknown>({ transform: numberAttribute });
-  readonly nodes = input.required<readonly GraphNode[] | null | undefined>();
+  readonly nodes = input.required<readonly T[] | null | undefined>();
   readonly links = input.required<readonly GraphLink[] | null | undefined>();
   readonly colors = input<readonly string[]>();
   /** Set to `false` to render the settled layout straight away. */
   readonly animate = input(true, { transform: booleanAttribute });
 
-  protected readonly graph = signal<{ nodes: PositionedNode[]; links: PositionedLink[] }>({
+  protected readonly graph = signal<{ nodes: PositionedNode<T>[]; links: PositionedLink<T>[] }>({
     nodes: [],
     links: [],
   });
 
+  private readonly colorScale = inject(OrdinalColorScale);
+
+  readonly marks = computed(() =>
+    this.graph().nodes.map(({ datum, x = 0, y = 0 }): ForceNode<T> => ({
+      datum,
+      color: this.colorScale.color(datum.group, this.colors()),
+      x,
+      y,
+    })),
+  );
+
   constructor() {
+    super();
     const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
     effect((onCleanup) => {
       // The simulation writes positions onto its data, so give it copies of the inputs.
-      const nodes: PositionedNode[] = (this.nodes() ?? []).map((node) => ({ ...node }));
+      const nodes = (this.nodes() ?? []).map((datum): PositionedNode<T> => ({ datum }));
       const linkData = nodes.length ? (this.links() ?? []).map((link) => ({ ...link })) : [];
 
       const simulation = forceSimulation(nodes)
         .force(
           'link',
-          forceLink<PositionedNode, (typeof linkData)[number]>(linkData).id((node) => node.id),
+          forceLink<PositionedNode<T>, (typeof linkData)[number]>(linkData).id(
+            ({ datum }) => datum.id,
+          ),
         )
         .force('charge', forceManyBody())
         .force('center', forceCenter(this.width() / 2, this.height() / 2));
 
       // forceLink has replaced the ids in source and target with the nodes themselves.
-      const links = linkData as unknown as PositionedLink[];
+      const links = linkData as unknown as PositionedLink<T>[];
       const render = () => this.graph.set({ nodes, links });
 
       if (isBrowser && this.animate()) {
@@ -90,5 +120,9 @@ export class ForceDirectedComponent {
       }
       render();
     });
+  }
+
+  override title({ datum }: ForceNode<T>): string {
+    return datum.id;
   }
 }

@@ -7,15 +7,24 @@
       [attr.y2]="link.target.y"
     ></line>
   }
-  @for (node of graph().nodes; track node.id) {
-    <circle
-      r="5"
-      [attr.cx]="node.x"
-      [attr.cy]="node.y"
-      [ngvzFillOrdinal]="node.group"
-      [colors]="colors()"
-    >
-      <title>{{ node.id }}</title>
-    </circle>
+  @for (node of marks(); track node.datum.id) {
+    <g [ngvz-mark]="node" [chart]="this" ngvzTransform [translateX]="node.x" [translateY]="node.y">
+      <circle r="5" [style.fill]="node.color">
+        @if (!tooltipSlot()) {
+          <title>{{ title(node) }}</title>
+        }
+      </circle>
+      @if (labelSlot(); as slot) {
+        <text x="8" dy="0.32em">
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: node }"
+          />
+        </text>
+      }
+    </g>
   }
 </svg>
+@if (tooltipSlot() && hover()) {
+  <ngvz-tooltip [chart]="this" />
+}

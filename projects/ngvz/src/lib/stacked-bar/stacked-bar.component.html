@@ -5,19 +5,22 @@
     [attr.viewBox]="`0 0 ${width()} ${height()}`"
   >
     <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
-      @for (series of chart.series; track series.key) {
-        @for (bar of series.bars; track bar.name) {
-          <rect
-            [attr.x]="bar.x"
-            [attr.y]="bar.y"
-            [attr.width]="bar.width"
-            [attr.height]="bar.height"
-            [ngvzFillOrdinal]="series.key"
-            [colors]="chart.colors"
-          >
-            <title>{{ bar.name }}, {{ series.key }}</title>
+      @for (bar of marks(); track bar.id) {
+        <g [ngvz-mark]="bar" [chart]="this" ngvzTransform [translateX]="bar.x" [translateY]="bar.y">
+          <rect [attr.width]="bar.width" [attr.height]="bar.height" [style.fill]="bar.color">
+            @if (!tooltipSlot()) {
+              <title>{{ title(bar) }}</title>
+            }
           </rect>
-        }
+          @if (labelSlot(); as slot) {
+            <text class="value" [attr.x]="bar.width / 2" [attr.y]="bar.height / 2" dy="0.32em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: bar }"
+              />
+            </text>
+          }
+        </g>
       }
 
       <g
@@ -27,10 +30,16 @@
         [translateY]="chart.innerHeight"
         [scale]="chart.x"
         position="bottom"
+        [tickTemplate]="xTickSlot()?.template"
       ></g>
-      <g ngvz-axis class="no-domain" [scale]="chart.y" position="left">
-        <ng-container *ngvzTick="let value">{{ tickFormat()(+value) }}</ng-container>
-      </g>
+      <g
+        ngvz-axis
+        class="no-domain"
+        [scale]="chart.y"
+        position="left"
+        [tickFormat]="tickFormat()"
+        [tickTemplate]="yTickSlot()?.template"
+      ></g>
       <text class="label" x="2" y="0.5" dy="0.32em">{{ yLabel() }}</text>
 
       @for (key of chart.legend; track key) {
@@ -47,4 +56,7 @@
       }
     </g>
   </svg>
+  @if (tooltipSlot() && hover()) {
+    <ngvz-tooltip [chart]="this" />
+  }
 }

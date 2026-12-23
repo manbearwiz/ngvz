@@ -1,17 +1,33 @@
-import { Component, computed, input, numberAttribute } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, contentChild, input, numberAttribute } from '@angular/core';
 import { bin, extent, max } from 'd3-array';
-import { scaleLinear } from 'd3-scale';
+import { ScaleLinear, scaleLinear } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
+import { NgvzChart } from '../core/chart/chart';
+import { MarkComponent } from '../core/chart/mark.component';
+import { NgvzXTickDirective } from '../core/chart/slots';
+import { TooltipComponent } from '../core/chart/tooltip.component';
 import { TransformDirective } from '../core/transform/transform.directive';
 import { Margin } from '../core/types';
 
+/** A mark of the histogram: a bin that isn't empty. */
+export interface HistogramBin {
+  /** Range of values, which excludes the end, except for the last bin. */
+  range: readonly [start: number, end: number];
+  values: readonly number[];
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 @Component({
   selector: 'ngvz-histogram',
-  imports: [AxisComponent, TransformDirective],
+  imports: [AxisComponent, MarkComponent, NgTemplateOutlet, TooltipComponent, TransformDirective],
   templateUrl: './histogram.component.html',
   styleUrl: './histogram.component.scss',
 })
-export class HistogramComponent {
+export class HistogramComponent extends NgvzChart<HistogramBin> {
   readonly width = input.required<number, unknown>({ transform: numberAttribute });
   readonly height = input.required<number, unknown>({ transform: numberAttribute });
   readonly data = input.required<readonly number[] | null | undefined>();
@@ -20,6 +36,11 @@ export class HistogramComponent {
   readonly domain = input<readonly [min: number, max: number]>();
   /** Approximate number of bins. The actual thresholds are round numbers. */
   readonly bins = input(20);
+
+  protected readonly xTickSlot = contentChild<NgvzXTickDirective<ScaleLinear<number, number>>>(
+    NgvzXTickDirective,
+    { descendants: false },
+  );
 
   protected readonly chart = computed(() => {
     const data = this.data();
@@ -46,18 +67,24 @@ export class HistogramComponent {
       x,
       bars: bins
         .filter((d) => d.length)
-        .map((d) => {
-          const [left, right] = [x(d.x0 ?? start), x(d.x1 ?? end)];
+        .map((d): HistogramBin => {
+          const range = [d.x0 ?? start, d.x1 ?? end] as const;
+          const [left, right] = range.map((value) => x(value));
           return {
-            x: left,
+            range,
+            values: d,
+            // Leave a gap between the bars.
+            x: left + 1,
             y: y(d.length),
             width: Math.max(right - left - 1, 0),
             height: innerHeight - y(d.length),
-            count: d.length,
           };
         }),
     };
   });
+
+  readonly marks = computed(() => this.chart()?.bars ?? []);
+  readonly xScale = computed(() => this.chart()?.x ?? null);
 
   private defaultDomain(data: readonly number[]): [number, number] {
     const [min = 0, max = 1] = extent(data);

@@ -8,9 +8,15 @@
       @for (link of chart.links; track link.id) {
         <path [attr.d]="link.path"></path>
       }
-      @for (node of chart.nodes; track node.id) {
-        <g ngvzTransform [translate]="node.position">
-          <circle r="2.5" [ngvzFillOrdinal]="node.group" [colors]="colors()"></circle>
+      @for (node of chart.nodes; track node.mark.datum.id) {
+        <g
+          [ngvz-mark]="node.mark"
+          [chart]="this"
+          ngvzTransform
+          [translateX]="node.mark.x"
+          [translateY]="node.mark.y"
+        >
+          <circle r="2.5" [style.fill]="node.mark.color"></circle>
           <text
             dy="0.31em"
             ngvzTransform
@@ -18,10 +24,20 @@
             [attr.x]="node.textX"
             [attr.text-anchor]="node.textAnchor"
           >
-            {{ node.label }}
+            @if (labelSlot(); as slot) {
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: node.mark }"
+              />
+            } @else {
+              {{ node.mark.label }}
+            }
           </text>
         </g>
       }
     </g>
   </svg>
+  @if (tooltipSlot() && hover()) {
+    <ngvz-tooltip [chart]="this" />
+  }
 }
