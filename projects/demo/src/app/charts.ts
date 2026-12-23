@@ -140,7 +140,21 @@ export const charts: ChartDocs[] = [
         description: 'Whether to stack the series instead of overlaying them.',
       },
     ],
-    load: () => import('./examples/area.example').then((m) => m.AreaExample),
+    mark: { type: 'AreaMark', fields: ['series', 'color', 'path', 'points', 'centroid'] },
+    axes: ['X', 'Y'],
+    recipes: recipes['area'],
+    attributes: {
+      width: 960,
+      height: 500,
+      margin: { top: 20, right: 170, bottom: 30, left: 40 },
+      yLabel: 'Unemployed people',
+      stacked: true,
+      utc: true,
+    },
+    ...example(
+      () => import('./examples/area.example').then((m) => m.AreaExample),
+      (e) => ({ data: e.unemployed.value() }),
+    ),
   },
   {
     id: 'bubble',
@@ -303,7 +317,14 @@ export const charts: ChartDocs[] = [
     component: 'LineComponent',
     summary: 'Shows how one or more series change, usually over time.',
     inputs: [...size, ...seriesInputs],
-    load: () => import('./examples/line.example').then((m) => m.LineExample),
+    mark: { type: 'LineMark', fields: ['series', 'color', 'path', 'points', 'dots'] },
+    axes: ['X', 'Y'],
+    recipes: recipes['line'],
+    attributes: { width: 960, height: 500, yLabel: 'Unemployment (%)', utc: true },
+    ...example(
+      () => import('./examples/line.example').then((m) => m.LineExample),
+      (e) => ({ data: e.rates.value() }),
+    ),
   },
   {
     id: 'pie',

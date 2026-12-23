@@ -1,4 +1,4 @@
-import type { BarDatum, TreeNode } from 'ngvz';
+import type { BarDatum, SeriesDatum, TreeNode } from 'ngvz';
 
 export const fruits = [
   { id: 'Apples', value: 12, icon: '🍎', origin: 'Netherlands' },
@@ -98,3 +98,13 @@ export const disk: TreeNode = {
     { name: 'System', size: 35 },
   ],
 };
+
+/** Reads a list of items with a date and a number per series. */
+export function toSeries(json: unknown): SeriesDatum[] {
+  return (json as { date: string; [series: string]: string | number }[]).map(
+    ({ date, ...values }) => ({
+      x: new Date(date),
+      values: new Map(Object.entries(values).map(([series, value]) => [series, Number(value)])),
+    }),
+  );
+}

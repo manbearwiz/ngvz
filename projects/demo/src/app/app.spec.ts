@@ -31,6 +31,8 @@ describe('live charts', () => {
     'data/cars.json': [{ name: 'a', mpg: 20, hp: 100 }],
     'data/flare-flat.json': [{ id: 'a' }, { id: 'a.b', value: 1 }],
     'data/flare-tree.json': { name: 'a', children: [{ name: 'b', size: 1 }] },
+    'data/industry-unemployment.json': [{ date: '2000-01-01', a: 1, b: 2 }],
+    'data/metro-unemployment.json': [{ date: '2000-01-01', a: 1, b: 2 }],
     'data/miserables.json': { nodes: [{ id: 'a', group: 1 }], links: [] },
     'data/state-population.json': [{ State: 'AL', Young: 1, Old: 2 }],
     'data/unemployment.json': [4, 6],
@@ -82,6 +84,13 @@ describe('withInputs', () => {
   it('replaces and adds attributes', () => {
     expect(withInputs(source, { width: 500, animate: false })).toBe(
       '  template: `<ngvz-pie [width]="500" [data]="data.value()" [animate]="false" />`,',
+    );
+  });
+
+  it('keeps attributes without a value, unless they are replaced', () => {
+    const flags = '  template: `<ngvz-area yLabel="a b" stacked utc />`,';
+    expect(withInputs(flags, { stacked: false })).toBe(
+      '  template: `<ngvz-area yLabel="a b" [stacked]="false" utc />`,',
     );
   });
 

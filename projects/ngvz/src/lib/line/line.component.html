@@ -12,29 +12,41 @@
         [scale]="chart.x"
         [tickCount]="chart.xTickCount"
         position="bottom"
+        [tickTemplate]="xTickSlot()?.template"
       ></g>
-      <g ngvz-axis class="no-domain" [scale]="chart.y" position="left">
-        <ng-container *ngvzTick="let value">{{ tickFormat()(+value) }}</ng-container>
-      </g>
+      <g
+        ngvz-axis
+        class="no-domain"
+        [scale]="chart.y"
+        position="left"
+        [tickFormat]="tickFormat()"
+        [tickTemplate]="yTickSlot()?.template"
+      ></g>
       <text class="label" x="2" y="-10" dy="0.32em">{{ yLabel() }}</text>
 
-      @for (series of chart.series; track series.key) {
-        <path
-          class="line"
-          [attr.d]="series.path"
-          [style.stroke]="series.key | colorScale: chart.colors"
-        >
-          <title>{{ series.key }}</title>
-        </path>
-        @for (dot of series.dots; track $index) {
-          <circle
-            r="3"
-            [attr.cx]="dot.x"
-            [attr.cy]="dot.y"
-            [ngvzFillOrdinal]="series.key"
-            [colors]="chart.colors"
-          ></circle>
-        }
+      @for (line of marks(); track line.series) {
+        <g [ngvz-mark]="line" [chart]="this">
+          <path class="line" [attr.d]="line.path" [style.stroke]="line.color">
+            @if (!tooltipSlot()) {
+              <title>{{ title(line) }}</title>
+            }
+          </path>
+          @for (dot of line.dots; track $index) {
+            <circle r="3" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
+          }
+          <ng-container ngProjectAs="text">
+            @if (labelSlot(); as slot) {
+              @if (line.points.at(-1); as end) {
+                <text class="end" [attr.x]="end.x" [attr.y]="end.y - 6">
+                  <ng-container
+                    [ngTemplateOutlet]="slot.template"
+                    [ngTemplateOutletContext]="{ $implicit: line }"
+                  />
+                </text>
+              }
+            }
+          </ng-container>
+        </g>
       }
 
       @for (key of chart.legend; track key) {
@@ -50,4 +62,7 @@
       }
     </g>
   </svg>
+  @if (tooltipSlot() && hover()) {
+    <ngvz-tooltip [chart]="this" />
+  }
 }

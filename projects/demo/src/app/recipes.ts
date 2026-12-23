@@ -27,6 +27,31 @@ const update = {
 
 /** By the id of the chart. */
 export const recipes: Record<string, Recipe[]> = {
+  area: [
+    {
+      file: 'area.slots',
+      title: slots,
+      description:
+        'Click an area to highlight and label it. The ticks show short years and millions.',
+      load: () => import('./recipes/area.slots').then((m) => m.AreaSlots),
+    },
+    {
+      file: 'area.css',
+      ...css,
+      load: () => import('./recipes/area.css').then((m) => m.AreaCss),
+    },
+    {
+      file: 'area.palette',
+      title: palette,
+      description: providePalette,
+      load: () => import('./recipes/area.palette').then((m) => m.AreaPalette),
+    },
+    {
+      file: 'area.update',
+      ...update,
+      load: () => import('./recipes/area.update').then((m) => m.AreaUpdate),
+    },
+  ],
   bubble: [
     {
       file: 'bubble.slots',
@@ -147,6 +172,31 @@ export const recipes: Record<string, Recipe[]> = {
       file: 'histogram.update',
       ...update,
       load: () => import('./recipes/histogram.update').then((m) => m.HistogramUpdate),
+    },
+  ],
+  line: [
+    {
+      file: 'line.slots',
+      title: slots,
+      description:
+        'Hovering a line fades the others and labels its last value. The ticks show short years and percentages.',
+      load: () => import('./recipes/line.slots').then((m) => m.LineSlots),
+    },
+    {
+      file: 'line.css',
+      ...css,
+      load: () => import('./recipes/line.css').then((m) => m.LineCss),
+    },
+    {
+      file: 'line.palette',
+      title: palette,
+      description: providePalette,
+      load: () => import('./recipes/line.palette').then((m) => m.LinePalette),
+    },
+    {
+      file: 'line.update',
+      ...update,
+      load: () => import('./recipes/line.update').then((m) => m.LineUpdate),
     },
   ],
   pie: [

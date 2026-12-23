@@ -1,5 +1,5 @@
 import { Directive, Signal, TemplateRef, inject, input } from '@angular/core';
-import { ScaleBand } from 'd3-scale';
+import { ScaleBand, ScaleTime } from 'd3-scale';
 import type { AxisScale } from '../../axis/axis.component';
 
 /** Anything with marks, such as a reference to a chart: `<ngvz-pie #pie>`. */
@@ -22,7 +22,8 @@ export interface MarkContext<M> {
 }
 
 /** The type of the ticks of a scale. */
-export type TickValue<S extends AxisScale> = S extends ScaleBand<string> ? string : number;
+export type TickValue<S extends AxisScale> =
+  S extends ScaleBand<string> ? string : S extends ScaleTime<number, number> ? Date : number;
 
 export interface TickContext<T> {
   $implicit: T;
@@ -34,7 +35,8 @@ export interface TickContext<T> {
  * Draws the marks of a chart, instead of its default shapes:
  * `<svg:path *ngvzMark="let slice of pie" [attr.d]="slice.path" />`.
  *
- * The origin is the position of the mark, or the center of the chart for arcs.
+ * The origin is the position of the mark, the center of the chart for arcs, or the top left of the
+ * plotting area for lines and areas.
  */
 @Directive({ selector: '[ngvzMark]' })
 export class NgvzMarkDirective<M> {

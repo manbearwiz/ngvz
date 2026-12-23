@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, Signal, Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale';
+import { AreaComponent } from './area/area.component';
 import { NGVZ_ORDINAL_COLORS } from './core/color-scale/color-scale';
 import {
   NgvzLabelDirective,
@@ -7,6 +9,7 @@ import {
   NgvzTooltipDirective,
   NgvzXTickDirective,
   NgvzYTickDirective,
+  TickValue,
 } from './core/chart/slots';
 import { FillOrdinalDirective } from './core/fill-ordinal/fill-ordinal.directive';
 import { Bar, TreeNode } from './core/types';
@@ -15,6 +18,7 @@ import { BubbleComponent } from './bubble/bubble.component';
 import { ChordComponent } from './chord/chord.component';
 import { ForceDirectedComponent } from './force-directed/force-directed.component';
 import { HistogramComponent } from './histogram/histogram.component';
+import { LineComponent } from './line/line.component';
 import { PieComponent, PieSlice } from './pie/pie.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
 import { ScatterComponent } from './scatter/scatter.component';
@@ -25,10 +29,12 @@ import { TreemapComponent } from './treemap/treemap.component';
 /** The slots of the charts that aren't covered in detail below. */
 @Component({
   imports: [
+    AreaComponent,
     BubbleComponent,
     ChordComponent,
     ForceDirectedComponent,
     HistogramComponent,
+    LineComponent,
     NgvzLabelDirective,
     NgvzMarkDirective,
     NgvzTooltipDirective,
@@ -41,6 +47,15 @@ import { TreemapComponent } from './treemap/treemap.component';
     TreemapComponent,
   ],
   template: `
+    <ngvz-area #area width="400" height="300" [data]="months" utc (markClick)="clicked($event)">
+      <svg:path *ngvzMark="let mark of area" class="custom" [attr.d]="mark.path" />
+      <ng-container *ngvzLabel="let mark of area">{{ mark.points[0].datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of area">{{ mark.series }}</p>
+      <ng-container *ngvzXTick="let date of area; let label = label"
+        >{{ date.valueOf() }}|{{ label }}</ng-container
+      >
+      <ng-container *ngvzYTick="let value of area">{{ value.toFixed(3) }}</ng-container>
+    </ngvz-area>
     <ngvz-bubble #bubble width="400" height="300" [nodes]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of bubble" class="custom" [attr.r]="mark.r" />
       <ng-container *ngvzLabel="let mark of bubble">{{ mark.datum.note }}</ng-container>
@@ -77,6 +92,15 @@ import { TreemapComponent } from './treemap/treemap.component';
       <p *ngvzTooltip="let mark of histogram">{{ mark.range[0].toFixed(1) }}</p>
       <ng-container *ngvzXTick="let value of histogram">{{ value.toFixed(3) }}</ng-container>
     </ngvz-histogram>
+    <ngvz-line #line width="400" height="300" [data]="months" utc (markClick)="clicked($event)">
+      <svg:path *ngvzMark="let mark of line" class="custom" [attr.d]="mark.path" />
+      <ng-container *ngvzLabel="let mark of line">{{ mark.points[0].datum.note }}</ng-container>
+      <p *ngvzTooltip="let mark of line">{{ mark.series }}</p>
+      <ng-container *ngvzXTick="let date of line; let label = label"
+        >{{ date.valueOf() }}|{{ label }}</ng-container
+      >
+      <ng-container *ngvzYTick="let value of line">{{ value.toFixed(3) }}</ng-container>
+    </ngvz-line>
     <ngvz-radial-tree #radial width="400" height="300" [data]="items" (markClick)="clicked($event)">
       <svg:circle *ngvzMark="let mark of radial" class="custom" />
       <ng-container *ngvzLabel="let mark of radial">{{ mark.datum.note }}</ng-container>
@@ -118,6 +142,17 @@ class AllHost {
     [3, 4],
   ];
   readonly bars = [{ name: 'one', values: new Map([['a', 2]]) }];
+  readonly months = [
+    { x: new Date(0), note: 'one', values: new Map([['a', 1]]) },
+    {
+      x: new Date(1000),
+      note: 'two',
+      values: new Map([
+        ['a', 2],
+        ['b', 4],
+      ]),
+    },
+  ];
   readonly tree: TreeNode = { name: 'root', children: [{ name: 'leaf', size: 3 }] };
   readonly clicked = vi.fn();
 }
@@ -307,11 +342,13 @@ describe('slots', () => {
 
 describe('every other chart', () => {
   it.each([
+    ['area', ['one', 'two', '1000|:01', '2.000'], 2, 'a'],
     ['bubble', ['one', 'two'], 2, 'one'],
     // Two arcs with a label, and three ribbons without.
     ['chord', ['3', '7'], 5, 'arc'],
     ['force-directed', ['one', 'two'], 2, 'one'],
     ['histogram', ['2', '1', '1.000'], 2, '1.0'],
+    ['line', ['one', 'two', '1000|:01', '2.000'], 2, 'a'],
     ['radial-tree', ['one', 'two'], 2, 'a'],
     ['scatter', ['one', 'two', '0.500'], 2, 'one'],
     ['stacked-bar', ['2', 'ONE', '2.000'], 1, 'a'],
@@ -333,6 +370,65 @@ describe('every other chart', () => {
     custom[0].parentElement!.dispatchEvent(enter());
     fixture.detectChanges();
     expect(chart.querySelector('ngvz-tooltip')!.textContent!.trim()).toBe(tooltip);
+  });
+});
+
+describe('marks of a series', () => {
+  function marks<M>(chart: Type<{ marks: Signal<readonly M[]> }>, inputs = {}) {
+    const fixture = TestBed.createComponent(chart);
+    const data = [
+      { x: 2, values: new Map([['a', 4]]) },
+      { x: 0, values: new Map([['a', 2]]) },
+      { x: 1, values: new Map([['b', null]]) },
+    ];
+    const margin = { top: 0, right: 0, bottom: 0, left: 0 };
+    Object.entries({ data, margin, width: 200, height: 100, ...inputs }).forEach(([name, value]) =>
+      fixture.componentRef.setInput(name, value),
+    );
+    return fixture.componentInstance.marks();
+  }
+
+  it('have the points of a line from left to right, without the gaps', () => {
+    const [a, b] = marks(LineComponent);
+    const points = [
+      { value: 2, x: 0, y: 100 },
+      { value: 4, x: 200, y: 0 },
+    ];
+    expect(a).toMatchObject({ series: 'a', points, dots: points });
+    expect(b).toMatchObject({ series: 'b', path: null, points: [], dots: [] });
+  });
+
+  it('have the extent of an area, and the middle of its thickest part', () => {
+    const [a, b] = marks(AreaComponent, { stacked: true });
+    expect(a).toMatchObject({
+      points: [
+        { value: 2, x: 0, y0: 100, y1: 50 },
+        { value: 4, x: 200, y0: 100, y1: 0 },
+      ],
+      centroid: [200, 50],
+    });
+    expect(b).toMatchObject({ path: null, points: [], centroid: null });
+  });
+});
+
+describe('labels of areas', () => {
+  it('are on top of all areas, and point away from the edges', () => {
+    const fixture = TestBed.createComponent(AllHost);
+    fixture.detectChanges();
+    const area = (fixture.nativeElement as HTMLElement).querySelector('ngvz-area')!;
+    const labels = Array.from(area.querySelectorAll<SVGElement>('.value'));
+    // Both areas are the thickest at the right edge.
+    expect(labels.map((e) => e.style.textAnchor)).toEqual(['end', 'end']);
+    const last = Array.from(area.querySelectorAll('.custom')).at(-1)!;
+    expect(last.compareDocumentPosition(labels[0])).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe('ticks', () => {
+  it('have the type of their scale', () => {
+    expectTypeOf<TickValue<ScaleBand<string>>>().toEqualTypeOf<string>();
+    expectTypeOf<TickValue<ScaleLinear<number, number>>>().toEqualTypeOf<number>();
+    expectTypeOf<TickValue<ScaleTime<number, number>>>().toEqualTypeOf<Date>();
   });
 });
 

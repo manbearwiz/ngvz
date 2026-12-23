@@ -29,7 +29,7 @@ export function withInputs(source: string, inputs: Record<string, unknown>): str
   }
   return source.replace(/^(.*)<(ngvz-[\w-]+)\s([^>]*?)\s*\/>/m, (_, before, tag, content) => {
     const attributes = new Map<string, string>();
-    for (const [text, name] of content.matchAll(/\[?([\w-]+)\]?="[^"]*"/g)) {
+    for (const [text, name] of content.matchAll(/\[?([\w-]+)\]?(?:="[^"]*")?/g)) {
       attributes.set(name, text);
     }
     for (const [name, value] of Object.entries(inputs)) {
