@@ -22,9 +22,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # The library is built with the newest Angular version, so check that the oldest one can use it.
+  # The library is built with the workspace's Angular version, then used with older ones.
   compat:
+    name: Angular ${{ matrix.angular }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: [21] # Keep in sync with the peer dependencies in projects/ngvz/package.json.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,9 +38,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:lib
-      - run: npm install
-        working-directory: projects/compat
-      - run: npm run build
-        working-directory: projects/compat
-      - run: npm test
-        working-directory: projects/compat
+      # The other tools, like angular-eslint, want the workspace's Angular version.
+      - run: npm install --no-save --legacy-peer-deps @angular/{build,cli,common,compiler,compiler-cli,core,platform-browser,router}@${{ matrix.angular }}
+      # Older versions can't read the library's own build target.
+      - run: npm run test:lib -- --build-target demo:build:development
+      - run: npm run test:demo
+      - run: npm run build:demo

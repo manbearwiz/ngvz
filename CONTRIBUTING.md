@@ -12,7 +12,6 @@ npm run build
 ```
 
 - `projects/ngvz` is the library.
-- `projects/compat` is an app on the oldest Angular version that the library supports. CI builds and tests it with the packaged library.
 - `projects/demo` is the docs site. A chart's page shows `examples/<chart>.example.ts` both live and as code, and the tests check that `charts.ts` lists every input. `npm start` uses the library's source, while `npm run build` uses the package in `dist/ngvz`.
 
 ## Commit messages
@@ -50,14 +49,4 @@ Every push to `master` runs `.github/workflows/release.yml`, which publishes the
 npx ng update @angular/core @angular/cli
 ```
 
-Then add the new version to the peer dependencies in `projects/ngvz/package.json`.
-
-To drop an Angular version, which is a breaking change, remove it from the peer dependencies and raise the versions in `projects/compat/package.json`. To check the library against that app:
-
-```bash
-npm run build:lib
-cd projects/compat
-npm install
-npm run build
-npm test
-```
+Then add the new version to the peer dependencies in `projects/ngvz/package.json`, and the previous one to the `compat` matrix in `.github/workflows/ci.yml`, which tests the library with older versions. To drop a version, which is a breaking change, remove it from both.
