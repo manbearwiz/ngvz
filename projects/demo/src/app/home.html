@@ -59,7 +59,7 @@
 </ng-template>
 
 <section class="gallery">
-  <h2>{{ packaged.length }} built-in visualizations</h2>
+  <h2>{{ packaged.length }} charts, ready to use</h2>
   <p>
     Charts, hierarchies, flows, and networks—open any example in the studio to customize with
     controls or code, then copy the component.
@@ -67,6 +67,6 @@
   <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: packaged }" />
 
   <h2>{{ composed.length }} custom examples</h2>
-  <p>Built with the same public building blocks—not shipped as packaged components.</p>
+  <p>These aren’t built in. Each is a short template you can copy and change.</p>
   <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: composed }" />
 </section>

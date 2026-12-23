@@ -27,7 +27,7 @@ const steps = [
   {
     file: '5-own',
     component: OwnStep,
-    title: 'Data visualizations you write like Angular',
+    title: 'Charts that feel like Angular',
     text: 'Templates draw marks, CSS handles style, and D3 only does the math—no option objects. This solar system is one short template. Scroll to see how it’s built.',
   },
   {
@@ -45,8 +45,8 @@ const steps = [
   {
     file: '3-marks',
     component: MarksStep,
-    title: 'Draw marks with a template',
-    text: 'Swap default dots for any SVG—here, circles scaled and colored by planet. The slot infers your data’s exact type for autocomplete and strict template checking.',
+    title: 'Draw it your way',
+    text: 'Swap the dots for any SVG you like. It’s fully typed, so you get autocomplete and errors as you write.',
   },
   {
     file: '4-details',
@@ -57,7 +57,7 @@ const steps = [
   {
     file: '5-own',
     component: OwnStep,
-    title: 'Or build something completely custom',
+    title: 'Then invent your own',
     text: 'Every visualization is built from the same public primitives. D3 runs the math, Angular renders the SVG, and CSS animates the orbits.',
   },
 ];

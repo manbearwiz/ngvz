@@ -116,7 +116,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/histogram.slots',
       title: slots,
-      description: 'Gradient-colored bins with value lists in tooltips.',
+      description: 'Bins colored by range, with value lists in tooltips.',
       load: () => import('./recipes/histogram.slots').then((m) => m.HistogramSlots),
     },
     {

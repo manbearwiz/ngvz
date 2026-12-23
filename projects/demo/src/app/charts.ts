@@ -60,7 +60,7 @@ export const charts: ChartDocs[] = [
     id: 'area',
     title: 'Area',
     component: 'AreaComponent',
-    summary: 'Value changes over time, overlaid or stacked.',
+    summary: 'Show how values, and their total, change over time.',
     inputs: [
       ...seriesInputs,
       {
@@ -80,7 +80,7 @@ export const charts: ChartDocs[] = [
     id: 'bubble',
     title: 'Bubble',
     component: 'BubbleComponent',
-    summary: 'Packed circles sized by value.',
+    summary: 'Compare values by the size of their circles.',
     inputs: [
       {
         name: 'nodes',
@@ -105,7 +105,7 @@ export const charts: ChartDocs[] = [
     id: 'chord',
     title: 'Chord',
     component: 'ChordComponent',
-    summary: 'Flows between groups around a circle.',
+    summary: 'Show how things move between groups.',
     inputs: [
       {
         name: 'data',
@@ -133,7 +133,7 @@ export const charts: ChartDocs[] = [
     id: 'force-directed',
     title: 'Force-directed graph',
     component: 'ForceDirectedComponent',
-    summary: 'Network layout driven by force simulation.',
+    summary: 'Show how things are connected.',
     inputs: [
       { name: 'nodes', type: 'GraphNode[]', description: '{ id, group } nodes.' },
       {
@@ -158,7 +158,7 @@ export const charts: ChartDocs[] = [
     id: 'grouped-bar',
     title: 'Grouped bar',
     component: 'GroupedBarComponent',
-    summary: 'Compares series side by side per category.',
+    summary: 'Compare series side by side in each category.',
     inputs: [
       {
         name: 'data',
@@ -179,7 +179,7 @@ export const charts: ChartDocs[] = [
     id: 'histogram',
     title: 'Histogram',
     component: 'HistogramComponent',
-    summary: 'Distribution of numbers grouped into bins.',
+    summary: 'See how your values are spread out.',
     inputs: [
       { name: 'data', type: 'number[]', description: 'Numeric values to bin.' },
       {
@@ -206,7 +206,7 @@ export const charts: ChartDocs[] = [
     id: 'line',
     title: 'Line',
     component: 'LineComponent',
-    summary: 'One or more trends, usually over time.',
+    summary: 'Follow one or more trends over time.',
     inputs: seriesInputs,
     mark: { type: 'LineMark', fields: ['series', 'color', 'path', 'points', 'dots'] },
     axes: ['X', 'Y'],
@@ -218,7 +218,7 @@ export const charts: ChartDocs[] = [
     id: 'pie',
     title: 'Pie',
     component: 'PieComponent',
-    summary: 'Parts of a whole (donut by default).',
+    summary: 'Show parts of a whole, as a donut or a pie.',
     inputs: [
       { name: 'data', type: 'PieDatum[]', description: '{ id, value } slices.' },
       {
@@ -242,7 +242,7 @@ export const charts: ChartDocs[] = [
     id: 'radial-tree',
     title: 'Radial tree',
     component: 'RadialTreeComponent',
-    summary: 'Hierarchy radiating outward from its root.',
+    summary: 'Show a hierarchy branching out from the center.',
     inputs: [
       {
         name: 'data',
@@ -260,7 +260,7 @@ export const charts: ChartDocs[] = [
     id: 'scatter',
     title: 'Scatter',
     component: 'ScatterComponent',
-    summary: 'Points plotted on two numeric axes.',
+    summary: 'See how two values relate.',
     inputs: [
       { name: 'data', type: 'Coordinates[]', description: '{ x, y } coordinates.' },
       {
@@ -280,7 +280,7 @@ export const charts: ChartDocs[] = [
     id: 'stacked-bar',
     title: 'Stacked bar',
     component: 'StackedBarComponent',
-    summary: 'Category totals and composition, sorted by total.',
+    summary: 'Compare totals and what they’re made of.',
     inputs: [
       {
         name: 'data',
@@ -308,12 +308,12 @@ export const charts: ChartDocs[] = [
     id: 'sunburst',
     title: 'Sunburst',
     component: 'SunburstComponent',
-    summary: 'Nested hierarchy rings. Click to zoom in; click center to zoom out.',
+    summary: 'Explore a hierarchy ring by ring. Click to zoom in, or click the center to zoom out.',
     inputs: [
       {
         name: 'data',
         type: 'TreeNode',
-        description: 'Tree root where each node has a name and either children or a value.',
+        description: 'Tree root where each node has a name and either children or a size.',
       },
     ],
     mark: {
@@ -340,12 +340,12 @@ export const charts: ChartDocs[] = [
     id: 'treemap',
     title: 'Treemap',
     component: 'TreemapComponent',
-    summary: 'Nested rectangles sized by value.',
+    summary: 'See what takes up the most space in a hierarchy.',
     inputs: [
       {
         name: 'nodes',
         type: 'TreeNode',
-        description: 'Tree root where each node has a name and either children or a value.',
+        description: 'Tree root where each node has a name and either children or a size.',
       },
       {
         name: 'innerPadding',
