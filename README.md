@@ -35,11 +35,13 @@ export class App {
 
 | Chart                | Component                | Selector              |
 | -------------------- | ------------------------ | --------------------- |
+| Area                 | `AreaComponent`          | `ngvz-area`           |
 | Bubble               | `BubbleComponent`        | `ngvz-bubble`         |
 | Chord                | `ChordComponent`         | `ngvz-chord`          |
 | Force-directed graph | `ForceDirectedComponent` | `ngvz-force-directed` |
 | Grouped bar          | `GroupedBarComponent`    | `ngvz-grouped-bar`    |
 | Histogram            | `HistogramComponent`     | `ngvz-histogram`      |
+| Line                 | `LineComponent`          | `ngvz-line`           |
 | Pie                  | `PieComponent`           | `ngvz-pie`            |
 | Radial tree          | `RadialTreeComponent`    | `ngvz-radial-tree`    |
 | Scatter              | `ScatterComponent`       | `ngvz-scatter`        |

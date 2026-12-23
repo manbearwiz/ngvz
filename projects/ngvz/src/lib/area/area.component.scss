@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+text {
+  fill: currentColor;
+  font: 10px sans-serif;
+}
+
+.label {
+  font-weight: bold;
+}
+
+.area {
+  // Also makes a point between two gaps visible, as a vertical line.
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.overlaid {
+  fill-opacity: 0.4;
+}
