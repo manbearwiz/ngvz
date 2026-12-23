@@ -1,0 +1,33 @@
+<svg>
+  @for (item of ticks(); track item.value) {
+    <g
+      class="tick"
+      ngvzTransform
+      [translateX]="vertical() ? 0 : item.offset"
+      [translateY]="vertical() ? item.offset : 0"
+    >
+      <line
+        [attr.x2]="vertical() ? tickLength() : 0"
+        [attr.y2]="vertical() ? 0 : tickLength()"
+      ></line>
+      <text
+        [attr.dy]="vertical() ? '0.32em' : position() === 'top' ? '0em' : '0.71em'"
+        [attr.x]="vertical() ? labelOffset() : 0"
+        [attr.y]="vertical() ? 0 : labelOffset()"
+        [style.text-anchor]="
+          position() === 'right' ? 'start' : position() === 'left' ? 'end' : 'middle'
+        "
+      >
+        @if (tick(); as custom) {
+          <ng-container
+            [ngTemplateOutlet]="custom.template"
+            [ngTemplateOutletContext]="{ $implicit: item.value }"
+          />
+        } @else {
+          {{ item.label }}
+        }
+      </text>
+    </g>
+  }
+  <path class="domain" [attr.d]="domainPath()"></path>
+</svg>

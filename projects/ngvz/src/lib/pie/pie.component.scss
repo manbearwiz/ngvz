@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+path {
+  stroke: var(--ngvz-background, #fff);
+}
+
+text {
+  font-size: 10px;
+  text-anchor: middle;
+}

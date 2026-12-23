@@ -1,0 +1,17 @@
+<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
+  @for (leaf of leaves(); track leaf.data.id) {
+    <g ngvzTransform [translateX]="leaf.x" [translateY]="leaf.y">
+      <circle
+        #circle
+        [attr.r]="leaf.r"
+        [ngvzFillOrdinal]="leaf.data.group ?? leaf.data.id"
+        [colors]="colors()"
+      ></circle>
+      <text
+        [ngvzClipPathTo]="circle"
+        [ngvzTextColumn]="leaf.data.label ?? leaf.data.id | splitPascalCase"
+      ></text>
+      <title>{{ leaf.data.id }} {{ leaf.value }}</title>
+    </g>
+  }
+</svg>

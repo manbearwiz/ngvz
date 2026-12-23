@@ -1,0 +1,50 @@
+@if (chart(); as chart) {
+  <svg
+    [attr.width]="width()"
+    [attr.height]="height()"
+    [attr.viewBox]="`0 0 ${width()} ${height()}`"
+  >
+    <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
+      @for (series of chart.series; track series.key) {
+        @for (bar of series.bars; track bar.name) {
+          <rect
+            [attr.x]="bar.x"
+            [attr.y]="bar.y"
+            [attr.width]="bar.width"
+            [attr.height]="bar.height"
+            [ngvzFillOrdinal]="series.key"
+            [colors]="chart.colors"
+          >
+            <title>{{ bar.name }}, {{ series.key }}</title>
+          </rect>
+        }
+      }
+
+      <g
+        ngvz-axis
+        class="no-domain"
+        ngvzTransform
+        [translateY]="chart.innerHeight"
+        [scale]="chart.x"
+        position="bottom"
+      ></g>
+      <g ngvz-axis class="no-domain" [scale]="chart.y" position="left">
+        <ng-container *ngvzTick="let value">{{ tickFormat()(+value) }}</ng-container>
+      </g>
+      <text class="label" x="2" y="0.5" dy="0.32em">{{ yLabel() }}</text>
+
+      @for (key of chart.legend; track key) {
+        <g class="legend" ngvzTransform [translateX]="chart.innerWidth" [translateY]="$index * 20">
+          <rect
+            x="-19"
+            width="19"
+            height="19"
+            [ngvzFillOrdinal]="key"
+            [colors]="chart.colors"
+          ></rect>
+          <text x="-24" y="9.5" dy="0.32em">{{ key }}</text>
+        </g>
+      }
+    </g>
+  </svg>
+}

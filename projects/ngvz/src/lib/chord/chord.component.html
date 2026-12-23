@@ -1,0 +1,27 @@
+<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
+  <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+    @for (group of groups(); track group.index) {
+      <path [attr.d]="group.path" [ngvzFillOrdinal]="group.index" [colors]="colors()"></path>
+      @for (tick of group.ticks; track tick.value) {
+        <g class="tick" ngvzTransform [rotate]="tick.rotate" [translateX]="outerRadius()">
+          <line x2="6"></line>
+          @if (tick.labelled) {
+            <text
+              x="8"
+              dy=".35em"
+              [attr.transform]="tick.flipped ? 'rotate(180) translate(-16)' : null"
+              [style.text-anchor]="tick.flipped ? 'end' : null"
+            >
+              {{ tick.value | formatPrefix: ',.0' : step() }}
+            </text>
+          }
+        </g>
+      }
+    }
+    <g class="ribbons">
+      @for (ribbon of ribbons(); track $index) {
+        <path [attr.d]="ribbon.path" [ngvzFillOrdinal]="ribbon.index" [colors]="colors()"></path>
+      }
+    </g>
+  </g>
+</svg>

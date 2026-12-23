@@ -1,0 +1,10 @@
+<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
+  <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+    @for (slice of slices(); track slice.id) {
+      <path [attr.d]="slice.path" [ngvzFillOrdinal]="slice.id" [colors]="colors()">
+        <title>{{ slice.id }} {{ slice.value }}</title>
+      </path>
+      <text ngvzTransform [translate]="slice.label" dy="0.35em">{{ slice.id }}</text>
+    }
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<nav aria-label="Main">
+  <a class="brand" routerLink="/">ngvz</a>
+  @for (chart of charts; track chart.id) {
+    <a
+      [routerLink]="['/charts', chart.id]"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      >{{ chart.title }}</a
+    >
+  }
+  <a class="external" href="https://github.com/manbearwiz/ngvz">GitHub</a>
+</nav>
+<main>
+  <router-outlet />
+</main>

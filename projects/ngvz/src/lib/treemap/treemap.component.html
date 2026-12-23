@@ -1,0 +1,19 @@
+<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
+  @for (leaf of leaves(); track leaf.id) {
+    <g ngvzTransform [translateX]="leaf.x" [translateY]="leaf.y">
+      <rect
+        #rect
+        [attr.width]="leaf.width"
+        [attr.height]="leaf.height"
+        [ngvzFillOrdinal]="leaf.group"
+        [colors]="colors()"
+      ></rect>
+      <text [ngvzClipPathTo]="rect">
+        @for (word of leaf.name | splitPascalCase; track $index) {
+          <tspan x="4" [attr.y]="13 + $index * 10">{{ word }}</tspan>
+        }
+      </text>
+      <title>{{ leaf.id }} {{ leaf.value }}</title>
+    </g>
+  }
+</svg>

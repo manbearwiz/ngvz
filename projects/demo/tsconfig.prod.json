@@ -1,0 +1,11 @@
+/* Builds the site against the packaged library, exactly as it is published to npm. */
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "ngvz": ["../../dist/ngvz"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

@@ -1,0 +1,43 @@
+<h1>{{ chart().title }}</h1>
+<p>{{ chart().summary }}</p>
+
+<app-example [chart]="chart()" />
+
+<h2>Example</h2>
+@if (source.hasValue()) {
+  <pre><code>{{ source.value() }}</code></pre>
+}
+
+<h2>Inputs</h2>
+<div class="table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Type</th>
+        <th scope="col">Default</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (input of chart().inputs; track input.name) {
+        <tr>
+          <th scope="row">
+            <code>{{ input.name }}</code>
+          </th>
+          <td>
+            <code>{{ input.type }}</code>
+          </td>
+          <td>
+            @if (input.default) {
+              <code>{{ input.default }}</code>
+            } @else {
+              required
+            }
+          </td>
+          <td>{{ input.description }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

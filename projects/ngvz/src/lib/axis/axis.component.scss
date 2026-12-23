@@ -1,0 +1,19 @@
+svg {
+  overflow: visible;
+  font: 10px sans-serif;
+}
+
+.tick text {
+  fill: currentColor;
+}
+
+path,
+line {
+  fill: none;
+  stroke: currentColor;
+  shape-rendering: crispEdges;
+}
+
+:host(.no-domain) .domain {
+  display: none;
+}

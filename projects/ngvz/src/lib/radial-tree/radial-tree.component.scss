@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+path {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.3;
+  stroke-width: 1.5px;
+}
+
+text {
+  fill: currentColor;
+  stroke: var(--ngvz-background, #fff);
+  stroke-width: 2px;
+  paint-order: stroke;
+  font-size: 10px;
+}

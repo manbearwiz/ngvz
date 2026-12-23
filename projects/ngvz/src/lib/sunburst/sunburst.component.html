@@ -1,0 +1,14 @@
+<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
+  <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+    @for (arc of arcs(); track arc.node) {
+      <path
+        [attr.d]="arc.path"
+        [ngvzFillOrdinal]="arc.group"
+        [colors]="colors()"
+        (click)="focus.set(arc.node)"
+      >
+        <title>{{ arc.node.data.name }} {{ arc.node.value }}</title>
+      </path>
+    }
+  </g>
+</svg>

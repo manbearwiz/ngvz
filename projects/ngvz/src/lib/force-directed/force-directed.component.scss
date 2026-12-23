@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+line {
+  stroke: #999;
+  stroke-opacity: 0.6;
+}
+
+circle {
+  stroke: var(--ngvz-background, #fff);
+  stroke-width: 1.5px;
+}
