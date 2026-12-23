@@ -21,3 +21,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # The library is built with the newest Angular version, so check that the oldest one can use it.
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:lib
+      - run: npm install
+        working-directory: projects/compat
+      - run: npm run build
+        working-directory: projects/compat
+      - run: npm test
+        working-directory: projects/compat
