@@ -1,6 +1,19 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { charts } from './charts';
+import { Component, inject } from '@angular/core';
+import {
+  IsActiveMatchOptions,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+  isActive,
+} from '@angular/router';
+
+const anyChart: IsActiveMatchOptions = {
+  paths: 'subset',
+  queryParams: 'ignored',
+  matrixParams: 'ignored',
+  fragment: 'ignored',
+};
 
 @Component({
   selector: 'app-root',
@@ -9,5 +22,5 @@ import { charts } from './charts';
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly charts = charts;
+  protected readonly inStudio = isActive('/charts', inject(Router), anyChart);
 }

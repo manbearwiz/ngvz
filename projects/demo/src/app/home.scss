@@ -1,7 +1,120 @@
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  max-width: 90rem;
+  margin: auto;
+}
+
+.stage {
+  grid-area: 1 / 2;
+  position: sticky;
+  top: var(--bar);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  height: calc(100vh - var(--bar));
+  padding: 1.5rem;
+}
+
+.chart {
+  container-type: size;
+  display: grid;
+  align-items: center;
+  view-transition-name: story;
+
+  // With the padding of the examples.
+  ::ng-deep > * > * {
+    max-height: calc(100cqh - 3rem);
+  }
+}
+
+.code {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+
+  app-editor {
+    height: 100%;
+  }
+
+  pre {
+    margin: 0;
+    border: 0;
+  }
+}
+
+.steps {
+  grid-area: 1 / 1;
+}
+
+article {
+  display: grid;
+  align-items: center;
+  min-height: calc(100vh - var(--bar));
+  padding: 0 2rem 0 3rem;
+  opacity: 0.25;
+  transition: opacity 0.4s;
+
+  &.current {
+    opacity: 1;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  h1 {
+    // Room for the tails of letters.
+    padding-bottom: 0.1em;
+    background: linear-gradient(100deg, var(--accent), light-dark(#6a4ce2, #a897ff));
+    background-clip: text;
+    color: transparent;
+  }
+
+  p {
+    max-width: 32rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+    text-wrap: pretty;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.gallery {
+  max-width: 84rem;
+  margin: auto;
+  padding: 4rem 3rem;
+
+  h2 {
+    margin: 2rem 0 0;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+  }
+
+  > p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+}
+
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: 1rem;
+  margin: 1.5rem 0 3rem;
   padding: 0;
   list-style: none;
 }
@@ -10,22 +123,36 @@ li {
   position: relative;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
+  background: var(--background);
+  transition:
+    translate 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
 
-  &:hover {
+  &:hover,
+  &:focus-within {
+    translate: 0 -4px;
     border-color: var(--accent);
+    box-shadow: 0 12px 32px light-dark(#0002, #0008);
   }
-}
 
-// The whole card is the link's target.
-li a {
-  font-weight: 600;
-  text-decoration: none;
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
 
-  &::after {
-    position: absolute;
-    inset: 0;
-    content: '';
+  // The whole card is the link's target.
+  a {
+    font-weight: 600;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
   }
 }
 
@@ -35,10 +162,49 @@ li a {
   overflow: hidden;
 
   // The whole chart, seen from a distance.
-  ::ng-deep app-example > * > * {
+  ::ng-deep app-example > * {
+    display: block;
+    box-sizing: border-box;
     width: 250%;
-    height: 27.5rem;
     transform: scale(0.4);
     transform-origin: 0 0;
+
+    > * {
+      max-height: 27.5rem;
+    }
+  }
+}
+
+@media (max-width: 64rem) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    grid-area: auto;
+    z-index: 1;
+    grid-template-rows: minmax(0, 1fr);
+    height: 50vh;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  // The chart says enough on a small screen.
+  .stage .code {
+    display: none;
+  }
+
+  .steps {
+    grid-area: auto;
+  }
+
+  article {
+    min-height: calc(50vh - var(--bar));
+    padding: 1.5rem 1rem;
+  }
+
+  .gallery {
+    padding: 2rem 1rem;
   }
 }

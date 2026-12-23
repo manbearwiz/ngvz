@@ -1,17 +1,7 @@
 <nav aria-label="Main">
   <a class="brand" routerLink="/">ngvz</a>
-  <a routerLink="/builder" routerLinkActive="active" ariaCurrentWhenActive="page">Chart builder</a>
-  @for (chart of charts; track chart.id) {
-    <a
-      [routerLink]="['/charts', chart.id]"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      >{{ chart.title }}</a
-    >
-  }
-  <a routerLink="/build-your-own" routerLinkActive="active" ariaCurrentWhenActive="page"
-    >Build your own</a
-  >
+  <a routerLink="/charts/pie" [class.active]="inStudio()">Studio</a>
+  <a routerLink="/guide" routerLinkActive="active" ariaCurrentWhenActive="page">Guide</a>
   <a class="external" href="https://github.com/manbearwiz/ngvz">GitHub</a>
 </nav>
 <main>

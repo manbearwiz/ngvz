@@ -32,24 +32,7 @@ export interface ChartDocs {
   load: () => Promise<Type<unknown>>;
   /** What the data of the example is about. */
   caption: string;
-  /** Styles of the chart in the example. */
-  style?: string;
-  /** Attributes of the chart in the example. */
-  attributes: Record<string, unknown>;
-  /** What the example binds to its chart. */
-  bindings: (example: unknown) => Record<string, unknown>;
 }
-
-/** Ties the bindings of an example to its type. */
-function example<T>(
-  load: () => Promise<Type<T>>,
-  bindings: (example: T) => Record<string, unknown>,
-): Pick<ChartDocs, 'load' | 'bindings'> {
-  return { load, bindings: (example) => bindings(example as T) };
-}
-
-/** Ages have an order, so the example gives them shades of a single color. */
-const ages = `--ngvz-color-1: #cfe2fb; --ngvz-color-2: #bbd5f5; --ngvz-color-3: #a8c8ef; --ngvz-color-4: #94bae9; --ngvz-color-5: #80ade3; --ngvz-color-6: #6ca0dd; --ngvz-color-7: #5892d7; --ngvz-color-8: #4585d1; --ngvz-color-9: #3178cb;`;
 
 const seriesInputs: InputDocs[] = [
   {
@@ -91,11 +74,7 @@ export const charts: ChartDocs[] = [
     axes: ['X', 'Y'],
     recipes: recipes['area'],
     caption: 'Unemployed people in the US by industry',
-    attributes: { stacked: true, utc: true },
-    ...example(
-      () => import('./examples/area.example').then((m) => m.AreaExample),
-      (e) => ({ data: e.unemployed.value() }),
-    ),
+    load: () => import('./examples/area.example').then((m) => m.AreaExample),
   },
   {
     id: 'bubble',
@@ -120,11 +99,7 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['bubble'],
     caption: 'Size of the files in a software project, colored by folder',
-    attributes: {},
-    ...example(
-      () => import('./examples/bubble.example').then((m) => m.BubbleExample),
-      (e) => ({ nodes: e.nodes.value() }),
-    ),
+    load: () => import('./examples/bubble.example').then((m) => m.BubbleExample),
   },
   {
     id: 'chord',
@@ -152,11 +127,7 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['chord'],
     caption: 'Flows between four groups',
-    attributes: {},
-    ...example(
-      () => import('./examples/chord.example').then((m) => m.ChordExample),
-      (e) => ({ data: e.data }),
-    ),
+    load: () => import('./examples/chord.example').then((m) => m.ChordExample),
   },
   {
     id: 'force-directed',
@@ -181,11 +152,7 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['force-directed'],
     caption: 'Characters who appear together in Les Misérables',
-    attributes: {},
-    ...example(
-      () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
-      (e) => ({ nodes: e.graph.value()?.nodes, links: e.graph.value()?.links }),
-    ),
+    load: () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
   },
   {
     id: 'grouped-bar',
@@ -206,12 +173,7 @@ export const charts: ChartDocs[] = [
     axes: ['X', 'Y'],
     recipes: recipes['grouped-bar'],
     caption: 'Population of the six largest US states by age',
-    style: ages,
-    attributes: {},
-    ...example(
-      () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    load: () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
   },
   {
     id: 'histogram',
@@ -238,11 +200,7 @@ export const charts: ChartDocs[] = [
     axes: ['X'],
     recipes: recipes['histogram'],
     caption: 'Unemployment rate of each US county in August 2016, in percent',
-    attributes: {},
-    ...example(
-      () => import('./examples/histogram.example').then((m) => m.HistogramExample),
-      (e) => ({ data: e.rates.value() }),
-    ),
+    load: () => import('./examples/histogram.example').then((m) => m.HistogramExample),
   },
   {
     id: 'line',
@@ -254,11 +212,7 @@ export const charts: ChartDocs[] = [
     axes: ['X', 'Y'],
     recipes: recipes['line'],
     caption: 'Unemployment rate of four US metropolitan areas, in percent',
-    attributes: { utc: true },
-    ...example(
-      () => import('./examples/line.example').then((m) => m.LineExample),
-      (e) => ({ data: e.rates.value() }),
-    ),
+    load: () => import('./examples/line.example').then((m) => m.LineExample),
   },
   {
     id: 'pie',
@@ -282,12 +236,7 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['pie'],
     caption: 'US population by age',
-    style: ages,
-    attributes: {},
-    ...example(
-      () => import('./examples/pie.example').then((m) => m.PieExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    load: () => import('./examples/pie.example').then((m) => m.PieExample),
   },
   {
     id: 'radial-tree',
@@ -305,11 +254,7 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['radial-tree'],
     caption: 'Folders and files of a software project',
-    attributes: {},
-    ...example(
-      () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    load: () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
   },
   {
     id: 'scatter',
@@ -329,11 +274,7 @@ export const charts: ChartDocs[] = [
     axes: ['X', 'Y'],
     recipes: recipes['scatter'],
     caption: 'Fuel efficiency in miles per gallon (x) and horsepower (y) of cars from the 1970s',
-    attributes: {},
-    ...example(
-      () => import('./examples/scatter.example').then((m) => m.ScatterExample),
-      (e) => ({ data: e.cars.value(), symbolType: e.symbol }),
-    ),
+    load: () => import('./examples/scatter.example').then((m) => m.ScatterExample),
   },
   {
     id: 'stacked-bar',
@@ -361,12 +302,7 @@ export const charts: ChartDocs[] = [
     axes: ['X', 'Y'],
     recipes: recipes['stacked-bar'],
     caption: 'Population of the 20 largest US states by age',
-    style: ages,
-    attributes: {},
-    ...example(
-      () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    load: () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
   },
   {
     id: 'sunburst',
@@ -398,11 +334,7 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['sunburst'],
     caption: 'Size of the folders and files of a software project',
-    attributes: {},
-    ...example(
-      () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    load: () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
   },
   {
     id: 'treemap',
@@ -430,10 +362,6 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['treemap'],
     caption: 'Size of the files in a software project, colored by folder',
-    attributes: {},
-    ...example(
-      () => import('./examples/treemap.example').then((m) => m.TreemapExample),
-      (e) => ({ nodes: e.data.value() }),
-    ),
+    load: () => import('./examples/treemap.example').then((m) => m.TreemapExample),
   },
 ];

@@ -12,7 +12,7 @@ npm run build
 ```
 
 - `projects/ngvz` is the library.
-- `projects/demo` is the docs site. A chart's page shows `examples/<chart>.example.ts` both live and as code, and the tests check that `charts.ts` lists every input. The controls on the page work for inputs whose `type` in `charts.ts` is `number` or `boolean`. The recipes under "Customize" are in `recipes/<chart>.<recipe>.ts`. `npm start` uses the library's source, while `npm run build` uses the package in `dist/ngvz`.
+- `projects/demo` is the docs site. Its studio shows the files in `examples`, `recipes` and `story` both live and as code, and compiles them again in the browser when their HTML or CSS changes. `gallery.ts` lists what it can open. The tests check that `charts.ts` lists every input of a chart, and inputs get a control if they are a `boolean` or have a `range` there. The other controls are in `studio/features.ts`. They edit the code, so they keep the changes that a user made by hand. `npm start` uses the library's source, while `npm run build` uses the package in `dist/ngvz`.
 
 ## Commit messages
 

@@ -1,24 +1,22 @@
 import { Routes } from '@angular/router';
-import { charts } from './charts';
-import { Home } from './home';
+import { gallery } from './gallery';
 
 export const routes: Routes = [
-  { path: '', component: Home, title: 'ngvz' },
-  ...charts.map((chart) => ({
-    path: `charts/${chart.id}`,
-    loadComponent: () => import('./chart-page').then((m) => m.ChartPage),
-    title: `${chart.title} | ngvz`,
-    data: { chart },
-  })),
+  { path: '', loadComponent: () => import('./home').then((m) => m.Home), title: 'ngvz' },
   {
-    path: 'builder',
-    loadComponent: () => import('./builder/builder').then((m) => m.Builder),
-    title: 'Chart builder | ngvz',
+    path: 'charts/:id',
+    canMatch: [(_, [, id]) => gallery.some((entry) => entry.id === id.path)],
+    loadComponent: () => import('./studio/studio').then((m) => m.Studio),
+    title: ({ params }) =>
+      `${gallery.find(({ id }) => id === params['id'])?.title ?? 'Charts'} | ngvz`,
   },
   {
-    path: 'build-your-own',
-    loadComponent: () => import('./build-your-own').then((m) => m.BuildYourOwn),
-    title: 'Build your own chart | ngvz',
+    path: 'guide',
+    loadComponent: () => import('./guide').then((m) => m.Guide),
+    title: 'Guide | ngvz',
   },
+  // Pages of before the studio.
+  { path: 'builder', redirectTo: 'charts/grouped-bar' },
+  { path: 'build-your-own', redirectTo: 'guide' },
   { path: '**', redirectTo: '' },
 ];

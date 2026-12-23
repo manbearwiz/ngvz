@@ -8,14 +8,14 @@ export interface Recipe {
   load: () => Promise<Type<unknown>>;
 }
 
-const slots = 'Templates for marks, labels and tooltips';
+const slots = 'Custom templates';
 const css = {
-  title: 'Theme with CSS',
+  title: 'Themed with CSS',
   description:
     'Custom properties set the colors and the spacing of a chart, or of the whole page. Its size, font and text color are regular CSS. Marks in a slot can use any CSS, such as hover effects.',
 };
 const update = {
-  title: 'Update the data with signals',
+  title: 'Live data',
   description: 'Charts follow their inputs, so there is no method to call.',
 };
 

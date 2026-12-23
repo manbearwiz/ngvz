@@ -1,0 +1,326 @@
+:host {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+}
+
+nav {
+  position: sticky;
+  top: var(--bar);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--bar));
+  overflow-y: auto;
+  padding: 1rem;
+  border-right: 1px solid var(--border);
+  font-size: 0.875rem;
+
+  a {
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--surface);
+    }
+
+    &.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+nav h2,
+.code h2,
+legend {
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+nav h2 {
+  margin: 0.75rem;
+}
+
+// The chart, its code and its controls fit on the screen together.
+.workspace {
+  display: grid;
+  grid-template:
+    'header header' auto
+    'bar bar' auto
+    'stage controls' calc(100vh - var(--bar) - 27rem)
+    'code controls' 15rem
+    'reference reference' auto / minmax(0, 1fr) 16rem;
+  gap: 1rem;
+  padding: 1rem 1.5rem 3rem;
+}
+
+header {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  p {
+    color: var(--muted);
+  }
+}
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  [aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 20rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem;
+  background-color: var(--background);
+  view-transition-name: chart;
+}
+
+app-preview {
+  container-type: size;
+  overflow: auto;
+  padding: 1.25rem;
+
+  // Unless the CSS of a chart says otherwise, all of it is in view, with the padding of a theme.
+  ::ng-deep > * > * {
+    max-height: calc(100cqh - 3rem);
+  }
+
+  ::ng-deep h3 {
+    margin: 0 0 1rem;
+
+    ~ * {
+      max-height: calc(100cqh - 6rem);
+    }
+  }
+}
+
+.caption,
+.error {
+  margin: 0;
+  padding: 0.375rem 1rem;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 11px 11px;
+  background: var(--background);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+// Over the caption, so the chart keeps its size.
+.error {
+  position: absolute;
+  inset: auto 0 0;
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+}
+
+.code {
+  grid-area: code;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1rem;
+
+  div {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
+app-editor {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+
+  &:focus-within {
+    border-color: var(--accent);
+  }
+}
+
+.component {
+  max-height: 32rem;
+  overflow: auto;
+}
+
+.controls {
+  grid-area: controls;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow-y: auto;
+  font-size: 0.875rem;
+
+  p {
+    margin: 0;
+    color: var(--muted);
+  }
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  span {
+    flex: 0 0 5.5rem;
+  }
+
+  input:not([type='checkbox']) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.375rem;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+input[type='color'] {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+input[type='checkbox'],
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+textarea {
+  resize: vertical;
+  font:
+    0.8125rem/1.5 ui-monospace,
+    monospace;
+}
+
+.reference {
+  grid-area: reference;
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 64rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  nav {
+    top: 0;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    height: auto;
+    padding: 0.5rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  // The chart stays in view above its controls and code.
+  .workspace {
+    grid-template:
+      'header' auto
+      'bar' auto
+      'stage' 45vh
+      'controls' auto
+      'code' auto
+      'reference' auto / minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .stage {
+    position: sticky;
+    z-index: 2;
+    top: var(--bar);
+    min-height: 0;
+  }
+
+  .code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .code app-editor {
+    max-height: 20rem;
+    overflow: auto;
+  }
+}

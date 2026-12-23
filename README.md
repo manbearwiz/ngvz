@@ -6,7 +6,7 @@ You make charts like the rest of your app: Angular templates draw the marks, HTM
 
 **[Documentation and live examples](https://manbearwiz.github.io/ngvz/)**
 
-New here? Make a chart by clicking in the [chart builder](https://manbearwiz.github.io/ngvz/#/builder), and copy the code to your app.
+New here? Open a chart in the [studio](https://manbearwiz.github.io/ngvz/#/charts/pie), change it by clicking or by editing its HTML and CSS, and copy the code to your app.
 
 ## Install
 
@@ -70,7 +70,7 @@ Templates replace the marks, labels, tooltips and axis ticks of a chart. They ge
 | `*ngvzTooltip`                | The browser's own tooltip, with HTML.                                   | `NgvzTooltipDirective`                        |
 | `*ngvzXTick` and `*ngvzYTick` | The text of the axis ticks.                                             | `NgvzXTickDirective` and `NgvzYTickDirective` |
 
-All charts also have the outputs `markClick` and `markHover`. The documentation has live recipes for every chart.
+All charts also have the outputs `markClick` and `markHover`. The documentation has examples of them for every chart, which you can edit in the page.
 
 Any other content is drawn in the plot, with the scales of the chart:
 
@@ -136,7 +136,7 @@ readonly age = scaleLinear().domain([18, 40]);
 readonly score = scaleLinear().domain([0, 100]);
 ```
 
-The documentation has [more charts made this way](https://manbearwiz.github.io/ngvz/#/build-your-own), such as a bar chart, a heatmap, sparklines in a table and a zoomable icicle.
+The documentation has [more charts made this way](https://manbearwiz.github.io/ngvz/#/charts/solar-system) under "Made of parts", such as a bar chart, a heatmap, sparklines in a table and a zoomable icicle.
 
 ## Contributing
 
