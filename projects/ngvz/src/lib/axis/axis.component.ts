@@ -8,11 +8,12 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { ScaleBand, ScaleLinear } from 'd3-scale';
+import { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale';
 import { TransformDirective } from '../core/transform/transform.directive';
 
 export type AxisPosition = 'top' | 'bottom' | 'left' | 'right';
-export type AxisScale = ScaleLinear<number, number> | ScaleBand<string>;
+/** `ScaleTime` is the type of both `scaleTime()` and `scaleUtc()`. */
+export type AxisScale = ScaleLinear<number, number> | ScaleTime<number, number> | ScaleBand<string>;
 
 function isBandScale(scale: AxisScale): scale is ScaleBand<string> {
   return 'bandwidth' in scale;
@@ -21,10 +22,10 @@ function isBandScale(scale: AxisScale): scale is ScaleBand<string> {
 /** Customizes the tick labels of an axis: `<ng-container *ngvzTick="let tick">`. */
 @Directive({ selector: '[ngvzTick]' })
 export class NgvzTickDirective {
-  readonly template = inject<TemplateRef<{ $implicit: string | number }>>(TemplateRef);
+  readonly template = inject<TemplateRef<{ $implicit: string | number | Date }>>(TemplateRef);
 }
 
-/** Draws an axis for a linear or band scale on a `<g ngvz-axis>`. */
+/** Draws an axis for a linear, time or band scale on a `<g ngvz-axis>`. */
 @Component({
   // An attribute, because an unknown element inside an SVG would not render.
   // eslint-disable-next-line @angular-eslint/component-selector
@@ -41,6 +42,8 @@ export class AxisComponent {
   readonly tickPadding = input(3);
   /** Shifts ticks along the axis. Defaults to the middle of the band for band scales. */
   readonly tickOffset = input<number>();
+  /** Approximate number of ticks of a linear or time scale. Defaults to that of d3-scale. */
+  readonly tickCount = input<number>();
 
   protected readonly tick = contentChild(NgvzTickDirective);
 
@@ -59,15 +62,24 @@ export class AxisComponent {
     const scale = this.scale();
     if (isBandScale(scale)) {
       const offset = this.tickOffset() ?? scale.bandwidth() / 2;
-      return scale
-        .domain()
-        .map((value) => ({ value, label: value, offset: (scale(value) ?? 0) + offset }));
+      return scale.domain().map((value) => ({
+        key: value,
+        value,
+        label: value,
+        offset: (scale(value) ?? 0) + offset,
+      }));
     }
-    const format = scale.tickFormat();
+    const count = this.tickCount();
+    // A scale formats the ticks it creates: dates for time scales, numbers for linear ones.
+    const format = scale.tickFormat(count) as (value: number | Date) => string;
     const offset = this.tickOffset() ?? 0;
-    return scale
-      .ticks()
-      .map((value) => ({ value, label: format(value), offset: scale(value) + offset }));
+    return scale.ticks(count).map((value: number | Date) => ({
+      // Dates are created anew every time, so they can't identify a tick.
+      key: value.valueOf(),
+      value,
+      label: format(value),
+      offset: scale(value) + offset,
+    }));
   });
 
   protected readonly domainPath = computed(() => {
