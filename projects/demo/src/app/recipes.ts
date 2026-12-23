@@ -8,15 +8,16 @@ export interface Recipe {
   load: () => Promise<Type<unknown>>;
 }
 
-const slots = 'Templates for marks, labels and tooltips';
+const slots = 'Custom templates';
 const css = {
-  title: 'Theme with CSS',
+  title: 'CSS theme',
   description:
-    'Custom properties set the colors and the spacing of a chart, or of the whole page. Its size, font and text color are regular CSS. Marks in a slot can use any CSS, such as hover effects.',
+    'Set colors and spacing with custom properties, size and font with regular CSS, and hover states directly on marks.',
 };
 const update = {
-  title: 'Update the data with signals',
-  description: 'Charts follow their inputs, so there is no method to call.',
+  title: 'Live data',
+  description:
+    'Charts update automatically when their signal inputs change, with no imperative calls.',
 };
 
 /** By the id of the chart. */
@@ -25,8 +26,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/area.slots',
       title: slots,
-      description:
-        'Click an area to highlight and label it. The ticks show short years and millions.',
+      description: 'Click to highlight and label an area, with short year and million ticks.',
       load: () => import('./recipes/area.slots').then((m) => m.AreaSlots),
     },
     {
@@ -44,7 +44,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/bubble.slots',
       title: slots,
-      description: 'Rings around the bubbles, two lines of text, and a tooltip.',
+      description: 'Outer rings, two-line labels, and custom tooltips.',
       load: () => import('./recipes/bubble.slots').then((m) => m.BubbleSlots),
     },
     {
@@ -62,8 +62,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/chord.slots',
       title: slots,
-      description:
-        'The names of the cities as labels. Hovering a city highlights where its people went.',
+      description: 'City labels with hover highlighting for outgoing flows.',
       load: () => import('./recipes/chord.slots').then((m) => m.ChordSlots),
     },
     {
@@ -81,7 +80,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/force-directed.slots',
       title: slots,
-      description: 'Sizes nodes by their number of links, and names them.',
+      description: 'Node size scaled by link count, with name labels.',
       load: () => import('./recipes/force-directed.slots').then((m) => m.ForceDirectedSlots),
     },
     {
@@ -100,7 +99,7 @@ export const recipes: Record<string, Recipe[]> = {
       file: 'recipes/grouped-bar.slots',
       title: slots,
       description:
-        'Rounded bars that can be selected, with their value on top, custom ticks on both axes, and a line at the target.',
+        'Selectable rounded bars, value labels, custom ticks, and a target reference line.',
       load: () => import('./recipes/grouped-bar.slots').then((m) => m.GroupedBarSlots),
     },
     {
@@ -118,7 +117,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/histogram.slots',
       title: slots,
-      description: 'Colors the bins by their range, and lists the values in a tooltip.',
+      description: 'Bins colored by range, with value lists in tooltips.',
       load: () => import('./recipes/histogram.slots').then((m) => m.HistogramSlots),
     },
     {
@@ -137,7 +136,7 @@ export const recipes: Record<string, Recipe[]> = {
       file: 'recipes/line.slots',
       title: slots,
       description:
-        'Hovering a line fades the others and labels its last value. The ticks show short years and percentages, and there is a title above the axis.',
+        'Hover dims other series and labels the end value. Includes formatted ticks and a chart title.',
       load: () => import('./recipes/line.slots').then((m) => m.LineSlots),
     },
     {
@@ -155,8 +154,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/pie.slots',
       title: slots,
-      description:
-        'Icons and percentages as labels, a tooltip with the origin of the fruit, and dimming of the other slices while hovering.',
+      description: 'Icon and percent labels, origin tooltips, and hover dimming.',
       load: () => import('./recipes/pie.slots').then((m) => m.PieSlots),
     },
     {
@@ -174,7 +172,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/radial-tree.slots',
       title: slots,
-      description: 'Tells branches from leaves, and shows the path in a tooltip.',
+      description: 'Distinguishes branches from leaves, with full path tooltips.',
       load: () => import('./recipes/radial-tree.slots').then((m) => m.RadialTreeSlots),
     },
     {
@@ -192,7 +190,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/scatter.slots',
       title: slots,
-      description: 'Sizes the points, names some of them, and adds units to the axes.',
+      description: 'Variable point sizes, selective labels, and axis units.',
       load: () => import('./recipes/scatter.slots').then((m) => m.ScatterSlots),
     },
     {
@@ -210,8 +208,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/stacked-bar.slots',
       title: slots,
-      description:
-        'Rounded bars that can be selected, with text inside, and custom ticks on both axes.',
+      description: 'Selectable rounded bars with inner labels and custom axis ticks.',
       load: () => import('./recipes/stacked-bar.slots').then((m) => m.StackedBarSlots),
     },
     {
@@ -229,8 +226,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/sunburst.slots',
       title: slots,
-      description:
-        'Labels where there is room, and a button that zooms out by setting the focus of the chart.',
+      description: 'Conditional labels based on arc width, plus a zoom-out button.',
       load: () => import('./recipes/sunburst.slots').then((m) => m.SunburstSlots),
     },
     {
@@ -248,7 +244,7 @@ export const recipes: Record<string, Recipe[]> = {
     {
       file: 'recipes/treemap.slots',
       title: slots,
-      description: 'Rounded rectangles with two lines of text, and the path in a tooltip.',
+      description: 'Rounded tiles with two-line labels and path tooltips.',
       load: () => import('./recipes/treemap.slots').then((m) => m.TreemapSlots),
     },
     {

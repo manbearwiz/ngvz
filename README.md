@@ -1,12 +1,12 @@
 # ngvz
 
-Data visualizations built with and for Angular.
+Angular data visualizations built from templates, CSS, and D3 math.
 
-You make charts like the rest of your app: Angular templates draw the marks, HTML does the layout, and CSS the styling. D3 only does the math: scales, layouts and shapes.
+Build visualizations like the rest of your Angular app. Templates draw marks, HTML handles layout, CSS handles styling, and D3 only does the math: scales, shapes, and layouts. No config objects or imperative update methods.
 
 **[Documentation and live examples](https://manbearwiz.github.io/ngvz/)**
 
-New here? Make a chart by clicking in the [chart builder](https://manbearwiz.github.io/ngvz/#/builder), and copy the code to your app.
+New here? Open a chart in the [studio](https://manbearwiz.github.io/ngvz/#/charts/pie), tweak it with controls or edit its HTML and CSS live, and copy the standalone component.
 
 ## Install
 
@@ -14,7 +14,7 @@ New here? Make a chart by clicking in the [chart builder](https://manbearwiz.git
 npm install ngvz
 ```
 
-ngvz supports Angular 21 and 22. All components are standalone, and work with and without zone.js.
+Supports Angular 21 and 22. Standalone, signal-based, tree-shakeable, and zoneless-ready.
 
 ## Usage
 
@@ -53,7 +53,7 @@ export class App {
 
 ## Customize
 
-Templates replace the marks, labels, tooltips and axis ticks of a chart. They get the type of your data from a reference to the chart:
+Slot directives replace a chart’s marks, labels, tooltips, or axis ticks. They infer your data’s exact types from a template ref (`#pie`):
 
 ```html
 <ngvz-pie #pie [data]="data" (markClick)="open($event.datum)">
@@ -63,16 +63,16 @@ Templates replace the marks, labels, tooltips and axis ticks of a chart. They ge
 </ngvz-pie>
 ```
 
-| Directive                     | Replaces                                                                | Import                                        |
-| ----------------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
-| `*ngvzMark`                   | The shape of a mark. The outermost SVG element needs the prefix `svg:`. | `NgvzMarkDirective`                           |
-| `*ngvzLabel`                  | The text of a label.                                                    | `NgvzLabelDirective`                          |
-| `*ngvzTooltip`                | The browser's own tooltip, with HTML.                                   | `NgvzTooltipDirective`                        |
-| `*ngvzXTick` and `*ngvzYTick` | The text of the axis ticks.                                             | `NgvzXTickDirective` and `NgvzYTickDirective` |
+| Directive                     | Replaces                                                          | Import                                        |
+| ----------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| `*ngvzMark`                   | Replaces the mark shape. Prefix the root SVG element with `svg:`. | `NgvzMarkDirective`                           |
+| `*ngvzLabel`                  | Replaces the mark label text.                                     | `NgvzLabelDirective`                          |
+| `*ngvzTooltip`                | Replaces the native tooltip with custom HTML.                     | `NgvzTooltipDirective`                        |
+| `*ngvzXTick` and `*ngvzYTick` | Replaces axis tick labels.                                        | `NgvzXTickDirective` and `NgvzYTickDirective` |
 
-All charts also have the outputs `markClick` and `markHover`. The documentation has live recipes for every chart.
+Every component emits `markClick` and `markHover`. Open any example in the [studio](https://manbearwiz.github.io/ngvz/#/charts/pie) to edit it live.
 
-Any other content is drawn in the plot, with the scales of the chart:
+Extra SVG children render inside the plot using the chart’s live scales (`x()`, `y()`, `width()`, `height()`):
 
 ```html
 <ngvz-line #line [data]="data">
@@ -82,7 +82,7 @@ Any other content is drawn in the plot, with the scales of the chart:
 
 ## Style
 
-The size, font and colors of a chart are CSS. By default, a chart is as wide as its container.
+Size, typography, and colors are standard CSS. Components fill their container width and resize automatically via `ResizeObserver`.
 
 ```css
 :root {
@@ -96,18 +96,18 @@ ngvz-line {
 }
 ```
 
-| Custom property             | Sets                                                                    |
-| --------------------------- | ----------------------------------------------------------------------- |
-| `--ngvz-color-1`, `-2`, ... | The colors of the marks, in the order their keys appear in the data.    |
-| `--ngvz-padding`            | The space around the plotting area, for the axes and labels.            |
-| `--ngvz-background`         | Lines between marks and the tooltip. Match the background of the chart. |
-| `--ngvz-mark-text`          | The text inside of marks.                                               |
+| Custom property             | Sets                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `--ngvz-color-1`, `-2`, ... | Series colors, assigned by first key seen. Adjacent defaults are colorblind-safe. |
+| `--ngvz-padding`            | Space around the plot area for axes and labels.                                   |
+| `--ngvz-background`         | Tooltip background and gap strokes between marks. Match your surface color.       |
+| `--ngvz-mark-text`          | Label color rendered inside marks.                                                |
 
-The default colors follow the [`color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme) of the page.
+Default colors adapt to the page’s [`color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme) via `light-dark()`.
 
 ## Build your own
 
-All charts are made of parts that you can use too. A plot fits plain D3 scales to its size, and the rest is your own template:
+Every component uses the same public building blocks. Give `svg[ngvzPlot]` plain D3 scales with only a domain. It fits them to its CSS size, and you render the rest:
 
 ```html
 <svg ngvzPlot #plot="ngvzPlot" [xScale]="age" [yScale]="score">
@@ -136,7 +136,7 @@ readonly age = scaleLinear().domain([18, 40]);
 readonly score = scaleLinear().domain([0, 100]);
 ```
 
-The documentation has [more charts made this way](https://manbearwiz.github.io/ngvz/#/build-your-own), such as a bar chart, a heatmap, sparklines in a table and a zoomable icicle.
+Browse [16 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, radar chart, bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
 
 ## Contributing
 

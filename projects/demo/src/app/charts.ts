@@ -32,43 +32,26 @@ export interface ChartDocs {
   load: () => Promise<Type<unknown>>;
   /** What the data of the example is about. */
   caption: string;
-  /** Styles of the chart in the example. */
-  style?: string;
-  /** Attributes of the chart in the example. */
-  attributes: Record<string, unknown>;
-  /** What the example binds to its chart. */
-  bindings: (example: unknown) => Record<string, unknown>;
 }
-
-/** Ties the bindings of an example to its type. */
-function example<T>(
-  load: () => Promise<Type<T>>,
-  bindings: (example: T) => Record<string, unknown>,
-): Pick<ChartDocs, 'load' | 'bindings'> {
-  return { load, bindings: (example) => bindings(example as T) };
-}
-
-/** Ages have an order, so the example gives them shades of a single color. */
-const ages = `--ngvz-color-1: #cfe2fb; --ngvz-color-2: #bbd5f5; --ngvz-color-3: #a8c8ef; --ngvz-color-4: #94bae9; --ngvz-color-5: #80ade3; --ngvz-color-6: #6ca0dd; --ngvz-color-7: #5892d7; --ngvz-color-8: #4585d1; --ngvz-color-9: #3178cb;`;
 
 const seriesInputs: InputDocs[] = [
   {
     name: 'data',
     type: 'SeriesDatum[]',
     description:
-      'Items with an x, either a number or a Date, and a Map of series name to value. A missing value leaves a gap.',
+      '{ x, values } items where x is a number or Date and values is a Map<string, number>. Missing keys leave gaps.',
   },
   {
     name: 'curve',
     type: 'CurveFactory',
     default: 'curveLinear',
-    description: 'Any curve of d3-shape.',
+    description: 'Any d3-shape curve factory.',
   },
   {
     name: 'utc',
     type: 'boolean',
     default: 'false',
-    description: 'Whether to show dates in UTC instead of local time.',
+    description: 'Format dates in UTC instead of local time.',
   },
 ];
 
@@ -77,72 +60,64 @@ export const charts: ChartDocs[] = [
     id: 'area',
     title: 'Area',
     component: 'AreaComponent',
-    summary: 'Shows how values change, overlaid or stacked to a total.',
+    summary: 'Show how values, and their total, change over time.',
     inputs: [
       ...seriesInputs,
       {
         name: 'stacked',
         type: 'boolean',
         default: 'false',
-        description: 'Whether to stack the series instead of overlaying them.',
+        description: 'Stack series instead of overlaying them.',
       },
     ],
     mark: { type: 'AreaMark', fields: ['series', 'color', 'path', 'points', 'centroid'] },
     axes: ['X', 'Y'],
     recipes: recipes['area'],
-    caption: 'Unemployed people in the US by industry',
-    attributes: { stacked: true, utc: true },
-    ...example(
-      () => import('./examples/area.example').then((m) => m.AreaExample),
-      (e) => ({ data: e.unemployed.value() }),
-    ),
+    caption: 'US unemployment by industry',
+    load: () => import('./examples/area.example').then((m) => m.AreaExample),
   },
   {
     id: 'bubble',
     title: 'Bubble',
     component: 'BubbleComponent',
-    summary: 'Packs circles whose area encodes a value.',
+    summary: 'Compare values by the size of their circles.',
     inputs: [
       {
         name: 'nodes',
         type: 'BubbleDatum[]',
-        description: 'Items with an id, a value, and optionally a label and a group.',
+        description: '{ id, value, label?, group? } items.',
       },
       {
         name: 'bubblePadding',
         type: 'number',
         range: [0, 20, 0.5],
         default: '1.5',
-        description: 'Space between circles.',
+        description: 'Gap between circles (px).',
       },
     ],
     mark: { type: 'BubbleMark', fields: ['datum', 'color', 'x', 'y', 'r'] },
     axes: [],
     recipes: recipes['bubble'],
-    caption: 'Size of the files in a software project, colored by folder',
-    attributes: {},
-    ...example(
-      () => import('./examples/bubble.example').then((m) => m.BubbleExample),
-      (e) => ({ nodes: e.nodes.value() }),
-    ),
+    caption: 'Software project file sizes, colored by folder',
+    load: () => import('./examples/bubble.example').then((m) => m.BubbleExample),
   },
   {
     id: 'chord',
     title: 'Chord',
     component: 'ChordComponent',
-    summary: 'Shows flows between the members of a group.',
+    summary: 'Show how things move between groups.',
     inputs: [
       {
         name: 'data',
         type: 'number[][]',
-        description: 'Square matrix, where data[i][j] is the flow from group i to group j.',
+        description: 'Square matrix where data[i][j] is flow from group i to j.',
       },
       {
         name: 'tickStep',
         type: 'number',
         range: [500, 10000, 500],
-        default: 'about 100 ticks',
-        description: 'Value between two ticks. Every fifth tick has a label.',
+        default: '~100 ticks',
+        description: 'Step between ticks; every 5th tick is labeled.',
       },
     ],
     mark: {
@@ -152,51 +127,43 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['chord'],
     caption: 'Flows between four groups',
-    attributes: {},
-    ...example(
-      () => import('./examples/chord.example').then((m) => m.ChordExample),
-      (e) => ({ data: e.data }),
-    ),
+    load: () => import('./examples/chord.example').then((m) => m.ChordExample),
   },
   {
     id: 'force-directed',
     title: 'Force-directed graph',
     component: 'ForceDirectedComponent',
-    summary: 'Lays out a network by simulating physical forces between its nodes.',
+    summary: 'Show how things are connected.',
     inputs: [
-      { name: 'nodes', type: 'GraphNode[]', description: 'Nodes with an id and a group.' },
+      { name: 'nodes', type: 'GraphNode[]', description: '{ id, group } nodes.' },
       {
         name: 'links',
         type: 'GraphLink[]',
-        description: 'Links, whose source and target are the ids of nodes.',
+        description: '{ source, target } links matching node IDs.',
       },
       {
         name: 'animate',
         type: 'boolean',
         default: 'true',
-        description: 'Whether to show the simulation, or just the settled layout.',
+        description: 'Animate the simulation live, or render the settled layout.',
       },
     ],
     mark: { type: 'ForceNode', fields: ['datum', 'color', 'x', 'y'] },
     axes: [],
     recipes: recipes['force-directed'],
-    caption: 'Characters who appear together in Les Misérables',
-    attributes: {},
-    ...example(
-      () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
-      (e) => ({ nodes: e.graph.value()?.nodes, links: e.graph.value()?.links }),
-    ),
+    caption: 'Character co-occurrences in Les Misérables',
+    load: () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
   },
   {
     id: 'grouped-bar',
     title: 'Grouped bar',
     component: 'GroupedBarComponent',
-    summary: 'Compares several series side by side within each category.',
+    summary: 'Compare series side by side in each category.',
     inputs: [
       {
         name: 'data',
         type: 'BarDatum[]',
-        description: 'Categories with a name and a Map of series name to value.',
+        description: '{ name, values } categories with values as Map<string, number>.',
       },
     ],
     mark: {
@@ -205,74 +172,61 @@ export const charts: ChartDocs[] = [
     },
     axes: ['X', 'Y'],
     recipes: recipes['grouped-bar'],
-    caption: 'Population of the six largest US states by age',
-    style: ages,
-    attributes: {},
-    ...example(
-      () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    caption: 'Age breakdown in the 6 largest US states',
+    load: () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
   },
   {
     id: 'histogram',
     title: 'Histogram',
     component: 'HistogramComponent',
-    summary: 'Shows the distribution of values by counting them in bins.',
+    summary: 'See how your values are spread out.',
     inputs: [
-      { name: 'data', type: 'number[]', description: 'Values to count.' },
+      { name: 'data', type: 'number[]', description: 'Numeric values to bin.' },
       {
         name: 'domain',
         type: '[number, number]',
-        default: 'extent of the data',
-        description: 'Range of values covered by the bins.',
+        default: 'min–max',
+        description: 'Min and max range covered by bins.',
       },
       {
         name: 'bins',
         type: 'number',
         range: [2, 80, 1],
         default: '20',
-        description: 'Approximate number of bins.',
+        description: 'Target bin count.',
       },
     ],
     mark: { type: 'HistogramBin', fields: ['range', 'values', 'x', 'y', 'width', 'height'] },
     axes: ['X'],
     recipes: recipes['histogram'],
-    caption: 'Unemployment rate of each US county in August 2016, in percent',
-    attributes: {},
-    ...example(
-      () => import('./examples/histogram.example').then((m) => m.HistogramExample),
-      (e) => ({ data: e.rates.value() }),
-    ),
+    caption: 'US county unemployment rates (Aug 2016, %)',
+    load: () => import('./examples/histogram.example').then((m) => m.HistogramExample),
   },
   {
     id: 'line',
     title: 'Line',
     component: 'LineComponent',
-    summary: 'Shows how one or more series change, usually over time.',
+    summary: 'Follow one or more trends over time.',
     inputs: seriesInputs,
     mark: { type: 'LineMark', fields: ['series', 'color', 'path', 'points', 'dots'] },
     axes: ['X', 'Y'],
     recipes: recipes['line'],
-    caption: 'Unemployment rate of four US metropolitan areas, in percent',
-    attributes: { utc: true },
-    ...example(
-      () => import('./examples/line.example').then((m) => m.LineExample),
-      (e) => ({ data: e.rates.value() }),
-    ),
+    caption: 'Unemployment rate in 4 US metro areas (%)',
+    load: () => import('./examples/line.example').then((m) => m.LineExample),
   },
   {
     id: 'pie',
     title: 'Pie',
     component: 'PieComponent',
-    summary: 'Shows parts of a whole, as a donut by default.',
+    summary: 'Show parts of a whole, as a donut or a pie.',
     inputs: [
-      { name: 'data', type: 'PieDatum[]', description: 'Slices with an id and a value.' },
+      { name: 'data', type: 'PieDatum[]', description: '{ id, value } slices.' },
       {
         name: 'innerRadius',
         type: 'number',
         range: [0, 0.95, 0.05],
         default: '0.6',
-        description: 'Radius of the hole, as a fraction of the radius of the chart.',
+        description: 'Hole radius as a fraction of chart radius (0 = full pie).',
       },
     ],
     mark: {
@@ -282,76 +236,63 @@ export const charts: ChartDocs[] = [
     axes: [],
     recipes: recipes['pie'],
     caption: 'US population by age',
-    style: ages,
-    attributes: {},
-    ...example(
-      () => import('./examples/pie.example').then((m) => m.PieExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    load: () => import('./examples/pie.example').then((m) => m.PieExample),
   },
   {
     id: 'radial-tree',
     title: 'Radial tree',
     component: 'RadialTreeComponent',
-    summary: 'Draws a hierarchy outwards from its root.',
+    summary: 'Show a hierarchy branching out from the center.',
     inputs: [
       {
         name: 'data',
         type: 'RadialTreeDatum[]',
-        description: 'Every node of the tree, with its dot-separated path as id.',
+        description: 'Flat list of nodes with dot-separated id paths.',
       },
     ],
     mark: { type: 'RadialTreeNode', fields: ['datum', 'label', 'leaf', 'color', 'x', 'y'] },
     axes: [],
     recipes: recipes['radial-tree'],
-    caption: 'Folders and files of a software project',
-    attributes: {},
-    ...example(
-      () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    caption: 'Software project folder tree',
+    load: () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
   },
   {
     id: 'scatter',
     title: 'Scatter',
     component: 'ScatterComponent',
-    summary: 'Plots points by two values.',
+    summary: 'See how two values relate.',
     inputs: [
-      { name: 'data', type: 'Coordinates[]', description: 'Points with an x and a y.' },
+      { name: 'data', type: 'Coordinates[]', description: '{ x, y } coordinates.' },
       {
         name: 'symbolType',
         type: 'SymbolType',
         default: 'symbolCircle',
-        description: 'Any symbol type of d3-shape.',
+        description: 'Any d3-shape symbol type.',
       },
     ],
     mark: { type: 'ScatterPoint', fields: ['datum', 'x', 'y'] },
     axes: ['X', 'Y'],
     recipes: recipes['scatter'],
-    caption: 'Fuel efficiency in miles per gallon (x) and horsepower (y) of cars from the 1970s',
-    attributes: {},
-    ...example(
-      () => import('./examples/scatter.example').then((m) => m.ScatterExample),
-      (e) => ({ data: e.cars.value(), symbolType: e.symbol }),
-    ),
+    caption: '1970s cars: mpg (x) vs. horsepower (y)',
+    load: () => import('./examples/scatter.example').then((m) => m.ScatterExample),
   },
   {
     id: 'stacked-bar',
     title: 'Stacked bar',
     component: 'StackedBarComponent',
-    summary: 'Compares totals and their composition, sorted by total.',
+    summary: 'Compare totals and what they’re made of.',
     inputs: [
       {
         name: 'data',
         type: 'BarDatum[]',
-        description: 'Categories with a name and a Map of series name to value.',
+        description: '{ name, values } categories with values as Map<string, number>.',
       },
       {
         name: 'barPadding',
         type: 'number',
         range: [0, 0.9, 0.05],
         default: '0.05',
-        description: 'Space between bars, as a fraction of their width.',
+        description: 'Gap between bars as a fraction of bar width.',
       },
     ],
     mark: {
@@ -360,24 +301,19 @@ export const charts: ChartDocs[] = [
     },
     axes: ['X', 'Y'],
     recipes: recipes['stacked-bar'],
-    caption: 'Population of the 20 largest US states by age',
-    style: ages,
-    attributes: {},
-    ...example(
-      () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    caption: 'Age breakdown in the 20 largest US states',
+    load: () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
   },
   {
     id: 'sunburst',
     title: 'Sunburst',
     component: 'SunburstComponent',
-    summary: 'Shows a hierarchy as rings. Click a node to zoom in, and the center to zoom out.',
+    summary: 'Explore a hierarchy ring by ring. Click to zoom in, or click the center to zoom out.',
     inputs: [
       {
         name: 'data',
         type: 'TreeNode',
-        description: 'Root of a tree, whose nodes have a name and either children or a size.',
+        description: 'Tree root where each node has a name and either children or a size.',
       },
     ],
     mark: {
@@ -397,30 +333,26 @@ export const charts: ChartDocs[] = [
     },
     axes: [],
     recipes: recipes['sunburst'],
-    caption: 'Size of the folders and files of a software project',
-    attributes: {},
-    ...example(
-      () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
-      (e) => ({ data: e.data.value() }),
-    ),
+    caption: 'Software project folder and file sizes',
+    load: () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
   },
   {
     id: 'treemap',
     title: 'Treemap',
     component: 'TreemapComponent',
-    summary: 'Shows a hierarchy as nested rectangles whose area encodes a value.',
+    summary: 'See what takes up the most space in a hierarchy.',
     inputs: [
       {
         name: 'nodes',
         type: 'TreeNode',
-        description: 'Root of a tree, whose nodes have a name and either children or a size.',
+        description: 'Tree root where each node has a name and either children or a size.',
       },
       {
         name: 'innerPadding',
         type: 'number',
         range: [0, 20, 1],
         default: '1',
-        description: 'Space between rectangles.',
+        description: 'Gap between rectangles (px).',
       },
     ],
     mark: {
@@ -429,11 +361,7 @@ export const charts: ChartDocs[] = [
     },
     axes: [],
     recipes: recipes['treemap'],
-    caption: 'Size of the files in a software project, colored by folder',
-    attributes: {},
-    ...example(
-      () => import('./examples/treemap.example').then((m) => m.TreemapExample),
-      (e) => ({ nodes: e.data.value() }),
-    ),
+    caption: 'Software project file sizes, colored by folder',
+    load: () => import('./examples/treemap.example').then((m) => m.TreemapExample),
   },
 ];

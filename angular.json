@@ -76,6 +76,11 @@
                 "glob": "*.ts",
                 "input": "projects/demo/src/app/recipes",
                 "output": "recipes"
+              },
+              {
+                "glob": "*.ts",
+                "input": "projects/demo/src/app/story",
+                "output": "story"
               }
             ],
             "styles": ["projects/demo/src/styles.scss"]

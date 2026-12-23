@@ -1,52 +1,121 @@
-import { Component } from '@angular/core';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChildren,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { charts } from './charts';
 import { Example } from './example';
+import { composed, packaged } from './gallery';
+import { PlainStep } from './story/1-plain';
+import { CssStep } from './story/2-css';
+import { MarksStep } from './story/3-marks';
+import { DetailsStep } from './story/4-details';
+import { OwnStep } from './story/5-own';
+import { Editor } from './studio/editor';
+import { read } from './studio/source';
+import { transition } from './transition';
+
+const steps = [
+  {
+    file: '5-own',
+    component: OwnStep,
+    title: 'Data visualizations that feel like Angular',
+    text: 'Templates draw marks, CSS handles style, and D3 only does the math. No options objects. This solar system is one short template. Scroll to see how it’s built.',
+  },
+  {
+    file: '1-plain',
+    component: PlainStep,
+    title: 'Start with one element',
+    text: 'Pass your data and get a scatter chart with axes, tooltips, and automatic resizing. Here are the planets plotted by distance from the sun and diameter.',
+  },
+  {
+    file: '2-css',
+    component: CssStep,
+    title: 'Style with CSS',
+    text: 'Charts inherit your page’s font, size, and color-scheme. A few CSS custom properties handle the palette and spacing.',
+  },
+  {
+    file: '3-marks',
+    component: MarksStep,
+    title: 'Draw it your way',
+    text: 'Swap the dots for any SVG you like. It’s fully typed, so you get autocomplete and errors as you write.',
+  },
+  {
+    file: '4-details',
+    component: DetailsStep,
+    title: 'Add labels, ticks, and tooltips',
+    text: 'Every detail is a typed template slot using standard pipes, @if, and bindings. Hover a planet to try the tooltip.',
+  },
+  {
+    file: '5-own',
+    component: OwnStep,
+    title: 'Then invent your own',
+    text: 'Every visualization is built from the same public primitives. D3 runs the math, Angular renders the SVG, and CSS animates the orbits.',
+  },
+];
 
 @Component({
   selector: 'app-home',
-  imports: [Example, RouterLink],
+  imports: [Editor, Example, NgComponentOutlet, NgTemplateOutlet, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
-  protected readonly charts = charts;
+  protected readonly packaged = packaged;
+  protected readonly composed = composed;
 
-  protected readonly usage = `import { Component } from '@angular/core';
-import { PieComponent } from 'ngvz';
+  protected readonly steps = steps;
+  protected readonly step = signal(0);
+  protected readonly component = computed(() => steps[this.step()].component);
 
-@Component({
-  selector: 'app-root',
-  imports: [PieComponent],
-  template: '<ngvz-pie [data]="data" />',
-})
-export class App {
-  readonly data = [
-    { id: 'Apples', value: 12 },
-    { id: 'Pears', value: 7 },
-  ];
-}`;
+  private readonly sources = steps.map(({ file }) => httpResource.text(() => `story/${file}.ts`));
+  /** The template and styles of the chart that is shown. */
+  protected readonly code = computed(() => {
+    const source = this.sources[this.step()];
+    const { template, styles } = read(source.hasValue() ? source.value() : '');
+    return styles
+      ? `${template}\n\n<style>\n${styles.replace(/^(?=.)/gm, '  ')}\n</style>`
+      : template;
+  });
 
-  protected readonly slots = `<ngvz-pie #pie [data]="data" (markClick)="open($event.datum)">
-  <svg:path *ngvzMark="let slice of pie" [attr.d]="slice.path" [style.fill]="slice.color" />
-  <ng-container *ngvzLabel="let slice of pie">{{ slice.datum.id }}</ng-container>
-  <p *ngvzTooltip="let slice of pie">{{ slice.share | percent }}</p>
-</ngvz-pie>`;
+  private readonly articles = viewChildren<ElementRef<HTMLElement>>('article');
+  private readonly injector = inject(Injector);
 
-  protected readonly css = `:root {
-  --ngvz-color-1: #4e79a7;
-  --ngvz-color-2: #f28e2b;
-}
-
-ngvz-line {
-  height: 20rem;
-  color: gray; /* axes, legend and labels */
-}`;
-
-  protected readonly plot = `<svg ngvzPlot #plot="ngvzPlot" [xScale]="age" [yScale]="score">
-  <g ngvzAxis="bottom"></g>
-  @for (player of players(); track player.id) {
-    <circle r="4" [attr.cx]="plot.x(player.age)" [attr.cy]="plot.y(player.score)" />
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const elements = this.articles().map(({ nativeElement }) => nativeElement);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.find(({ isIntersecting }) => isIntersecting);
+          if (entry) {
+            this.show(elements.indexOf(entry.target as HTMLElement));
+          }
+        },
+        // The one at a line below the middle, where the text of small screens starts.
+        { rootMargin: '-60% 0px -40%' },
+      );
+      elements.forEach((element) => observer.observe(element));
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
-</svg>`;
+
+  private show(step: number): void {
+    if (step !== this.step()) {
+      transition(() => {
+        this.step.set(step);
+        return new Promise<void>((resolve) =>
+          afterNextRender(() => resolve(), { injector: this.injector }),
+        );
+      });
+    }
+  }
 }

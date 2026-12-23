@@ -1,54 +1,72 @@
-<h1>ngvz</h1>
-<p>
-  Data visualizations built with and for Angular. You make them like the rest of your app: templates
-  draw the marks, HTML does the layout, and CSS the styling. D3 only does the math.
-</p>
+<section class="story" aria-label="Introduction">
+  <div class="stage">
+    <div class="chart">
+      <ng-container [ngComponentOutlet]="component()" />
+    </div>
+    <div class="code">
+      @defer (on idle) {
+        <app-editor readOnly language="html" label="Visualization code" [value]="code()" />
+      } @placeholder {
+        <pre><code>{{ code() }}</code></pre>
+      }
+    </div>
+  </div>
+  <div class="steps">
+    @for (item of steps; track $index) {
+      <article #article [class.current]="step() === $index">
+        <div>
+          @if ($first) {
+            <h1>{{ item.title }}</h1>
+          } @else {
+            <h2>{{ item.title }}</h2>
+          }
+          <p>{{ item.text }}</p>
+          @if ($first) {
+            <p class="actions">
+              <a class="button primary" routerLink="/charts/pie">Open studio</a>
+              <code>npm install ngvz</code>
+            </p>
+          } @else if ($last) {
+            <p class="actions">
+              <a class="button primary" routerLink="/charts/solar-system">Open in studio</a>
+            </p>
+          }
+        </div>
+      </article>
+    }
+  </div>
+</section>
 
-<p>
-  New here? <a routerLink="/builder">Make a chart by clicking</a>, and copy the code to your app.
-</p>
+<ng-template #cards let-entries>
+  <ul>
+    @for (entry of entries; track entry.id) {
+      <li #card>
+        <div class="preview" inert>
+          @defer (on viewport) {
+            <app-example [entry]="entry" />
+          } @placeholder {
+            <div></div>
+          }
+        </div>
+        <!-- The card grows into the studio. -->
+        <a [routerLink]="['/charts', entry.id]" (click)="card.style.viewTransitionName = 'chart'">{{
+          entry.title
+        }}</a>
+        <p>{{ entry.summary }}</p>
+      </li>
+    }
+  </ul>
+</ng-template>
 
-<h2>Get started</h2>
-<pre><code>npm install ngvz</code></pre>
-<p>
-  Import the charts you use. Data can be <code>null</code> or <code>undefined</code> while it loads.
-</p>
-<pre><code>{{ usage }}</code></pre>
+<section class="gallery">
+  <h2>{{ packaged.length }} charts, ready to use</h2>
+  <p>
+    Bars, lines, hierarchies, flows, and networks. Open any example in the studio, customize it with
+    controls or code, then copy the component.
+  </p>
+  <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: packaged }" />
 
-<h2>Charts</h2>
-<ul>
-  @for (chart of charts; track chart.id) {
-    <li>
-      <div class="preview" inert>
-        @defer (on viewport) {
-          <app-example [chart]="chart" />
-        } @placeholder {
-          <div></div>
-        }
-      </div>
-      <a [routerLink]="['/charts', chart.id]">{{ chart.title }}</a>
-    </li>
-  }
-</ul>
-
-<h2>Customizing</h2>
-<p>
-  Templates replace the marks, labels, tooltips and axis ticks of a chart. They know the type of
-  your data through a reference to the chart, and outputs report which mark is clicked or hovered:
-</p>
-<pre><code>{{ slots }}</code></pre>
-<p>Every chart has live recipes on its page.</p>
-
-<h2>Styling</h2>
-<p>
-  Charts are as large as CSS says, and as wide as their container by default. They use the font and
-  text color of the page, and custom properties for the colors of the marks:
-</p>
-<pre><code>{{ css }}</code></pre>
-
-<h2>Building your own</h2>
-<p>
-  If none of the charts fits, <a routerLink="/build-your-own">build your own</a> from the same
-  parts, in your own template:
-</p>
-<pre><code>{{ plot }}</code></pre>
+  <h2>{{ composed.length }} custom examples</h2>
+  <p>These aren’t built in. Each is a short template you can copy and change.</p>
+  <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: composed }" />
+</section>

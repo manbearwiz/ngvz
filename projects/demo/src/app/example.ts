@@ -1,8 +1,8 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, input, resource } from '@angular/core';
-import { ChartDocs } from './charts';
+import { Entry } from './gallery';
 
-/** Loads and renders the live example of a chart. */
+/** Loads and renders an entry of the gallery. */
 @Component({
   selector: 'app-example',
   imports: [NgComponentOutlet],
@@ -13,10 +13,10 @@ import { ChartDocs } from './charts';
   `,
 })
 export class Example {
-  readonly chart = input.required<ChartDocs>();
+  readonly entry = input.required<Entry>();
 
   protected readonly component = resource({
-    params: () => this.chart(),
+    params: () => this.entry().looks[0],
     loader: ({ params }) => params.load(),
   });
 }
