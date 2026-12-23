@@ -99,18 +99,19 @@ describe('pages', () => {
     );
   });
 
-  it('switches to the other story', async () => {
+  it.each([
+    ['daylight', 1, 'app-daylight'],
+    ['carbon-dioxide', 2, 'app-carbon-dioxide'],
+  ])('switches to the story %s', async (id, index, chart) => {
     const harness = await RouterTestingHarness.create('/');
     const page = harness.routeNativeElement!;
     expect(page.querySelector('.chart app-solar-system')).not.toBeNull();
-    const [, other] = page.querySelectorAll<HTMLElement>('.stories button');
+    const other = page.querySelectorAll<HTMLElement>('.stories button')[index];
     other.click();
     harness.detectChanges();
     expect(other.getAttribute('aria-pressed')).toBe('true');
-    expect(page.querySelector('.chart app-daylight')).not.toBeNull();
-    expect(page.querySelector('article:last-child a')!.getAttribute('href')).toBe(
-      '/charts/daylight',
-    );
+    expect(page.querySelector(`.chart ${chart}`)).not.toBeNull();
+    expect(page.querySelector('article:last-child a')!.getAttribute('href')).toBe(`/charts/${id}`);
   });
 
   it.each([
