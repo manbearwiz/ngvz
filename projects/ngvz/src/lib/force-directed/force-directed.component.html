@@ -14,14 +14,16 @@
           <title>{{ title(node) }}</title>
         }
       </circle>
-      @if (labelSlot(); as slot) {
-        <text x="8" dy="0.32em">
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: node }"
-          />
-        </text>
-      }
+      <ng-container ngProjectAs="text">
+        @if (labelSlot(); as slot) {
+          <text x="8" dy="0.32em">
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: node }"
+            />
+          </text>
+        }
+      </ng-container>
     </g>
   }
 </svg>

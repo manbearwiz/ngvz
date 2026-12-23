@@ -2,7 +2,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, input } from '@angular/core';
 import { NgvzChart } from './chart';
 
-/** Wraps a mark: swaps its default shape for the mark slot, and reports clicks and hovering. */
+/**
+ * Wraps a mark: swaps its default shape for the mark slot, and reports clicks and hovering.
+ *
+ * A label inside of a block, like `@if`, needs an `<ng-container ngProjectAs="text">` around the
+ * block. Angular 21 takes it for a part of the shape otherwise.
+ */
 @Component({
   // An attribute, because an unknown element inside an SVG would not render.
   // eslint-disable-next-line @angular-eslint/component-selector

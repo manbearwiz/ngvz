@@ -8,19 +8,21 @@
       [translateY]="bubble.y"
     >
       <circle #circle [attr.r]="bubble.r" [style.fill]="bubble.color"></circle>
-      @if (labelSlot(); as slot) {
-        <text dy="0.32em" [ngvzClipPathTo]="markSlot() ? null : circle">
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: bubble }"
-          />
-        </text>
-      } @else {
-        <text
-          [ngvzClipPathTo]="markSlot() ? null : circle"
-          [ngvzTextColumn]="bubble.datum.label ?? bubble.datum.id | splitPascalCase"
-        ></text>
-      }
+      <ng-container ngProjectAs="text">
+        @if (labelSlot(); as slot) {
+          <text dy="0.32em" [ngvzClipPathTo]="markSlot() ? null : circle">
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: bubble }"
+            />
+          </text>
+        } @else {
+          <text
+            [ngvzClipPathTo]="markSlot() ? null : circle"
+            [ngvzTextColumn]="bubble.datum.label ?? bubble.datum.id | splitPascalCase"
+          ></text>
+        }
+      </ng-container>
       @if (!tooltipSlot()) {
         <title>{{ title(bubble) }}</title>
       }

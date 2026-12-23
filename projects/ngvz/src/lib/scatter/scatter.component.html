@@ -23,14 +23,16 @@
           [translateY]="point.y"
         >
           <path class="point" [ngvzSymbol]="point.datum" [symbolType]="symbolType()"></path>
-          @if (labelSlot(); as slot) {
-            <text x="8" dy="0.32em">
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: point }"
-              />
-            </text>
-          }
+          <ng-container ngProjectAs="text">
+            @if (labelSlot(); as slot) {
+              <text x="8" dy="0.32em">
+                <ng-container
+                  [ngTemplateOutlet]="slot.template"
+                  [ngTemplateOutletContext]="{ $implicit: point }"
+                />
+              </text>
+            }
+          </ng-container>
         </g>
       }
     </g>

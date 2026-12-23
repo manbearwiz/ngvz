@@ -12,14 +12,16 @@
               <title>{{ title(bar) }}</title>
             }
           </rect>
-          @if (labelSlot(); as slot) {
-            <text class="value" [attr.x]="bar.width / 2" [attr.y]="bar.height / 2" dy="0.32em">
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: bar }"
-              />
-            </text>
-          }
+          <ng-container ngProjectAs="text">
+            @if (labelSlot(); as slot) {
+              <text class="value" [attr.x]="bar.width / 2" [attr.y]="bar.height / 2" dy="0.32em">
+                <ng-container
+                  [ngTemplateOutlet]="slot.template"
+                  [ngTemplateOutletContext]="{ $implicit: bar }"
+                />
+              </text>
+            }
+          </ng-container>
         </g>
       }
 

@@ -7,14 +7,16 @@
             <title>{{ title(arc) }}</title>
           }
         </path>
-        @if (labelSlot(); as slot) {
-          <text ngvzTransform [translate]="arc.centroid" dy="0.32em">
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: arc }"
-            />
-          </text>
-        }
+        <ng-container ngProjectAs="text">
+          @if (labelSlot(); as slot) {
+            <text ngvzTransform [translate]="arc.centroid" dy="0.32em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: arc }"
+              />
+            </text>
+          }
+        </ng-container>
       </g>
     }
   </g>

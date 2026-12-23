@@ -3,14 +3,16 @@
     @for (group of arcs(); track group.mark.index) {
       <g [ngvz-mark]="group.mark" [chart]="this">
         <path [attr.d]="group.mark.path" [style.fill]="group.mark.color"></path>
-        @if (labelSlot(); as slot) {
-          <text class="label" ngvzTransform [translate]="group.mark.centroid" dy="0.32em">
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: group.mark }"
-            />
-          </text>
-        }
+        <ng-container ngProjectAs="text">
+          @if (labelSlot(); as slot) {
+            <text class="label" ngvzTransform [translate]="group.mark.centroid" dy="0.32em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: group.mark }"
+              />
+            </text>
+          }
+        </ng-container>
       </g>
       @for (tick of group.ticks; track tick.value) {
         <g class="tick" ngvzTransform [rotate]="tick.rotate" [translateX]="outerRadius()">
