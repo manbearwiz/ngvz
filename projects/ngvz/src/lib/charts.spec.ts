@@ -130,6 +130,11 @@ describe('ChordComponent', () => {
     expect(text(all('.tick text'))).toEqual(['0', '0.5', '1']);
   });
 
+  it('does not round labels', () => {
+    const { all } = render(ChordComponent, { data, tickStep: 1100 });
+    expect(text(all('.tick text'))).toEqual(['0k', '5.5k', '0k']);
+  });
+
   it('keeps the number of ticks bounded for large values', () => {
     const { all } = render(ChordComponent, { data: data.map((row) => row.map((v) => v * 1e9)) });
     expect(all('.tick').length).toBeLessThan(250);

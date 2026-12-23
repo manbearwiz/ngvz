@@ -12,7 +12,7 @@
               [attr.transform]="tick.flipped ? 'rotate(180) translate(-16)' : null"
               [style.text-anchor]="tick.flipped ? 'end' : null"
             >
-              {{ tickLabel()(tick.value) }}
+              {{ tick.value | formatPrefix: ',~f' : prefixReference() }}
             </text>
           }
         </g>
