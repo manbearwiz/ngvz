@@ -33,10 +33,13 @@ export class ChordComponent {
     chord().padAngle(0.05).sortSubgroups(descending)(this.data() ?? []),
   );
 
-  protected readonly step = computed(() => {
+  private readonly step = computed(() => {
     const total = this.layout().groups.reduce((sum, group) => sum + group.value, 0);
     return this.tickStep() ?? (total ? tickStep(0, total, 100) : 1);
   });
+
+  /** Labels share the SI prefix of the step, but fractions get none: 0.5, not 500m. */
+  protected readonly prefixReference = computed(() => Math.max(this.step(), 1));
 
   protected readonly groups = computed(() => {
     const path = arc<ChordGroup>().innerRadius(this.innerRadius()).outerRadius(this.outerRadius());
