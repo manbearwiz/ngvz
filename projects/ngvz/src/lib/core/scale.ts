@@ -50,7 +50,7 @@ export function fitY<S extends PlotScale>(scale: S, height: number): S {
 
 export function position<S extends PlotScale>(
   scale: S | null | undefined,
-  value: ScaleValue<S>,
+  value: ScaleValue<S> | undefined,
 ): number {
   return Number((scale as ((value: unknown) => number | undefined) | null)?.(value) ?? NaN);
 }
