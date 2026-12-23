@@ -2,17 +2,15 @@
 
 <h2 id="start">Get started</h2>
 <pre><code>npm install ngvz</code></pre>
-<p>
-  Import the charts you use. Data can be <code>null</code> or <code>undefined</code> while it loads.
-</p>
+<p>Import only the components you use. Data inputs accept <code>null</code> or <code>undefined</code> while loading.</p>
 <pre><code>{{ usage }}</code></pre>
 <p>
-  You don't have to start from nothing: change a chart in the
-  <a routerLink="/charts/pie">studio</a>, and copy its component.
+  Fastest way to start: customize an example in the
+  <a routerLink="/charts/pie">studio</a> and copy the generated component.
 </p>
 
 <h2 id="style">Style</h2>
-<p>The size, spacing, font and colors of a chart are CSS, on the chart or anywhere above it.</p>
+<p>Set size, spacing, font, and colors with CSS on the chart element or any ancestor.</p>
 <div class="scroll">
   <table>
     <thead>
@@ -24,27 +22,30 @@
     <tbody>
       <tr>
         <th scope="row"><code>width</code>, <code>height</code> and <code>aspect-ratio</code></th>
-        <td>Size of the chart. By default, it is as wide as its container.</td>
+        <td>Dimensions. Defaults to container width; resizes automatically.</td>
       </tr>
       <tr>
         <th scope="row"><code>color</code> and <code>font</code></th>
-        <td>Text and axes. The text inside of marks has its own color.</td>
+        <td>Axes, ticks, and legend text. Inner mark labels use <code>--ngvz-mark-text</code>.</td>
       </tr>
       <tr>
         <th scope="row"><code>--ngvz-color-1</code>, <code>--ngvz-color-2</code> and so on</th>
-        <td>Colors of the marks, in the order in which their keys appear in the data.</td>
+        <td>
+          Series colors, assigned by first key seen. Defaults adapt to <code>color-scheme</code>
+          and are colorblind-safe between neighbors.
+        </td>
       </tr>
       <tr>
         <th scope="row"><code>--ngvz-padding</code></th>
-        <td>Space around the plotting area, such as for axes and labels.</td>
+        <td>Space around the plot area for axes and labels.</td>
       </tr>
       <tr>
         <th scope="row"><code>--ngvz-background</code></th>
-        <td>Lines between marks, and the tooltip. Should match the background of the chart.</td>
+        <td>Tooltip background and separator strokes between marks. Match your surface color.</td>
       </tr>
       <tr>
         <th scope="row"><code>--ngvz-mark-text</code></th>
-        <td>Text inside of marks.</td>
+        <td>Label color rendered inside marks.</td>
       </tr>
     </tbody>
   </table>
@@ -52,9 +53,9 @@
 
 <h2 id="templates">Templates and outputs</h2>
 <p>
-  Templates replace a part of a chart. They get the type of your data from a reference to the chart,
-  as in <code>*ngvzMark="let mark of chart"</code> for <code>#chart</code>. What a mark has is on
-  the page of its chart in the studio.
+  Slot directives replace parts of a chart and infer exact types from a template ref
+  (<code>*ngvzMark="let mark of chart"</code> for <code>#chart</code>). Each component’s studio
+  page lists its mark fields.
 </p>
 <div class="scroll">
   <table>
@@ -69,88 +70,85 @@
       <tr>
         <th scope="row"><code>*ngvzMark</code></th>
         <td>A mark</td>
-        <td>SVG to draw instead of the default shape, with the prefix <code>svg:</code>.</td>
+        <td>Custom SVG mark shape (prefix root element with <code>svg:</code>).</td>
       </tr>
       <tr>
         <th scope="row"><code>*ngvzLabel</code></th>
         <td>A mark</td>
-        <td>Text for the label of the mark.</td>
+        <td>Custom mark label text.</td>
       </tr>
       <tr>
         <th scope="row"><code>*ngvzTooltip</code></th>
         <td>A mark</td>
-        <td>HTML to show next to the pointer.</td>
+        <td>Custom HTML tooltip rendered on hover.</td>
       </tr>
       <tr>
         <th scope="row"><code>*ngvzXTick</code> and <code>*ngvzYTick</code></th>
         <td>A text, number or date</td>
-        <td>Text for the ticks of an axis.</td>
+        <td>Custom axis tick text.</td>
       </tr>
       <tr>
-        <th scope="row">Other content</th>
+        <th scope="row">Projected SVG</th>
         <td></td>
         <td>
-          SVG to draw in the plot, with the prefix <code>svg:</code>. The chart has the signals
-          <code>width()</code> and <code>height()</code>, and with axes also the positions
-          <code>x(value)</code> and <code>y(value)</code>.
+          Extra SVG drawn inside the plot (prefix with <code>svg:</code>). Read
+          <code>width()</code> / <code>height()</code> signals, plus <code>x(value)</code> /
+          <code>y(value)</code> on charts with axes.
         </td>
       </tr>
       <tr>
         <th scope="row"><code>(markClick)</code></th>
         <td>A mark</td>
-        <td>Emits the clicked mark.</td>
+        <td>Emits the clicked mark object.</td>
       </tr>
       <tr>
         <th scope="row"><code>(markHover)</code></th>
         <td>A mark or <code>null</code></td>
-        <td>Emits the mark under the pointer, and <code>null</code> when the pointer leaves it.</td>
+        <td>Emits the hovered mark, or <code>null</code> on pointer leave.</td>
       </tr>
     </tbody>
   </table>
 </div>
 <pre><code>{{ slots }}</code></pre>
 
-<h2 id="own">Build your own chart</h2>
+<h2 id="own">Build custom visualizations</h2>
 <p>
-  A plot is an <code>&lt;svg&gt;</code> that you fill with your own template. It measures itself,
-  and fits the D3 scales that you give it to its size:
+  Attach <code>ngvzPlot</code> to an <code>&lt;svg&gt;</code> to measure itself and fit D3 scales
+  to its CSS content box:
 </p>
 <pre><code>{{ plot }}</code></pre>
-<p>Its scales are plain D3 scales that only need a domain:</p>
+<p>Pass plain D3 scales with domains only—<code>ngvzPlot</code> sets the range on a copy:</p>
 <pre><code>{{ scales }}</code></pre>
 <p>
-  The size of the plot is up to CSS, and its <code>padding</code> is the space for the axes. All
-  charts of ngvz are made of these parts, and so are the ones under “Made of parts” in the
-  <a routerLink="/charts/bar">studio</a>.
+  CSS controls size and <code>padding</code> (axis margin). All 13 built-in visualizations and the
+  8 <a routerLink="/charts/solar-system">custom examples</a> use these same building blocks.
 </p>
 
-<h2 id="parts">Parts</h2>
+<h2 id="parts">Building blocks</h2>
 <dl>
   <dt><code>svg ngvzPlot</code></dt>
   <dd>
-    Has the methods <code>x(value)</code> and <code>y(value)</code> for positions in pixels, and the
-    signals <code>width()</code>, <code>height()</code>, <code>bandWidth()</code> and
+    Exposes <code>x(value)</code> / <code>y(value)</code> pixel lookups and signals
+    <code>width()</code>, <code>height()</code>, <code>bandWidth()</code>, and
     <code>bandHeight()</code>.
   </dd>
   <dt><code>g ngvzAxis</code></dt>
   <dd>
-    Draws the axis at the <code>top</code>, <code>bottom</code>, <code>left</code> or
-    <code>right</code> of its plot. <code>*ngvzXTick</code> and <code>*ngvzYTick</code> change the
-    labels, a negative <code>tickSize</code> draws grid lines, and the class
-    <code>no-domain</code> hides the line of the axis.
+    Renders an axis on <code>top</code>, <code>bottom</code>, <code>left</code>, or
+    <code>right</code>. Supports <code>*ngvzXTick</code> / <code>*ngvzYTick</code>, negative
+    <code>tickSize</code> for grid lines, and <code>.no-domain</code> to hide the baseline.
   </dd>
   <dt><code>ngvz-legend</code></dt>
-  <dd>Lists <code>keys</code> with their colors, as an HTML list.</dd>
+  <dd>HTML list of <code>keys</code> paired with their assigned colors.</dd>
   <dt><code>ngvz-tooltip</code></dt>
-  <dd>Shows its content next to the pointer for as long as it exists, so put it in an &#64;if.</dd>
+  <dd>Tracks the pointer while mounted—render conditionally with &#64;if.</dd>
   <dt><code>key | ngvzColor</code></dt>
   <dd>
-    The color of a key, from the custom properties <code>--ngvz-color-1</code>,
-    <code>--ngvz-color-2</code> and so on. Provide <code>OrdinalColorScale</code> in your chart to
-    keep its keys apart from those of other charts.
+    Resolves a key to <code>--ngvz-color-N</code> (with <code>light-dark()</code> fallback).
+    Provide <code>OrdinalColorScale</code> on custom components to isolate their key order.
   </dd>
   <dt><code>type | ngvzSymbol: area</code></dt>
-  <dd>The path of a D3 symbol, such as <code>symbolStar</code>.</dd>
+  <dd>Returns the SVG path string for a D3 symbol (e.g. <code>symbolStar</code>).</dd>
   <dt><code>value | ngvzCompact</code></dt>
-  <dd>Shortens large numbers, such as 1500 to 1.5k.</dd>
+  <dd>Formats large numbers compactly (e.g. <code>1500</code> → <code>1.5k</code>).</dd>
 </dl>

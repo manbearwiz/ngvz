@@ -128,7 +128,7 @@ describe('studio', () => {
       part.click();
     }
     button('Midnight').click();
-    ['Unit', 'Line at'].forEach((label) => {
+    ['Unit', 'Reference line'].forEach((label) => {
       const field = control(label);
       if (field) {
         type(field, '1');
@@ -149,7 +149,7 @@ describe('studio', () => {
 
   it.each(Object.keys(tables))('shows your own data in the %s chart', async (id) => {
     const { element, until, button, error, type } = await open(id);
-    button('Use your own data').click();
+    button('Use custom data').click();
     await until(() => expect(element.querySelector('textarea')).not.toBeNull());
     await until(() => expect(element.querySelector('.component')?.textContent).toContain('data ='));
     expect(error()).toBeUndefined();
@@ -161,12 +161,12 @@ describe('studio', () => {
     const { element, preview, until, error } = await open('pie');
     const slices = () => preview.querySelectorAll('path[d]').length;
     const before = slices();
-    const editor = element.querySelector<HTMLElement>('[aria-label="HTML of the chart"]')!;
+    const editor = element.querySelector<HTMLElement>('[aria-label="Chart HTML"]')!;
     EditorView.findFromDOM(editor)!.dispatch({
       changes: { from: 0, to: '<ngvz-pie'.length, insert: '<ngvz-pi' },
     });
     await until(() => expect(error()).toContain('ngvz-pi'));
     expect(slices()).toBe(before);
-    expect(element.querySelector('.controls')?.textContent).toContain('no longer in the HTML');
+    expect(element.querySelector('.controls')?.textContent).toContain('chart tag is missing');
   });
 });

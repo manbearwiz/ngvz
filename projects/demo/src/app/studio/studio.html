@@ -20,7 +20,7 @@
 
   <div class="bar">
     @if (entry().looks.length > 1) {
-      <div class="looks" role="group" aria-label="Start from">
+      <div class="looks" role="group" aria-label="Preset">
         @for (item of entry().looks; track item.file) {
           <button type="button" [attr.aria-pressed]="item === look()" (click)="setLook(item)">
             {{ item.title }}
@@ -65,7 +65,7 @@
       <h2>HTML</h2>
       <app-editor
         language="html"
-        label="HTML of the chart"
+        label="Chart HTML"
         [value]="markup().template"
         (valueChange)="edit({ template: $event })"
       />
@@ -74,7 +74,7 @@
       <h2>CSS</h2>
       <app-editor
         language="css"
-        label="CSS of the chart"
+        label="Chart CSS"
         [value]="markup().styles"
         (valueChange)="edit({ styles: $event })"
       />
@@ -114,7 +114,7 @@
 
     @if (hasChart()) {
       <fieldset>
-        <legend>Parts</legend>
+        <legend>Slots &amp; options</legend>
         @for (item of toggles(); track item.title) {
           <label>
             <input
@@ -148,11 +148,11 @@
         }
         @if (hasTarget()) {
           <label>
-            <span>Line at</span>
+            <span>Reference line</span>
             <input
               #line
               type="number"
-              placeholder="A value"
+              placeholder="Value"
               [value]="target()"
               (input)="setTarget(line.value ? line.valueAsNumber : null)"
             />
@@ -199,10 +199,10 @@
         <fieldset>
           <legend>Data</legend>
           @if (table() === null) {
-            <button type="button" (click)="useTable()">Use your own data</button>
+            <button type="button" (click)="useTable()">Use custom data</button>
           } @else {
             <label class="table" for="data">
-              {{ docs.hint }} You can paste cells from a spreadsheet.
+              {{ docs.hint }} Paste CSV or spreadsheet cells.
             </label>
             <textarea
               #text
@@ -216,11 +216,11 @@
         </fieldset>
       }
     } @else if (entry().chart) {
-      <p>The controls are for a chart that is no longer in the HTML, or the HTML has an error.</p>
+      <p>Controls are hidden because the chart tag is missing or the HTML has an error.</p>
     } @else {
       <p>
-        This chart isn't in the package. It is a template that draws with
-        <a routerLink="/guide" fragment="parts">the same parts</a>, so change anything in the HTML.
+        Built from <a routerLink="/guide" fragment="parts">ngvz building blocks</a>, not a packaged
+        component. Edit the HTML and CSS directly.
       </p>
     }
   </form>
@@ -263,26 +263,28 @@
         </table>
       </div>
       <p>
-        <a routerLink="/guide" fragment="templates">Templates and outputs</a> get a
-        <code>{{ chart.mark.type }}</code> with
+        <a routerLink="/guide" fragment="templates">Template slots and outputs</a> receive
+        <code>{{ chart.mark.type }}</code
+        >:
         @for (field of chart.mark.fields; track field) {
-          <code>{{ field }}</code>{{ $last ? '.' : $index === $count - 2 ? ' and ' : ', ' }}
+          <code>{{ field }}</code>{{ $last ? '.' : ', ' }}
         }
       </p>
     }
 
-    <h2>Use it in your app</h2>
+    <h2>Copy to your app</h2>
     <p>
-      Install the package with <code>npm install ngvz</code>, and save this component as a file. It
-      has your changes.
+      Run <code>npm install ngvz</code> and save this standalone component—your edits and imports
+      are already included.
       @if (dataFile(); as file) {
-        It also needs the data in <a [href]="file" target="_blank">{{ file }}</a>.
+        Also copy <a [href]="file" target="_blank">{{ file }}</a
+        >.
       }
     </p>
     <app-editor
       class="component"
       language="typescript"
-      label="Component"
+      label="Generated component"
       readOnly
       [value]="code()"
     />

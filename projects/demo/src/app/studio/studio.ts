@@ -51,8 +51,8 @@ export class Studio {
   readonly id = input.required<string>();
 
   protected readonly groups = [
-    { title: 'Charts', entries: packaged },
-    { title: 'Made of parts', entries: composed },
+    { title: 'Built-in', entries: packaged },
+    { title: 'Custom', entries: composed },
   ];
   protected readonly themes = themes;
 
@@ -133,7 +133,7 @@ export class Studio {
   protected readonly caption = computed(() => {
     const { description } = this.look();
     if (this.table() !== null) {
-      return 'Your own data';
+      return 'Custom data';
     }
     return description === this.entry().summary ? null : description;
   });

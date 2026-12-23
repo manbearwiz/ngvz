@@ -66,7 +66,7 @@ export function check(template: string): void {
     }
     const component = available.find(({ tag }) => tag === node.name);
     if (!component) {
-      throw new Error(`There is no <${node.name}>.`);
+      throw new Error(`Unknown component <${node.name}>.`);
     }
     const inputs = reflectComponentType(component.type)?.inputs.map((input) => input.templateName);
     const unknown = node.inputs?.find(
@@ -76,7 +76,9 @@ export function check(template: string): void {
         /^\[[\w-]+\]/.test(sourceSpan.toString()),
     );
     if (unknown) {
-      throw new Error(`<${node.name}> has no input ${unknown.name}. It has ${inputs?.join(', ')}.`);
+      throw new Error(
+        `Unknown input "${unknown.name}" on <${node.name}>. Valid inputs: ${inputs?.join(', ')}.`,
+      );
     }
   }
 }

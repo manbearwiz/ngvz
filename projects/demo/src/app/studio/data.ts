@@ -20,7 +20,7 @@ function parse(text: string): Table {
     .filter((line) => line.trim())
     .map((line) => line.split(separator).map((cell) => cell.trim()));
   if (!rows.length) {
-    throw new Error('Add a row with names, and at least one row with data below it.');
+    throw new Error('Include a header row and at least one data row.');
   }
   return { columns, rows };
 }
@@ -28,7 +28,7 @@ function parse(text: string): Table {
 function number(cell: string | undefined): number {
   const value = Number(cell?.replace(/[$€£%,\s]/g, '') || NaN);
   if (Number.isNaN(value)) {
-    throw new Error(cell ? `“${cell}” should be a number.` : 'A row has too few numbers.');
+    throw new Error(cell ? `Expected a number, got "${cell}".` : 'Row is missing numeric values.');
   }
   return value;
 }
@@ -44,7 +44,7 @@ function series(table: Table): { x: number | Date; values: Map<string, number> }
   const dates = table.rows.every(([x]) => /^(19|20)\d\d(-\d\d){0,2}$/.test(x));
   return table.rows.map((row) => {
     if (!dates && Number.isNaN(Number(row[0]))) {
-      throw new Error(`“${row[0]}” should be a number, or a date like 2026-01-31.`);
+      throw new Error(`Expected a number or date (e.g. 2026-01-31), got "${row[0]}".`);
     }
     return { x: dates ? new Date(row[0]) : Number(row[0]), values: values(table, row) };
   });
@@ -91,7 +91,7 @@ Go,12
 Other,9`;
 
 const bars: TableDocs = {
-  hint: 'A name, then a column of numbers per color.',
+  hint: 'Category name, then one numeric column per series.',
   sample: quarters,
   read: (text) => {
     const table = parse(text);
@@ -99,12 +99,12 @@ const bars: TableDocs = {
   },
 };
 const lines: TableDocs = {
-  hint: 'A number or a date like 2026-01-31, then a column of numbers per series.',
+  hint: 'Number or date (2026-01-31), then one numeric column per series.',
   sample: months,
   read: (text) => series(parse(text)),
 };
 const parts: TableDocs = {
-  hint: 'A name and a number.',
+  hint: 'Label, then value.',
   sample: languages,
   read: (text) => parse(text).rows.map(([id, value]) => ({ id, value: number(value) })),
 };
@@ -115,7 +115,7 @@ export const tables: Partial<Record<string, TableDocs>> = {
   bubble: parts,
   'grouped-bar': bars,
   histogram: {
-    hint: 'A single column of numbers. The chart counts how many are alike.',
+    hint: 'One column of numbers—binned by count.',
     sample: `Minutes
 12
 18
@@ -142,7 +142,7 @@ export const tables: Partial<Record<string, TableDocs>> = {
   line: lines,
   pie: parts,
   scatter: {
-    hint: 'A name, a horizontal and a vertical position.',
+    hint: 'Label, X value, and Y value.',
     sample: `City,Rent,Salary
 Oslo,14,62
 Lisbon,11,31

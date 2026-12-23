@@ -21,7 +21,7 @@ export const packaged: Entry[] = charts.map((chart) => ({
   looks: [
     {
       file: `examples/${chart.id}.example`,
-      title: 'Example',
+      title: 'Default',
       description: chart.caption,
       load: chart.load,
     },
@@ -33,54 +33,50 @@ const made: Recipe[] = [
   {
     file: 'story/5-own',
     title: 'Solar system',
-    description:
-      'Planets by their distance from the sun, on a logarithmic scale. CSS moves them around it.',
+    description: 'Planets on a logarithmic distance scale, animated with CSS orbits.',
     load: () => import('./story/5-own').then((m) => m.OwnStep),
   },
   {
     file: 'examples/bar.example',
     title: 'Bar chart',
-    description:
-      'A rectangle and a label per item. A class highlights the winner, like anywhere else in Angular.',
+    description: 'One <rect> and label per item, with a class binding to highlight the leader.',
     load: () => import('./examples/bar.example').then((m) => m.BarExample),
   },
   {
     file: 'examples/sparkline.example',
     title: 'Sparklines in a table',
-    description: 'A plot is an element like any other, so it fits in the cells of a regular table.',
+    description: 'svg[ngvzPlot] embeds directly inside standard HTML table cells.',
     load: () => import('./examples/sparkline.example').then((m) => m.SparklineExample),
   },
   {
     file: 'examples/lollipop.example',
     title: 'Lollipop chart',
-    description:
-      'The checkbox sorts the players. The template only knows where they are, and a CSS transition moves them there.',
+    description: 'Toggle sort order—CSS transitions animate points to their new positions.',
     load: () => import('./examples/lollipop.example').then((m) => m.LollipopExample),
   },
   {
     file: 'examples/heatmap.example',
     title: 'Heatmap',
-    description: 'Two band scales and a tooltip. The axis leaves out hours that do not fit.',
+    description: 'Two band scales, a custom tooltip, and automatic axis tick thinning.',
     load: () => import('./examples/heatmap.example').then((m) => m.HeatmapExample),
   },
   {
     file: 'examples/box-plot.example',
     title: 'Box plot',
-    description: 'D3 calculates the quartiles, and ticks as long as the plot make a grid.',
+    description: 'D3 computes quartiles; negative tickSize draws plot-wide grid lines.',
     load: () => import('./examples/box-plot.example').then((m) => m.BoxPlotExample),
   },
   {
     file: 'examples/beeswarm.example',
     title: 'Beeswarm',
     description:
-      'Cars by miles per gallon. D3 pushes the dots apart, and the layout is a computed signal, so it follows the size of the plot.',
+      'Car mpg values spaced by D3 force inside a computed() signal that tracks plot size.',
     load: () => import('./examples/beeswarm.example').then((m) => m.BeeswarmExample),
   },
   {
     file: 'examples/icicle.example',
     title: 'Zoomable icicle',
-    description:
-      'Click a folder to zoom in, and again to zoom out. That only changes the domains of the scales, and CSS animates the rest.',
+    description: 'Click a node to zoom by updating scale domains; CSS animates the layout.',
     load: () => import('./examples/icicle.example').then((m) => m.IcicleExample),
   },
 ];

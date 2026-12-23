@@ -241,7 +241,7 @@ function slot(title: string, tag: string, directive: string, content: string): T
 export function togglesOf({ id, axes }: ChartDocs): Toggle[] {
   const tag = `ngvz-${id}`;
   const { mark, label, tooltip } = contents[id];
-  const shapes = slot('Own shapes', tag, 'ngvzMark', mark);
+  const shapes = slot('Custom shapes', tag, 'ngvzMark', mark);
   const toggles = [
     {
       ...shapes,
@@ -251,8 +251,8 @@ export function togglesOf({ id, axes }: ChartDocs): Toggle[] {
         return { template, styles: on ? `${others}\n\n${HOVER}`.trim() : others };
       },
     },
-    slot('Own labels', tag, 'ngvzLabel', label),
-    slot('Tooltip', tag, 'ngvzTooltip', tooltip),
+    slot('Custom labels', tag, 'ngvzLabel', label),
+    slot('Custom tooltip', tag, 'ngvzTooltip', tooltip),
   ];
   if (['area', 'grouped-bar', 'line', 'stacked-bar'].includes(id)) {
     toggles.push({

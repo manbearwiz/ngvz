@@ -8,14 +8,14 @@ export const routes: Routes = [
     canMatch: [(_, [, id]) => gallery.some((entry) => entry.id === id.path)],
     loadComponent: () => import('./studio/studio').then((m) => m.Studio),
     title: ({ params }) =>
-      `${gallery.find(({ id }) => id === params['id'])?.title ?? 'Charts'} | ngvz`,
+      `${gallery.find(({ id }) => id === params['id'])?.title ?? 'Studio'} | ngvz`,
   },
   {
     path: 'guide',
     loadComponent: () => import('./guide').then((m) => m.Guide),
     title: 'Guide | ngvz',
   },
-  // Pages of before the studio.
+  // Legacy redirects.
   { path: 'builder', redirectTo: 'charts/grouped-bar' },
   { path: 'build-your-own', redirectTo: 'guide' },
   { path: '**', redirectTo: '' },

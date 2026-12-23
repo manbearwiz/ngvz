@@ -5,7 +5,7 @@
     </div>
     <div class="code">
       @defer (on idle) {
-        <app-editor readOnly language="html" label="Code of the chart" [value]="code()" />
+        <app-editor readOnly language="html" label="Visualization code" [value]="code()" />
       } @placeholder {
         <pre><code>{{ code() }}</code></pre>
       }
@@ -23,12 +23,12 @@
           <p>{{ item.text }}</p>
           @if ($first) {
             <p class="actions">
-              <a class="button primary" routerLink="/charts/pie">Open the studio</a>
+              <a class="button primary" routerLink="/charts/pie">Open studio</a>
               <code>npm install ngvz</code>
             </p>
           } @else if ($last) {
             <p class="actions">
-              <a class="button primary" routerLink="/charts/solar-system">Play with this one</a>
+              <a class="button primary" routerLink="/charts/solar-system">Open in studio</a>
             </p>
           }
         </div>
@@ -59,11 +59,14 @@
 </ng-template>
 
 <section class="gallery">
-  <h2>{{ packaged.length }} charts to start from</h2>
-  <p>Open one to change its look by clicking or its code by typing, and copy the result.</p>
+  <h2>{{ packaged.length }} built-in visualizations</h2>
+  <p>
+    Charts, hierarchies, flows, and networks—open any example in the studio to customize with
+    controls or code, then copy the component.
+  </p>
   <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: packaged }" />
 
-  <h2>And whatever you can draw</h2>
-  <p>These are not in the package. They are short templates, made of the same parts.</p>
+  <h2>{{ composed.length }} custom examples</h2>
+  <p>Built with the same public building blocks—not shipped as packaged components.</p>
   <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: composed }" />
 </section>
