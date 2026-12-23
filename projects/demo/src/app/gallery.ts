@@ -31,10 +31,17 @@ export const packaged: Entry[] = charts.map((chart) => ({
 
 const made: Recipe[] = [
   {
-    file: 'story/5-own',
+    file: 'story/planets/6-solar-system',
     title: 'Solar system',
     description: 'Planets on a logarithmic distance scale, animated with CSS orbits.',
-    load: () => import('./story/5-own').then((m) => m.OwnStep),
+    load: () => import('./story/planets/6-solar-system').then((m) => m.SolarSystem),
+  },
+  {
+    file: 'story/hike/6-mountain-day',
+    title: 'Mountain day',
+    description:
+      'Point at any hour of a hike. One signal and one CSS variable move the sun, sky, and hiker.',
+    load: () => import('./story/hike/6-mountain-day').then((m) => m.MountainDay),
   },
   {
     file: 'examples/bar-race.example',
@@ -124,7 +131,7 @@ const made: Recipe[] = [
 
 /** Charts made of the parts of the package, in a template. */
 export const composed: Entry[] = made.map((look) => ({
-  id: look.file.replace(/^.*\/(.*?)(\.example)?$/, '$1').replace('5-own', 'solar-system'),
+  id: look.file.replace(/^.*\/(?:\d-)?(.*?)(\.example)?$/, '$1'),
   title: look.title,
   summary: look.description,
   looks: [look],

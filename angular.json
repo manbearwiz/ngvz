@@ -78,7 +78,7 @@
                 "output": "recipes"
               },
               {
-                "glob": "*.ts",
+                "glob": "*/*.ts",
                 "input": "projects/demo/src/app/story",
                 "output": "story"
               }

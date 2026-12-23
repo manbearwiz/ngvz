@@ -173,7 +173,7 @@ readonly range = signal([{ x: new Date(2026, 0, 1), y0: 10, y1: 13 }, { x: new D
 
 To get the values for a click or while dragging, pass the event to `plot.valueAt($event)`.
 
-Browse [14 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
+Browse [15 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, solar system, and mountain day.
 
 ## Contributing
 
