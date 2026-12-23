@@ -1,10 +1,10 @@
 import { Type } from '@angular/core';
-import { HikePlain } from './hike/1-plain';
-import { HikeCss } from './hike/2-css';
-import { HikeDetails } from './hike/3-details';
-import { HikeMarks } from './hike/4-marks';
-import { HikePlot } from './hike/5-plot';
-import { MountainDay } from './hike/6-mountain-day';
+import { DaylightPlain } from './daylight/1-plain';
+import { DaylightCss } from './daylight/2-css';
+import { DaylightDetails } from './daylight/3-details';
+import { DaylightMarks } from './daylight/4-marks';
+import { DaylightPlot } from './daylight/5-plot';
+import { Daylight } from './daylight/6-daylight';
 import { PlainStep } from './planets/1-plain';
 import { CssStep } from './planets/2-css';
 import { MarksStep } from './planets/3-marks';
@@ -79,51 +79,51 @@ export const planets: Story = {
   ],
 };
 
-export const hike: Story = {
-  id: 'mountain-day',
-  title: 'Mountain day',
+export const daylight: Story = {
+  id: 'daylight',
+  title: 'Daylight',
   steps: [
     {
-      file: 'story/hike/6-mountain-day',
-      component: MountainDay,
+      file: 'story/daylight/6-daylight',
+      component: Daylight,
       title: headline,
-      text: 'Templates draw marks, CSS handles style, and D3 only does the math. This mountain is a chart of a hike. Point at it to change the time of day, and scroll to see how it’s built.',
+      text: 'Templates draw marks, CSS handles style, and D3 only does the math. Every column here is one day, from midnight to midnight. Point at a city or a day, and scroll to see how it’s built.',
     },
     {
-      file: 'story/hike/1-plain',
-      component: HikePlain,
+      file: 'story/daylight/1-plain',
+      component: DaylightPlain,
       title: 'Start with one element',
-      text: 'Pass your data and get an area chart with axes, tooltips, and automatic resizing. Here’s how high a hiker is at every hour of the day.',
+      text: 'Pass your data and get an area chart with axes, tooltips, and automatic resizing. Here are the hours of daylight in Oslo for every day of the year.',
     },
     {
-      file: 'story/hike/2-css',
-      component: HikeCss,
+      file: 'story/daylight/2-css',
+      component: DaylightCss,
       title: 'Style with CSS',
-      text: 'Nothing changed in the template. With a sunset behind it and a darker color, the chart already looks like the mountain it’s about.',
+      text: 'Charts inherit your page’s font, size, and color-scheme. A softer text color and one custom property for the area, and it already looks like daylight.',
     },
     {
-      file: 'story/hike/3-details',
-      component: HikeDetails,
+      file: 'story/daylight/3-details',
+      component: DaylightDetails,
       title: 'Add ticks and a crosshair',
-      text: 'Every detail is a typed template slot using standard pipes, @if, and bindings. Move along the ridge to follow the hike.',
+      text: 'Every detail is a typed template slot using standard pipes, @if, and bindings. Move across the year to read any day.',
     },
     {
-      file: 'story/hike/4-marks',
-      component: HikeMarks,
-      title: 'Draw it your way',
-      text: 'Swap the area for any SVG you like, such as a gradient with snow. Anything else you put in the chart can use its scales, like the flag and the tent.',
+      file: 'story/daylight/4-marks',
+      component: DaylightMarks,
+      title: 'Point out what matters',
+      text: 'Swap the area for any SVG you like, and write notes right where they belong. Oslo’s longest day has three times the light of its shortest.',
     },
     {
-      file: 'story/hike/5-plot',
-      component: HikePlot,
+      file: 'story/daylight/5-plot',
+      component: DaylightPlot,
       title: 'Swap the chart for a plot',
-      text: 'Need more than a chart offers? Use the plot it’s made of, and draw as many ridges as you like. The hiker follows your pointer with one signal.',
+      text: 'Need more than a chart offers? Use the plot it’s made of. The same hours now run from sunrise to sunset, with noon in the middle and night around them.',
     },
     {
-      file: 'story/hike/6-mountain-day',
-      component: MountainDay,
-      title: 'Then step inside',
-      text: 'That signal is the time of day. It sets one CSS variable, the height of the sun, and CSS does the rest: the sky, the stars, the hills, and the headlamp.',
+      file: 'story/daylight/6-daylight',
+      component: Daylight,
+      title: 'Then travel the world',
+      text: 'Add three shades of twilight and a few cities. Point at one, and CSS moves the light there: even days in Singapore, and a summer without sunsets in Tromsø.',
     },
   ],
 };

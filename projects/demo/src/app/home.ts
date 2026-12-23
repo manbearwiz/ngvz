@@ -14,12 +14,12 @@ import {
 import { RouterLink } from '@angular/router';
 import { Example } from './example';
 import { composed, packaged } from './gallery';
-import { Story, hike, planets } from './story/stories';
+import { Story, daylight, planets } from './story/stories';
 import { Editor } from './studio/editor';
 import { read } from './studio/source';
 import { transition } from './transition';
 
-const stories = [planets, hike];
+const stories = [planets, daylight];
 
 @Component({
   selector: 'app-home',
