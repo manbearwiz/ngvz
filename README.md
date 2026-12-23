@@ -136,7 +136,27 @@ readonly age = scaleLinear().domain([18, 40]);
 readonly score = scaleLinear().domain([0, 100]);
 ```
 
-Browse [16 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, radar chart, bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
+Lines and areas take the same values as the scales, so there is no path to compute. Like any SVG path, a line needs `fill: none` in your CSS. `plot.valueAt()` works the other way and turns the pointer into values, for crosshairs or dragging:
+
+```html
+<svg
+  ngvzPlot
+  #plot="ngvzPlot"
+  [xScale]="time"
+  [yScale]="price"
+  (pointermove)="cursor.set(plot.valueAt($event).x)"
+>
+  <path [ngvzArea]="range()" />
+  <path class="line" [ngvzLine]="prices()" [curve]="curve" />
+</svg>
+```
+
+```ts
+readonly prices = signal([{ x: new Date(2026, 0, 1), y: 12 }, { x: new Date(2026, 0, 2), y: 15 }]);
+readonly range = signal([{ x: new Date(2026, 0, 1), y0: 10, y1: 13 }, { x: new Date(2026, 0, 2), y0: 12, y1: 17 }]);
+```
+
+Browse [17 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: crosshair, bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, radar chart, bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
 
 ## Contributing
 

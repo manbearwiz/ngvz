@@ -1,16 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
-import { ScaleLinear, scaleLinear } from 'd3-scale';
-import { line } from 'd3-shape';
-import { PlotComponent } from 'ngvz';
-
-type Linear = ScaleLinear<number, number>;
+import { scaleLinear } from 'd3-scale';
+import { NgvzLineDirective, PlotComponent } from 'ngvz';
 
 /** Monthly unemployment rate of four US metropolitan areas, in percent. */
 @Component({
   selector: 'app-sparkline-example',
-  imports: [DecimalPipe, PlotComponent],
+  imports: [DecimalPipe, NgvzLineDirective, PlotComponent],
   template: `
     <table>
       <tr>
@@ -23,7 +20,7 @@ type Linear = ScaleLinear<number, number>;
           <td>{{ metro.name }}</td>
           <td>
             <svg ngvzPlot #plot="ngvzPlot" [xScale]="months()" [yScale]="percent">
-              <path [attr.d]="path(plot, metro.rates)" />
+              <path [ngvzLine]="metro.rates" />
               <circle r="3" [attr.cx]="plot.width()" [attr.cy]="plot.y(metro.latest)" />
             </svg>
           </td>
@@ -69,19 +66,12 @@ export class SparklineExample {
     return Object.keys(months[0] ?? {})
       .filter((key) => key !== 'date')
       .map((name) => {
-        const rates = months.map((month) => Number(month[name]));
-        return { name, rates, latest: rates[rates.length - 1] };
+        const rates = months.map((month, x) => ({ x, y: Number(month[name]) }));
+        return { name, rates, latest: rates[rates.length - 1].y };
       });
   });
 
   readonly months = computed(() => scaleLinear().domain([0, this.data.value().length - 1]));
   // The same for all rows, to compare them.
   readonly percent = scaleLinear().domain([0, 18]);
-
-  path(plot: PlotComponent<Linear, Linear>, rates: number[]): string | null {
-    return line<number>(
-      (_, month) => plot.x(month),
-      (rate) => plot.y(rate),
-    )(rates);
-  }
 }

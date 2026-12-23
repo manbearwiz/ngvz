@@ -1,8 +1,14 @@
-import { Component, computed, viewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { range } from 'd3-array';
-import { scaleBand, scaleLinear } from 'd3-scale';
-import { area, curveBasis } from 'd3-shape';
-import { AxisComponent, NgvzXTickDirective, PlotComponent } from 'ngvz';
+import { scaleLinear } from 'd3-scale';
+import { curveBasis } from 'd3-shape';
+import {
+  AxisComponent,
+  NgvzAreaDirective,
+  NgvzXTickDirective,
+  NgvzYTickDirective,
+  PlotComponent,
+} from 'ngvz';
 
 const months = [
   { name: 'January', mean: 1, spread: 4.5 },
@@ -22,9 +28,15 @@ const months = [
 /** How often each temperature occurs in a month, in a made-up city. */
 @Component({
   selector: 'app-ridgeline-example',
-  imports: [AxisComponent, NgvzXTickDirective, PlotComponent],
+  imports: [
+    AxisComponent,
+    NgvzAreaDirective,
+    NgvzXTickDirective,
+    NgvzYTickDirective,
+    PlotComponent,
+  ],
   template: `
-    <svg ngvzPlot #plot="ngvzPlot" [xScale]="temperature" [yScale]="names">
+    <svg ngvzPlot #plot="ngvzPlot" [xScale]="temperature" [yScale]="rows">
       <!-- Spans the plot, so a color is the same temperature in every month. -->
       <linearGradient
         id="temperature"
@@ -39,9 +51,11 @@ const months = [
       <g ngvzAxis="bottom" class="no-domain" [tickSize]="-plot.height()">
         <ng-container *ngvzXTick="let degrees of plot">{{ degrees }}°C</ng-container>
       </g>
-      <g ngvzAxis="left" class="no-domain" [tickSize]="0"></g>
-      @for (ridge of ridges(); track ridge.name) {
-        <path [attr.d]="ridge.path" [style.translate]="'0 ' + ridge.y + 'px'" />
+      <g ngvzAxis="left" class="no-domain" [tickSize]="0" [tickCount]="months.length">
+        <ng-container *ngvzYTick="let row of plot">{{ months[row].name }}</ng-container>
+      </g>
+      @for (month of months; track month.name) {
+        <path [ngvzArea]="month.ridge" [curve]="curveBasis" />
       }
     </svg>
   `,
@@ -70,25 +84,18 @@ const months = [
   `,
 })
 export class RidgelineExample {
-  private readonly plot = viewChild.required(PlotComponent);
+  readonly curveBasis = curveBasis;
 
   readonly temperature = scaleLinear().domain([-12, 34]);
-  readonly names = scaleBand().domain(months.map(({ name }) => name));
+  // One for each month, from top to bottom.
+  readonly rows = scaleLinear().domain([months.length - 1, 0]);
 
-  readonly ridges = computed(() => {
-    const plot = this.plot();
-    return months.map(({ name, mean, spread }) => ({
-      name,
-      y: plot.y(name) + plot.bandHeight(),
-      path: area<number>()
-        .x((degrees) => plot.x(degrees))
-        .y0(0)
-        // Taller than its band, so it overlaps the month before.
-        .y1((degrees) => {
-          const density = Math.exp(-((degrees - mean) ** 2) / (2 * spread ** 2)) / spread;
-          return -10 * plot.bandHeight() * density;
-        })
-        .curve(curveBasis)(range(-12, 35)),
-    }));
-  });
+  readonly months = months.map(({ name, mean, spread }, row) => ({
+    name,
+    ridge: range(-12, 35).map((degrees) => {
+      const density = Math.exp(-((degrees - mean) ** 2) / (2 * spread ** 2)) / spread;
+      // Taller than a row, so it overlaps the month before.
+      return { x: degrees, y0: row, y1: row - 10 * density };
+    }),
+  }));
 }

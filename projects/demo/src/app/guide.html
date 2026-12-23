@@ -124,8 +124,10 @@
 <p>Pass plain D3 scales with only a domain. <code>ngvzPlot</code> sets the range on a copy:</p>
 <pre><code>{{ scales }}</code></pre>
 <p>
-  CSS controls size and <code>padding</code> (axis margin). All 13 built-in visualizations and the
-  16 <a routerLink="/charts/solar-system">custom examples</a> use these same building blocks.
+  CSS controls size and <code>padding</code> (axis margin). All 13 built-in visualizations are made
+  of the same building blocks. So are the 17
+  <a routerLink="/charts/solar-system">custom examples</a>, except that the radar chart and activity
+  rings only take their colors from them and are plain SVG otherwise.
 </p>
 
 <h2 id="parts">Building blocks</h2>
@@ -134,7 +136,15 @@
   <dd>
     Exposes <code>x(value)</code> / <code>y(value)</code> pixel lookups and signals
     <code>width()</code>, <code>height()</code>, <code>bandWidth()</code>, and
-    <code>bandHeight()</code>.
+    <code>bandHeight()</code>. <code>valueAt($event)</code> returns the values under the pointer,
+    for crosshairs or dragging.
+  </dd>
+  <dt><code>path ngvzLine</code> and <code>path ngvzArea</code></dt>
+  <dd>
+    Draw values on the plot’s scales: <code>{{ '{ x, y }' }}</code> for lines and
+    <code>{{ '{ x, y0, y1 }' }}</code> for areas. Missing values leave a gap, and
+    <code>curve</code> accepts any D3 curve. Like any SVG path, a line needs
+    <code>fill: none</code> in your CSS.
   </dd>
   <dt><code>g ngvzAxis</code></dt>
   <dd>
