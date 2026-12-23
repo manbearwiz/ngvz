@@ -87,7 +87,61 @@ const barInputs: InputDocs[] = [
   },
 ];
 
+const seriesInputs: InputDocs[] = [
+  {
+    name: 'data',
+    type: 'SeriesDatum[]',
+    description:
+      'Items with an x, either a number or a Date, and a Map of series name to value. A missing value leaves a gap.',
+  },
+  {
+    ...margin(20, 100, 30, 40),
+    description: 'Space around the plotting area, for the axes and the legend on the right.',
+  },
+  {
+    ...colors,
+    default: 'NGVZ_ORDINAL_COLORS if provided, or else Dark2',
+    description: 'One color per series.',
+  },
+  {
+    name: 'curve',
+    type: 'CurveFactory',
+    default: 'curveLinear',
+    description: 'Any curve of d3-shape.',
+  },
+  {
+    name: 'utc',
+    type: 'boolean',
+    default: 'false',
+    description: 'Whether to show dates in UTC instead of local time.',
+  },
+  { name: 'yLabel', type: 'string', default: "''", description: 'Title of the value axis.' },
+  {
+    name: 'tickFormat',
+    type: '(value: number) => string',
+    default: '1500 as 1.5k',
+    description: 'Formats the labels of the value axis.',
+  },
+];
+
 export const charts: ChartDocs[] = [
+  {
+    id: 'area',
+    title: 'Area',
+    component: 'AreaComponent',
+    summary: 'Shows how values change, overlaid or stacked to a total.',
+    inputs: [
+      ...size,
+      ...seriesInputs,
+      {
+        name: 'stacked',
+        type: 'boolean',
+        default: 'false',
+        description: 'Whether to stack the series instead of overlaying them.',
+      },
+    ],
+    load: () => import('./examples/area.example').then((m) => m.AreaExample),
+  },
   {
     id: 'bubble',
     title: 'Bubble',
@@ -242,6 +296,14 @@ export const charts: ChartDocs[] = [
       () => import('./examples/histogram.example').then((m) => m.HistogramExample),
       (e) => ({ data: e.rates.value() }),
     ),
+  },
+  {
+    id: 'line',
+    title: 'Line',
+    component: 'LineComponent',
+    summary: 'Shows how one or more series change, usually over time.',
+    inputs: [...size, ...seriesInputs],
+    load: () => import('./examples/line.example').then((m) => m.LineExample),
   },
   {
     id: 'pie',

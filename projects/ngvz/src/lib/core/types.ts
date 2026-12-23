@@ -29,6 +29,13 @@ export interface Bar<T extends BarDatum = BarDatum> {
   height: number;
 }
 
+/** One position on the horizontal axis of a line or area chart, with a value per series. */
+export interface SeriesDatum {
+  x: number | Date;
+  /** Series name to value. A series has a gap where its value is missing, null or not finite. */
+  values: ReadonlyMap<string, number | null | undefined>;
+}
+
 export interface LeafNode {
   name: string;
   size: number;
