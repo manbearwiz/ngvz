@@ -49,4 +49,4 @@ Every push to `master` runs `.github/workflows/release.yml`, which publishes the
 npx ng update @angular/core @angular/cli
 ```
 
-Then raise the peer dependencies in `projects/ngvz/package.json`. Dropping an Angular version is a breaking change.
+Then add the new version to the peer dependencies in `projects/ngvz/package.json`, and the previous one to the `compat` matrix in `.github/workflows/ci.yml`, which tests the library with older versions. To drop a version, which is a breaking change, remove it from both.

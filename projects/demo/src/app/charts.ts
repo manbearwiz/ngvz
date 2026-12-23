@@ -240,7 +240,7 @@ export const charts: ChartDocs[] = [
     attributes: { width: 960, height: 500 },
     ...example(
       () => import('./examples/histogram.example').then((m) => m.HistogramExample),
-      (e) => ({ data: e.data }),
+      (e) => ({ data: e.rates.value() }),
     ),
   },
   {
@@ -331,7 +331,7 @@ export const charts: ChartDocs[] = [
     attributes: { width: 960, height: 500 },
     ...example(
       () => import('./examples/scatter.example').then((m) => m.ScatterExample),
-      (e) => ({ data: e.data, symbolType: e.symbol }),
+      (e) => ({ data: e.cars.value(), symbolType: e.symbol }),
     ),
   },
   {

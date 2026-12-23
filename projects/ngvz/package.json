@@ -19,8 +19,8 @@
   "license": "MIT",
   "author": "Kevin Brey",
   "peerDependencies": {
-    "@angular/common": "^22.0.0",
-    "@angular/core": "^22.0.0"
+    "@angular/common": "^21.0.0 || ^22.0.0",
+    "@angular/core": "^21.0.0 || ^22.0.0"
   },
   "dependencies": {
     "@types/d3-force": "^3.0.10",

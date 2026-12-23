@@ -28,10 +28,12 @@ describe('chart documentation', () => {
 describe('live charts', () => {
   const data: Record<string, unknown> = {
     'data/ages.json': [{ age: '<5', population: 1 }],
+    'data/cars.json': [{ name: 'a', mpg: 20, hp: 100 }],
     'data/flare-flat.json': [{ id: 'a' }, { id: 'a.b', value: 1 }],
     'data/flare-tree.json': { name: 'a', children: [{ name: 'b', size: 1 }] },
     'data/miserables.json': { nodes: [{ id: 'a', group: 1 }], links: [] },
     'data/state-population.json': [{ State: 'AL', Young: 1, Old: 2 }],
+    'data/unemployment.json': [4, 6],
   };
 
   async function render(type: Type<unknown>, inputs: Record<string, unknown> = {}) {

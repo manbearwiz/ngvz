@@ -12,7 +12,7 @@ Angular templates, bindings and directives draw the SVG. D3 only does the math: 
 npm install ngvz
 ```
 
-ngvz requires Angular 22. All components are standalone, and work with and without zone.js.
+ngvz supports Angular 21 and 22. All components are standalone, and work with and without zone.js.
 
 ## Usage
 
