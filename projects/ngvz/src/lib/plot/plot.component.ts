@@ -8,7 +8,16 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { PlotScale, ScaleValue, fitX, fitY, isDiscrete, position } from '../core/scale';
+import {
+  PlotScale,
+  ScaleValue,
+  TickValue,
+  fitX,
+  fitY,
+  isDiscrete,
+  position,
+  valueAt,
+} from '../core/scale';
 import { Pointer } from '../tooltip/pointer';
 
 /** Until the plot is measured, and on the server. The `viewBox` scales it to the actual size. */
@@ -70,8 +79,10 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
 
   protected readonly viewBox = computed(() => `0 0 ${this.width()} ${this.height()}`);
 
+  private readonly svg = inject<ElementRef<SVGSVGElement>>(ElementRef).nativeElement;
+
   constructor() {
-    const svg = inject<ElementRef<SVGSVGElement>>(ElementRef).nativeElement;
+    const svg = this.svg;
     const destroyRef = inject(DestroyRef);
     // Has to know where the pointer is by the time that there is a tooltip.
     inject(Pointer);
@@ -103,6 +114,23 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
   /** Vertical position of a value. For band scales, that is the top edge of the band. */
   y(value: ScaleValue<Y>): number {
     return position(this.fittedY(), value);
+  }
+
+  /**
+   * The values under the pointer: `(pointermove)="cursor.set(plot.valueAt($event).x)"`.
+   *
+   * Outside of the plotting area, these are the closest ones in it. For categories, it is the
+   * closest category. Without a scale, it is `undefined`.
+   */
+  valueAt({ clientX, clientY }: MouseEvent): {
+    x: TickValue<X> | undefined;
+    y: TickValue<Y> | undefined;
+  } {
+    // From the screen to the plotting area, also if CSS scales or moves the plot.
+    const { x, y } = new DOMPoint(clientX, clientY).matrixTransform(
+      this.svg.getScreenCTM()?.inverse(),
+    );
+    return { x: valueAt(this.fittedX(), x), y: valueAt(this.fittedY(), y) };
   }
 
   private resize(width: number, height: number): void {
