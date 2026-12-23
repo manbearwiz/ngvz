@@ -115,7 +115,7 @@ export const tables: Partial<Record<string, TableDocs>> = {
   bubble: parts,
   'grouped-bar': bars,
   histogram: {
-    hint: 'One column of numbers—binned by count.',
+    hint: 'One column of numbers, which the chart groups into bins.',
     sample: `Minutes
 12
 18

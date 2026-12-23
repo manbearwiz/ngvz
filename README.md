@@ -2,7 +2,7 @@
 
 Angular data visualizations built from templates, CSS, and D3 math.
 
-Build visualizations like the rest of your Angular app. Templates draw marks, HTML handles layout, CSS handles styling, and D3 only does the math—scales, shapes, and layouts. No config objects or imperative update methods.
+Build visualizations like the rest of your Angular app. Templates draw marks, HTML handles layout, CSS handles styling, and D3 only does the math: scales, shapes, and layouts. No config objects or imperative update methods.
 
 **[Documentation and live examples](https://manbearwiz.github.io/ngvz/)**
 
@@ -107,7 +107,7 @@ Default colors adapt to the page’s [`color-scheme`](https://developer.mozilla.
 
 ## Build your own
 
-Every component uses the same public building blocks. Give `svg[ngvzPlot]` plain D3 scales (domain only)—it fits them to its CSS size and you render the rest:
+Every component uses the same public building blocks. Give `svg[ngvzPlot]` plain D3 scales with only a domain. It fits them to its CSS size, and you render the rest:
 
 ```html
 <svg ngvzPlot #plot="ngvzPlot" [xScale]="age" [yScale]="score">
@@ -136,7 +136,7 @@ readonly age = scaleLinear().domain([18, 40]);
 readonly score = scaleLinear().domain([0, 100]);
 ```
 
-Browse [8 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio—bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
+Browse [8 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
 
 ## Contributing
 

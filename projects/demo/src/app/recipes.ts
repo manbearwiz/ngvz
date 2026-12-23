@@ -16,7 +16,8 @@ const css = {
 };
 const update = {
   title: 'Live data',
-  description: 'Charts react to signal input updates automatically—no imperative calls.',
+  description:
+    'Charts update automatically when their signal inputs change, with no imperative calls.',
 };
 
 /** By the id of the chart. */

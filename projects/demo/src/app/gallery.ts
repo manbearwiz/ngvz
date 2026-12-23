@@ -51,7 +51,8 @@ const made: Recipe[] = [
   {
     file: 'examples/lollipop.example',
     title: 'Lollipop chart',
-    description: 'Toggle sort order—CSS transitions animate points to their new positions.',
+    description:
+      'Toggle the sort order, and CSS transitions move the points to their new positions.',
     load: () => import('./examples/lollipop.example').then((m) => m.LollipopExample),
   },
   {

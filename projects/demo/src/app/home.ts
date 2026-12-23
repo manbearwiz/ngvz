@@ -27,8 +27,8 @@ const steps = [
   {
     file: '5-own',
     component: OwnStep,
-    title: 'Charts that feel like Angular',
-    text: 'Templates draw marks, CSS handles style, and D3 only does the math—no option objects. This solar system is one short template. Scroll to see how it’s built.',
+    title: 'Data visualizations that feel like Angular',
+    text: 'Templates draw marks, CSS handles style, and D3 only does the math. No options objects. This solar system is one short template. Scroll to see how it’s built.',
   },
   {
     file: '1-plain',

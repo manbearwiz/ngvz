@@ -121,7 +121,7 @@
   its CSS content box:
 </p>
 <pre><code>{{ plot }}</code></pre>
-<p>Pass plain D3 scales with domains only—<code>ngvzPlot</code> sets the range on a copy:</p>
+<p>Pass plain D3 scales with only a domain. <code>ngvzPlot</code> sets the range on a copy:</p>
 <pre><code>{{ scales }}</code></pre>
 <p>
   CSS controls size and <code>padding</code> (axis margin). All 13 built-in visualizations and the 8
@@ -145,7 +145,7 @@
   <dt><code>ngvz-legend</code></dt>
   <dd>HTML list of <code>keys</code> paired with their assigned colors.</dd>
   <dt><code>ngvz-tooltip</code></dt>
-  <dd>Tracks the pointer while mounted—render conditionally with &#64;if.</dd>
+  <dd>Follows the pointer while it is rendered. Wrap it in an &#64;if to show and hide it.</dd>
   <dt><code>key | ngvzColor</code></dt>
   <dd>
     Resolves a key to <code>--ngvz-color-N</code> (with <code>light-dark()</code> fallback). Provide
