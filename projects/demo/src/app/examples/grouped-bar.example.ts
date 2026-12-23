@@ -16,7 +16,7 @@ export class GroupedBarExample {
   readonly data = httpResource(() => 'data/state-population.json', {
     parse: (json): BarDatum[] =>
       (json as { State: string; [age: string]: string | number }[])
-        .slice(0, 6)
+        .slice(0, 6) // The file is sorted by population, so these are the largest states.
         .map(({ State, ...ages }) => ({
           name: State,
           values: new Map(Object.entries(ages).map(([age, count]) => [age, Number(count)])),
