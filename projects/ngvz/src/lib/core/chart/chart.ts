@@ -44,7 +44,7 @@ export abstract class NgvzChart<M> implements HasMarks<M> {
   /** The mark under the pointer, as a signal because it changes along with the data. */
   readonly hovered = signal<Signal<M> | null>(null);
 
-  private readonly plot = viewChild.required(PlotComponent);
+  protected readonly plot = viewChild.required(PlotComponent);
   /** Width of the plotting area in pixels, which follows from CSS. */
   readonly width = computed(() => this.plot().width());
   /** Height of the plotting area in pixels, which follows from CSS. */

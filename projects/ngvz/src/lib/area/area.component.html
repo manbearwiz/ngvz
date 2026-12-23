@@ -4,7 +4,13 @@
   }
 </ng-content>
 
-<svg ngvzPlot [xScale]="xScale()" [yScale]="yScale()">
+<!-- With a crosshair, a finger moves it from side to side, and scrolls the page up and down. -->
+<svg
+  ngvzPlot
+  [style.touch-action]="hasCrosshair() ? 'pan-y' : null"
+  [xScale]="xScale()"
+  [yScale]="yScale()"
+>
   <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
   <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
 
@@ -12,7 +18,7 @@
 
   @for (area of marks(); track area.series) {
     <g [ngvzChartMark]="area">
-      @if (!tooltipSlot()) {
+      @if (!tooltipSlot() && !hasCrosshair()) {
         <title>{{ title(area) }}</title>
       }
       @if (markSlot(); as slot) {
@@ -51,10 +57,27 @@
       }
     }
   }
+  @if (hasCrosshair() && pointed(); as at) {
+    <g class="crosshair" [attr.transform]="`translate(${at.x}, 0)`">
+      <line [attr.y2]="height()"></line>
+      @for (point of at.points; track point.series) {
+        <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
+      }
+    </g>
+  }
   <ng-content />
 </svg>
 
-@if (tooltipSlot(); as slot) {
+@if (hasCrosshair()) {
+  @if (pointed(); as at) {
+    <ngvz-crosshair
+      [at]="at"
+      [template]="crosshairSlot()?.template"
+      [utc]="utc()"
+      [times]="hasTimes()"
+    />
+  }
+} @else if (tooltipSlot(); as slot) {
   @if (hovered(); as mark) {
     <ngvz-tooltip>
       <ng-container

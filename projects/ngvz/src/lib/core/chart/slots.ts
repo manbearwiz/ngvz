@@ -16,6 +16,11 @@ export interface HasYScale<S extends PlotScale> {
   readonly yScale: Signal<S | null | undefined>;
 }
 
+export interface HasCrosshair<C> {
+  /** `null` while the pointer is not over the chart. */
+  readonly pointed: Signal<C | null>;
+}
+
 export interface MarkContext<M> {
   $implicit: M;
 }
@@ -79,6 +84,24 @@ export class NgvzTooltipDirective<M> {
     _directive: NgvzTooltipDirective<M>,
     _context: unknown,
   ): _context is MarkContext<M> {
+    return true;
+  }
+}
+
+/**
+ * Shows a crosshair in a line or area chart, with HTML of your own next to the pointer:
+ * `<p *ngvzCrosshair="let at of line">{{ at.datum.x | date }}</p>`.
+ */
+@Directive({ selector: '[ngvzCrosshair]' })
+export class NgvzCrosshairDirective<C> {
+  /** Only used to infer the type of what is at the crosshair. */
+  readonly ngvzCrosshairOf = input.required<HasCrosshair<C>>();
+  readonly template = inject<TemplateRef<MarkContext<C>>>(TemplateRef);
+
+  static ngTemplateContextGuard<C>(
+    _directive: NgvzCrosshairDirective<C>,
+    _context: unknown,
+  ): _context is MarkContext<C> {
     return true;
   }
 }

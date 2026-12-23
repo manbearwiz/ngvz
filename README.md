@@ -38,6 +38,7 @@ export class App {
 | Chart                | Component                | Selector              |
 | -------------------- | ------------------------ | --------------------- |
 | Area                 | `AreaComponent`          | `ngvz-area`           |
+| Bar                  | `BarComponent`           | `ngvz-bar`            |
 | Bubble               | `BubbleComponent`        | `ngvz-bubble`         |
 | Chord                | `ChordComponent`         | `ngvz-chord`          |
 | Force-directed graph | `ForceDirectedComponent` | `ngvz-force-directed` |
@@ -45,6 +46,7 @@ export class App {
 | Histogram            | `HistogramComponent`     | `ngvz-histogram`      |
 | Line                 | `LineComponent`          | `ngvz-line`           |
 | Pie                  | `PieComponent`           | `ngvz-pie`            |
+| Radar                | `RadarComponent`         | `ngvz-radar`          |
 | Radial tree          | `RadialTreeComponent`    | `ngvz-radial-tree`    |
 | Scatter              | `ScatterComponent`       | `ngvz-scatter`        |
 | Stacked bar          | `StackedBarComponent`    | `ngvz-stacked-bar`    |
@@ -68,9 +70,25 @@ Slot directives replace a chart’s marks, labels, tooltips, or axis ticks. They
 | `*ngvzMark`                   | Replaces the mark shape. Prefix the root SVG element with `svg:`. | `NgvzMarkDirective`                           |
 | `*ngvzLabel`                  | Replaces the mark label text.                                     | `NgvzLabelDirective`                          |
 | `*ngvzTooltip`                | Replaces the native tooltip with custom HTML.                     | `NgvzTooltipDirective`                        |
+| `*ngvzCrosshair`              | Replaces the text of the crosshair on lines and areas.            | `NgvzCrosshairDirective`                      |
 | `*ngvzXTick` and `*ngvzYTick` | Replaces axis tick labels.                                        | `NgvzXTickDirective` and `NgvzYTickDirective` |
 
 Every component emits `markClick` and `markHover`. Open any example in the [studio](https://manbearwiz.github.io/ngvz/#/charts/pie) to edit it live.
+
+Line and area charts can show every series at the pointer. Add `crosshair` for the default look, or `*ngvzCrosshair` for HTML of your own:
+
+```html
+<ngvz-line [data]="data" crosshair />
+
+<ngvz-line #line [data]="data">
+  <div *ngvzCrosshair="let at of line">
+    <strong>{{ at.datum.x | date }}</strong>
+    @for (point of at.points; track point.series) {
+    <div>{{ point.series }}: {{ point.value }}</div>
+    }
+  </div>
+</ngvz-line>
+```
 
 Extra SVG children render inside the plot using the chart’s live scales (`x()`, `y()`, `width()`, `height()`):
 
@@ -155,7 +173,7 @@ readonly range = signal([{ x: new Date(2026, 0, 1), y0: 10, y1: 13 }, { x: new D
 
 To get the values for a click or while dragging, pass the event to `plot.valueAt($event)`.
 
-Browse [17 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: crosshair, bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, radar chart, bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
+Browse [14 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
 
 ## Contributing
 

@@ -53,6 +53,12 @@ const seriesInputs: InputDocs[] = [
     default: 'false',
     description: 'Format dates in UTC instead of local time.',
   },
+  {
+    name: 'crosshair',
+    type: 'boolean',
+    default: 'false',
+    description: 'Show the values of all series at the position closest to the pointer.',
+  },
 ];
 
 export const charts: ChartDocs[] = [
@@ -75,6 +81,30 @@ export const charts: ChartDocs[] = [
     recipes: recipes['area'],
     caption: 'US unemployment by industry',
     load: () => import('./examples/area.example').then((m) => m.AreaExample),
+  },
+  {
+    id: 'bar',
+    title: 'Bar',
+    component: 'BarComponent',
+    summary: 'Compare values with one bar each.',
+    inputs: [
+      {
+        name: 'data',
+        type: 'BarItem[]',
+        description: '{ id, value } items, the same as for a pie.',
+      },
+      {
+        name: 'horizontal',
+        type: 'boolean',
+        default: 'false',
+        description: 'Draw bars from left to right, with more space for long names.',
+      },
+    ],
+    mark: { type: 'BarMark', fields: ['datum', 'value', 'color', 'x', 'y', 'width', 'height'] },
+    axes: ['X', 'Y'],
+    recipes: recipes['bar'],
+    caption: 'Votes for the lunch of a team',
+    load: () => import('./examples/bar.example').then((m) => m.BarExample),
   },
   {
     id: 'bubble',
@@ -237,6 +267,32 @@ export const charts: ChartDocs[] = [
     recipes: recipes['pie'],
     caption: 'US population by age',
     load: () => import('./examples/pie.example').then((m) => m.PieExample),
+  },
+  {
+    id: 'radar',
+    title: 'Radar',
+    component: 'RadarComponent',
+    summary: 'Compare the strengths and weaknesses of a few series.',
+    inputs: [
+      {
+        name: 'data',
+        type: 'BarDatum[]',
+        description:
+          '{ name, values } spokes with values as Map<string, number>, the same as for a grouped bar.',
+      },
+      {
+        name: 'max',
+        type: 'number',
+        range: [10, 20, 1],
+        default: 'highest value',
+        description: 'Value at the outer ring.',
+      },
+    ],
+    mark: { type: 'RadarMark', fields: ['series', 'color', 'path', 'points'] },
+    axes: ['X', 'Y'],
+    recipes: recipes['radar'],
+    caption: 'Ratings of two phones, from 0 to 10',
+    load: () => import('./examples/radar.example').then((m) => m.RadarExample),
   },
   {
     id: 'radial-tree',

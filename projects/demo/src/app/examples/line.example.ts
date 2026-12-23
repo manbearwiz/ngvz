@@ -6,7 +6,7 @@ import { LineComponent, SeriesDatum } from 'ngvz';
 @Component({
   selector: 'app-line-example',
   imports: [LineComponent],
-  template: `<ngvz-line [data]="rates.value()" utc />`,
+  template: `<ngvz-line [data]="rates.value()" utc crosshair />`,
 })
 export class LineExample {
   readonly rates = httpResource(() => 'data/metro-unemployment.json', {

@@ -108,3 +108,12 @@ export function toSeries(json: unknown): SeriesDatum[] {
     }),
   );
 }
+
+/** Skills of two players, from 0 to 100. */
+export const skills: BarDatum[] = [
+  { name: 'Pace', values: new Map(Object.entries({ Mia: 91, Leo: 68 })) },
+  { name: 'Passing', values: new Map(Object.entries({ Mia: 72, Leo: 88 })) },
+  { name: 'Shooting', values: new Map(Object.entries({ Mia: 85, Leo: 61 })) },
+  { name: 'Defense', values: new Map(Object.entries({ Mia: 44, Leo: 82 })) },
+  { name: 'Stamina', values: new Map(Object.entries({ Mia: 78, Leo: 75 })) },
+];

@@ -7,7 +7,11 @@ const siPrefix = /* @__PURE__ */ format('~s');
 /** Shortens large numbers with an SI prefix, such as `1500` to `1.5k`, but not fractions. */
 @Pipe({ name: 'ngvzCompact' })
 export class CompactPipe implements PipeTransform {
-  transform(value: number): string {
+  /** Takes text like the number pipe of Angular does, because an axis can also have names. */
+  transform(value: number | string): string {
+    if (typeof value === 'string') {
+      return value;
+    }
     return Math.abs(value) >= 1000 ? siPrefix(value) : `${Number(value.toPrecision(12))}`;
   }
 }

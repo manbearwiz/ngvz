@@ -2,6 +2,7 @@ import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { curveStep } from 'd3-shape';
 import { AreaComponent } from './area/area.component';
+import { BarComponent } from './bar/bar.component';
 import { BubbleComponent } from './bubble/bubble.component';
 import { ChordComponent } from './chord/chord.component';
 import { ForceDirectedComponent } from './force-directed/force-directed.component';
@@ -9,6 +10,7 @@ import { GroupedBarComponent } from './grouped-bar/grouped-bar.component';
 import { HistogramComponent } from './histogram/histogram.component';
 import { LineComponent } from './line/line.component';
 import { PieComponent } from './pie/pie.component';
+import { RadarComponent } from './radar/radar.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
 import { ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
@@ -103,6 +105,7 @@ function series(
 describe('without data', () => {
   it.each<[string, Type<unknown>, string[]]>([
     ['area', AreaComponent, ['data']],
+    ['bar', BarComponent, ['data']],
     ['bubble', BubbleComponent, ['nodes']],
     ['chord', ChordComponent, ['data']],
     ['force-directed', ForceDirectedComponent, ['nodes', 'links']],
@@ -110,6 +113,7 @@ describe('without data', () => {
     ['histogram', HistogramComponent, ['data']],
     ['line', LineComponent, ['data']],
     ['pie', PieComponent, ['data']],
+    ['radar', RadarComponent, ['data']],
     ['radial-tree', RadialTreeComponent, ['data']],
     ['scatter', ScatterComponent, ['data']],
     ['stacked-bar', StackedBarComponent, ['data']],
@@ -118,6 +122,47 @@ describe('without data', () => {
   ])('%s renders no marks for null, as emitted by the async pipe', (_name, type, names) => {
     const { all } = render(type, Object.fromEntries(names.map((name) => [name, null])));
     expect(all('path[d], rect, circle, text, li')).toEqual([]);
+  });
+});
+
+describe('BarComponent', () => {
+  const data = [
+    { id: 'A', value: 20 },
+    { id: 'B', value: -10 },
+  ];
+  const box = (e: Element) => {
+    const [[x, y]] = positions([e]);
+    return [x, y, e.getAttribute('width'), e.getAttribute('height')].map((n) =>
+      Math.round(Number(n)),
+    );
+  };
+
+  it('draws bars up from zero, and down for negative values', () => {
+    const { all } = render(BarComponent, { data });
+    // Two bars and three gaps of a fifth of a step, on a scale from -10 to 20.
+    expect(all('rect').map(box)).toEqual([
+      [36, 0, 145, 200],
+      [218, 200, 145, 100],
+    ]);
+    expect(Number(all('.zero')[0].getAttribute('y1'))).toBeCloseTo(200);
+    expect(text(all('title'))).toEqual(['A: 20', 'B: -10']);
+    expect(text(all('.tick'))).toEqual(expect.arrayContaining(['A', 'B', '-10', '20']));
+  });
+
+  it('draws horizontal bars from top to bottom', () => {
+    const { all } = render(BarComponent, { data, horizontal: true });
+    expect(all('rect').map(box)).toEqual([
+      [133, 27, 267, 109],
+      [0, 164, 133, 109],
+    ]);
+    expect(text(all('.left'))).toEqual(['A', 'B']);
+  });
+
+  it('includes zero in the axis, also if there is nothing else', () => {
+    const { all, set } = render(BarComponent, { data: [{ id: 'A', value: 0 }] });
+    expect(all('rect').map(box)).toEqual([[67, 300, 267, 0]]);
+    set({ data: [{ id: 'A', value: -5 }] });
+    expect(all('rect').map(box)).toEqual([[67, 0, 267, 300]]);
   });
 });
 
@@ -244,6 +289,55 @@ describe('GroupedBarComponent', () => {
     check();
     set({ data: [...bars].reverse() });
     check();
+  });
+});
+
+describe('RadarComponent', () => {
+  const rounded = (path: string | null) =>
+    path!.replace(/-?[\d.]+(e-\d+)?/g, (n) => `${Math.round(Number(n)) || 0}`);
+  const data = ['Top', 'Right', 'Bottom', 'Left'].map((name, i) => ({
+    name,
+    values: new Map([
+      ['a', 10 * (i + 1)],
+      ['b', 20],
+    ]),
+  }));
+
+  it('draws a shape per series, clockwise from the top', () => {
+    const { all } = render(RadarComponent, { data });
+    // The radius is half of the height.
+    expect(all('.shape').map((e) => rounded(e.getAttribute('d')))).toEqual([
+      'M0,-37L75,0L0,113L-150,0Z',
+      'M0,-75L75,0L0,75L-75,0Z',
+    ]);
+    expect(all('circle')).toHaveLength(8);
+    expect(text(all('.name'))).toEqual(['Top', 'Right', 'Bottom', 'Left']);
+    expect(all('.name').map((e) => e.style.textAnchor)).toEqual([
+      'middle',
+      'start',
+      'middle',
+      'end',
+    ]);
+    expect(text(all('.ring'))).toEqual(['10', '20', '30', '40']);
+    expect(text(all('li'))).toEqual(['a', 'b']);
+    expect(text(all('title'))[0]).toBe('a: Top 10, Right 20, Bottom 30, Left 40');
+  });
+
+  it('ends at the given value', () => {
+    const { all } = render(RadarComponent, { data, max: 50 });
+    expect(rounded(all('.shape')[1].getAttribute('d'))).toBe('M0,-60L60,0L0,60L-60,0Z');
+    expect(text(all('.ring')).at(-1)).toBe('50');
+  });
+
+  it('draws missing and negative values at the center', () => {
+    const { all } = render(RadarComponent, {
+      data: [
+        { name: 'x', values: new Map([['a', 4]]) },
+        { name: 'y', values: new Map() },
+        { name: 'z', values: new Map([['a', -2]]) },
+      ],
+    });
+    expect(rounded(all('.shape')[0].getAttribute('d'))).toBe('M0,-150L0,0L0,0Z');
   });
 });
 

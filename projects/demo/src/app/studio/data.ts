@@ -112,6 +112,7 @@ const parts: TableDocs = {
 /** By the id of the chart. Charts of trees and networks don't fit in a table. */
 export const tables: Partial<Record<string, TableDocs>> = {
   area: lines,
+  bar: parts,
   bubble: parts,
   'grouped-bar': bars,
   histogram: {
@@ -141,6 +142,15 @@ export const tables: Partial<Record<string, TableDocs>> = {
   },
   line: lines,
   pie: parts,
+  radar: {
+    ...bars,
+    sample: `Skill,Mia,Leo
+Pace,91,68
+Passing,72,88
+Shooting,85,61
+Defense,44,82
+Stamina,78,75`,
+  },
   scatter: {
     hint: 'Label, X value, and Y value.',
     sample: `City,Rent,Salary

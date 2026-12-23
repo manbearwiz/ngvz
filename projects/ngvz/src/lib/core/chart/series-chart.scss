@@ -1,0 +1,13 @@
+.crosshair {
+  pointer-events: none;
+
+  line {
+    stroke: currentColor;
+    stroke-opacity: 0.5;
+  }
+
+  circle {
+    stroke: var(--ngvz-background, Canvas);
+    stroke-width: 2;
+  }
+}
