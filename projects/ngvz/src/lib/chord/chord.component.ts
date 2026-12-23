@@ -1,10 +1,11 @@
 import { Component, computed, input, numberAttribute } from '@angular/core';
 import { descending, range, tickStep } from 'd3-array';
 import { Chord, ChordGroup, ChordSubgroup, chord, ribbon } from 'd3-chord';
+import { formatPrefix } from 'd3-format';
 import { arc } from 'd3-shape';
 import { OrdinalColorScale } from '../core/color-scale/color-scale';
 import { FillOrdinalDirective } from '../core/fill-ordinal/fill-ordinal.directive';
-import { FormatPrefixPipe } from '../core/format-prefix/format-prefix.pipe';
+import { formatCompact } from '../core/format-compact';
 import { TransformDirective } from '../core/transform/transform.directive';
 
 /** Ticks between two labelled ticks. */
@@ -12,7 +13,7 @@ const LABEL_EVERY = 5;
 
 @Component({
   selector: 'ngvz-chord',
-  imports: [FillOrdinalDirective, FormatPrefixPipe, TransformDirective],
+  imports: [FillOrdinalDirective, TransformDirective],
   providers: [OrdinalColorScale],
   templateUrl: './chord.component.html',
   styleUrl: './chord.component.scss',
@@ -33,10 +34,15 @@ export class ChordComponent {
     chord().padAngle(0.05).sortSubgroups(descending)(this.data() ?? []),
   );
 
-  protected readonly step = computed(() => {
+  private readonly step = computed(() => {
     const total = this.layout().groups.reduce((sum, group) => sum + group.value, 0);
     return this.tickStep() ?? (total ? tickStep(0, total, 100) : 1);
   });
+
+  /** Labels share the SI prefix of the step, except that fractions stay as they are: 0.5, not 500m. */
+  protected readonly tickLabel = computed(() =>
+    this.step() < 1 ? formatCompact : formatPrefix(',.0', this.step()),
+  );
 
   protected readonly groups = computed(() => {
     const path = arc<ChordGroup>().innerRadius(this.innerRadius()).outerRadius(this.outerRadius());
