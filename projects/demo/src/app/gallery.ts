@@ -37,11 +37,11 @@ const made: Recipe[] = [
     load: () => import('./story/planets/6-solar-system').then((m) => m.SolarSystem),
   },
   {
-    file: 'story/hike/6-mountain-day',
-    title: 'Mountain day',
+    file: 'story/daylight/6-daylight',
+    title: 'Daylight',
     description:
-      'Point at any hour of a hike. One signal and one CSS variable move the sun, sky, and hiker.',
-    load: () => import('./story/hike/6-mountain-day').then((m) => m.MountainDay),
+      'Day, twilight, and night for every day of the year, from the Arctic to the equator.',
+    load: () => import('./story/daylight/6-daylight').then((m) => m.Daylight),
   },
   {
     file: 'examples/bar-race.example',

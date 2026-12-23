@@ -107,9 +107,9 @@ describe('pages', () => {
     other.click();
     harness.detectChanges();
     expect(other.getAttribute('aria-pressed')).toBe('true');
-    expect(page.querySelector('.chart app-mountain-day')).not.toBeNull();
+    expect(page.querySelector('.chart app-daylight')).not.toBeNull();
     expect(page.querySelector('article:last-child a')!.getAttribute('href')).toBe(
-      '/charts/mountain-day',
+      '/charts/daylight',
     );
   });
 
