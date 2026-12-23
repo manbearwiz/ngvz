@@ -1,0 +1,21 @@
+<svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
+  @for (link of graph().links; track link) {
+    <line
+      [attr.x1]="link.source.x"
+      [attr.y1]="link.source.y"
+      [attr.x2]="link.target.x"
+      [attr.y2]="link.target.y"
+    ></line>
+  }
+  @for (node of graph().nodes; track node.id) {
+    <circle
+      r="5"
+      [attr.cx]="node.x"
+      [attr.cy]="node.y"
+      [ngvzFillOrdinal]="node.group"
+      [colors]="colors()"
+    >
+      <title>{{ node.id }}</title>
+    </circle>
+  }
+</svg>

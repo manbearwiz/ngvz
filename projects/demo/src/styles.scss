@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #16181d);
+  --surface: light-dark(#f6f7f9, #1f2229);
+  --border: light-dark(#e1e4e8, #333843);
+  --text: light-dark(#1c1e21, #e6e8eb);
+  --muted: light-dark(#5b6470, #a0a8b4);
+  --accent: light-dark(#b3123c, #ff7a9a);
+  // Separators between marks should match the page.
+  --ngvz-background: var(--background);
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+code,
+pre {
+  font:
+    0.875rem/1.5 ui-monospace,
+    monospace;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}

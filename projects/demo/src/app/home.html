@@ -1,0 +1,37 @@
+<h1>ngvz</h1>
+<p>
+  Data visualizations built with and for Angular. Templates, bindings and directives draw the SVG;
+  D3 only does the math.
+</p>
+
+<h2>Get started</h2>
+<pre><code>npm install ngvz</code></pre>
+<p>
+  Import the charts you use. Data can be <code>null</code> or <code>undefined</code> while it loads.
+</p>
+<pre><code>{{ usage }}</code></pre>
+
+<h2>Charts</h2>
+<ul>
+  @for (chart of charts; track chart.id) {
+    <li>
+      <div class="preview" inert>
+        @defer (on viewport) {
+          <app-example [chart]="chart" />
+        } @placeholder {
+          <div></div>
+        }
+      </div>
+      <a [routerLink]="['/charts', chart.id]">{{ chart.title }}</a>
+    </li>
+  }
+</ul>
+
+<h2>Theming</h2>
+<p>
+  Charts scale down to the width of their container. Pass <code>colors</code> to a single chart, or
+  provide a palette for all of them:
+</p>
+<pre><code>{{ palette }}</code></pre>
+<p>Axes and labels follow the text color, and separators follow a custom property:</p>
+<pre><code>{{ css }}</code></pre>

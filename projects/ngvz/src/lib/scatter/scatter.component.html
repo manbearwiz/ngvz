@@ -1,0 +1,28 @@
+@if (chart(); as chart) {
+  <svg
+    [attr.width]="width()"
+    [attr.height]="height()"
+    [attr.viewBox]="`0 0 ${width()} ${height()}`"
+  >
+    <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
+      <g
+        ngvz-axis
+        ngvzTransform
+        [translateY]="chart.innerHeight"
+        [scale]="chart.x"
+        position="bottom"
+      ></g>
+      <g ngvz-axis [scale]="chart.y" position="left"></g>
+      @for (point of chart.data; track $index) {
+        <path
+          class="point"
+          [ngvzSymbol]="point"
+          [symbolType]="symbolType()"
+          ngvzTransform
+          [translateX]="chart.x(point.x)"
+          [translateY]="chart.y(point.y)"
+        ></path>
+      }
+    </g>
+  </svg>
+}

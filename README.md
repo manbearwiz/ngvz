@@ -2,30 +2,53 @@
 
 Data visualizations built with and for Angular.
 
-All template and UI customization is done using Angular templates, bindings, and directives and NOT by D3. Uses a much smaller subset of d3 functions for data manipulation and model building than other libraries.
+Angular templates, bindings and directives draw the SVG. D3 only does the math: scales, layouts and shapes.
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 1.6.7.
+**[Documentation and live examples](https://manbearwiz.github.io/ngvz/)**
 
-## Development server
+## Install
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+```bash
+npm install ngvz
+```
 
-## Code scaffolding
+ngvz requires Angular 22. All components are standalone, and work with and without zone.js.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Usage
 
-## Build
+```ts
+import { Component } from '@angular/core';
+import { PieComponent } from 'ngvz';
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `-prod` flag for a production build.
+@Component({
+  selector: 'app-root',
+  imports: [PieComponent],
+  template: '<ngvz-pie width="400" height="400" [data]="data" />',
+})
+export class App {
+  readonly data = [
+    { id: 'Apples', value: 12 },
+    { id: 'Pears', value: 7 },
+  ];
+}
+```
 
-## Running unit tests
+| Chart                | Component                | Selector              |
+| -------------------- | ------------------------ | --------------------- |
+| Bubble               | `BubbleComponent`        | `ngvz-bubble`         |
+| Chord                | `ChordComponent`         | `ngvz-chord`          |
+| Force-directed graph | `ForceDirectedComponent` | `ngvz-force-directed` |
+| Grouped bar          | `GroupedBarComponent`    | `ngvz-grouped-bar`    |
+| Histogram            | `HistogramComponent`     | `ngvz-histogram`      |
+| Pie                  | `PieComponent`           | `ngvz-pie`            |
+| Radial tree          | `RadialTreeComponent`    | `ngvz-radial-tree`    |
+| Scatter              | `ScatterComponent`       | `ngvz-scatter`        |
+| Stacked bar          | `StackedBarComponent`    | `ngvz-stacked-bar`    |
+| Sunburst             | `SunburstComponent`      | `ngvz-sunburst`       |
+| Treemap              | `TreemapComponent`       | `ngvz-treemap`        |
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+The directives and pipes that the charts are made of, such as `[ngvz-axis]`, `[ngvzTransform]` and `[ngvzFillOrdinal]`, are exported too, so you can build your own.
 
-## Running end-to-end tests
+## Contributing
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+See [CONTRIBUTING.md](https://github.com/manbearwiz/ngvz/blob/master/CONTRIBUTING.md).

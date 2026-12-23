@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.bar rect {
+  fill: steelblue;
+}
+
+.bar text {
+  fill: #fff;
+  font: 10px sans-serif;
+  text-anchor: middle;
+}

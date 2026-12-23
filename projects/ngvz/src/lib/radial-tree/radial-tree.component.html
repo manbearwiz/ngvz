@@ -1,0 +1,27 @@
+@if (chart(); as chart) {
+  <svg
+    [attr.width]="width()"
+    [attr.height]="height()"
+    [attr.viewBox]="`0 0 ${width()} ${height()}`"
+  >
+    <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
+      @for (link of chart.links; track link.id) {
+        <path [attr.d]="link.path"></path>
+      }
+      @for (node of chart.nodes; track node.id) {
+        <g ngvzTransform [translate]="node.position">
+          <circle r="2.5" [ngvzFillOrdinal]="node.group" [colors]="colors()"></circle>
+          <text
+            dy="0.31em"
+            ngvzTransform
+            [rotate]="node.textRotate"
+            [attr.x]="node.textX"
+            [attr.text-anchor]="node.textAnchor"
+          >
+            {{ node.label }}
+          </text>
+        </g>
+      }
+    </g>
+  </svg>
+}

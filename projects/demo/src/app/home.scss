@@ -1,0 +1,44 @@
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+// The whole card is the link's target.
+a {
+  font-weight: 600;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
+.preview {
+  display: grid;
+  align-items: center;
+  height: 11rem;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+
+  ::ng-deep svg {
+    display: block;
+    max-height: 11rem;
+    margin: auto;
+  }
+}
