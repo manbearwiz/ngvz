@@ -18,10 +18,10 @@
           position() === 'right' ? 'start' : position() === 'left' ? 'end' : 'middle'
         "
       >
-        @if (tick(); as custom) {
+        @if (template(); as template) {
           <ng-container
-            [ngTemplateOutlet]="custom.template"
-            [ngTemplateOutletContext]="{ $implicit: item.value }"
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{ $implicit: item.value, label: item.label }"
           />
         } @else {
           {{ item.label }}

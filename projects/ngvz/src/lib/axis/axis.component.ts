@@ -9,6 +9,7 @@ import {
   input,
 } from '@angular/core';
 import { ScaleBand, ScaleLinear, ScaleTime } from 'd3-scale';
+import type { TickContext } from '../core/chart/slots';
 import { TransformDirective } from '../core/transform/transform.directive';
 
 export type AxisPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -22,7 +23,14 @@ function isBandScale(scale: AxisScale): scale is ScaleBand<string> {
 /** Customizes the tick labels of an axis: `<ng-container *ngvzTick="let tick">`. */
 @Directive({ selector: '[ngvzTick]' })
 export class NgvzTickDirective {
-  readonly template = inject<TemplateRef<{ $implicit: string | number | Date }>>(TemplateRef);
+  readonly template = inject<TemplateRef<TickContext<string | number | Date>>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _directive: NgvzTickDirective,
+    _context: unknown,
+  ): _context is TickContext<string | number | Date> {
+    return true;
+  }
 }
 
 /** Draws an axis for a linear, time or band scale on a `<g ngvz-axis>`. */
@@ -45,7 +53,13 @@ export class AxisComponent {
   /** Approximate number of ticks of a linear or time scale. Defaults to that of d3-scale. */
   readonly tickCount = input<number>();
 
-  protected readonly tick = contentChild(NgvzTickDirective);
+  /** Formats the labels of a linear scale. Defaults to the format of the scale. */
+  readonly tickFormat = input<(value: number) => string>();
+  /** Fills the labels, for charts that pass a template on. Otherwise, use `*ngvzTick`. */
+  readonly tickTemplate = input<TemplateRef<TickContext<string | number | Date>>>();
+
+  private readonly tick = contentChild(NgvzTickDirective);
+  protected readonly template = computed(() => this.tickTemplate() ?? this.tick()?.template);
 
   protected readonly vertical = computed(
     () => this.position() === 'left' || this.position() === 'right',
@@ -72,12 +86,13 @@ export class AxisComponent {
     const count = this.tickCount();
     // A scale formats the ticks it creates: dates for time scales, numbers for linear ones.
     const format = scale.tickFormat(count) as (value: number | Date) => string;
+    const custom = this.tickFormat();
     const offset = this.tickOffset() ?? 0;
     return scale.ticks(count).map((value: number | Date) => ({
       // Dates are created anew every time, so they can't identify a tick.
       key: value.valueOf(),
       value,
-      label: format(value),
+      label: custom && !(value instanceof Date) ? custom(value) : format(value),
       offset: scale(value) + offset,
     }));
   });

@@ -22,3 +22,8 @@ text {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+
+// Above the end of the line, because the legend is next to it.
+.end {
+  text-anchor: end;
+}

@@ -15,6 +15,8 @@ export * from './lib/treemap/treemap.component';
 
 // Building blocks
 export * from './lib/axis/axis.component';
+export * from './lib/core/chart/chart';
+export * from './lib/core/chart/slots';
 export * from './lib/core/clip-path-to/clip-path-to.directive';
 export * from './lib/core/color-scale/color-scale';
 export * from './lib/core/color-scale/color-scale.pipe';

@@ -1,0 +1,34 @@
+<h1>Build your own chart</h1>
+<p>
+  The charts are made of directives and pipes that you can use too. This lollipop chart isn't part
+  of ngvz: it takes scales from D3, and draws them with four of the building blocks.
+</p>
+
+<app-build-your-own-example />
+
+<h2>Building blocks</h2>
+<dl>
+  <dt><code>ngvz-axis</code></dt>
+  <dd>
+    Draws an axis on a <code>&lt;g&gt;</code>, for a linear or band scale.
+    <code>*ngvzTick</code> changes its labels.
+  </dd>
+  <dt><code>ngvzTransform</code></dt>
+  <dd>
+    Moves and rotates an element, with <code>translateX</code>, <code>translateY</code>,
+    <code>translate</code> and <code>rotate</code>.
+  </dd>
+  <dt><code>ngvzFillOrdinal</code></dt>
+  <dd>
+    Fills an element with the color of a key, from <code>colors</code> or the palette in
+    <code>NGVZ_ORDINAL_COLORS</code>. Provide <code>OrdinalColorScale</code> in your chart to keep
+    its keys apart from those of other charts.
+  </dd>
+  <dt><code>ngvzSymbol</code></dt>
+  <dd>Draws a D3 symbol on a <code>&lt;path&gt;</code>, with a type and a size.</dd>
+</dl>
+
+<h2>Code</h2>
+@if (source.hasValue()) {
+  <pre><code>{{ source.value() }}</code></pre>
+}

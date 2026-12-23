@@ -25,3 +25,8 @@ text {
 .overlaid {
   fill-opacity: 0.4;
 }
+
+// The areas below still get clicked and hovered.
+.value {
+  pointer-events: none;
+}

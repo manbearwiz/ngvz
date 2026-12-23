@@ -1,0 +1,77 @@
+@switch (docs().type) {
+  @case ('number') {
+    @if (docs().range; as range) {
+      <input
+        #slider
+        type="range"
+        [attr.aria-label]="docs().name"
+        [min]="range[0]"
+        [max]="range[1]"
+        [step]="range[2]"
+        [value]="number() ?? range[0]"
+        (input)="changed.emit(slider.valueAsNumber)"
+      />
+      <output>{{ number() ?? 'auto' }}</output>
+    }
+  }
+  @case ('boolean') {
+    <input
+      #toggle
+      type="checkbox"
+      [attr.aria-label]="docs().name"
+      [checked]="boolean()"
+      (change)="changed.emit(toggle.checked)"
+    />
+  }
+  @case ('string') {
+    <input
+      #field
+      type="text"
+      [attr.aria-label]="docs().name"
+      [value]="text()"
+      (input)="changed.emit(field.value)"
+    />
+  }
+  @case ('Margin') {
+    <div class="margin">
+      @for (side of sides; track side) {
+        <label>
+          {{ side }}
+          <input
+            #size
+            type="number"
+            min="0"
+            max="200"
+            [value]="margin()[side]"
+            (input)="setSide(side, size.valueAsNumber)"
+          />
+        </label>
+      }
+    </div>
+  }
+  @case ('string[]') {
+    <select
+      #select
+      aria-label="colors"
+      [value]="palette()"
+      (change)="changed.emit(palettes[select.value])"
+    >
+      <option value="">Default</option>
+      <option value="custom" disabled>Custom</option>
+      @for (name of paletteNames; track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+    </select>
+    <div class="colors">
+      @for (color of colors(); track $index) {
+        <input
+          #swatch
+          type="color"
+          [attr.aria-label]="`Color ${$index + 1}`"
+          [value]="color"
+          (input)="setColor($index, swatch.value)"
+        />
+      }
+    </div>
+  }
+}

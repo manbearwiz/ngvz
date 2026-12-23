@@ -34,6 +34,11 @@ function all(fixture: ComponentFixture<unknown>, selector: string): SVGElement[]
 
 const text = (elements: Element[]) => elements.map((e) => e.textContent!.trim());
 const attributes = (elements: Element[], name: string) => elements.map((e) => e.getAttribute(name));
+/** Position of the marks that the elements belong to. */
+const positions = (elements: Element[]) =>
+  elements.map((e) =>
+    /translate\((.+), (.+)\)/.exec(e.parentElement!.getAttribute('transform')!)!.slice(1),
+  );
 const fills = (elements: SVGElement[]) => elements.map((e) => e.style.fill);
 
 const tree: TreeNode = {
@@ -169,20 +174,20 @@ describe('ForceDirectedComponent', () => {
   it('lays out nodes and links without changing the inputs', () => {
     const { all } = render(ForceDirectedComponent, { nodes, links, animate: false });
     expect(all('circle')).toHaveLength(3);
-    const [a, b] = all('circle');
+    const [a, b] = positions(all('circle'));
     const [line] = all('line');
-    expect(line.getAttribute('x1')).toBe(a.getAttribute('cx'));
-    expect(line.getAttribute('y2')).toBe(b.getAttribute('cy'));
+    expect(line.getAttribute('x1')).toBe(a[0]);
+    expect(line.getAttribute('y2')).toBe(b[1]);
     expect(nodes[0]).toEqual({ id: 'a', group: 1 });
     expect(links[0]).toEqual({ source: 'a', target: 'b' });
   });
 
   it('moves the nodes while the simulation runs', async () => {
     const { fixture, all } = render(ForceDirectedComponent, { nodes, links });
-    const before = attributes(all('circle'), 'cx');
+    const before = positions(all('circle'));
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(attributes(all('circle'), 'cx')).not.toEqual(before);
+      expect(positions(all('circle'))).not.toEqual(before);
     });
   });
 });
@@ -226,9 +231,8 @@ describe('StackedBarComponent', () => {
     const { all } = render(StackedBarComponent, { data: bars, tickFormat: (v: number) => `${v}!` });
     expect(text(all('rect title'))).toEqual(['B, young', 'A, young', 'B, old', 'A, old']);
     const [bottom, , top] = all('rect:has(title)');
-    expect(Number(top.getAttribute('y')) + Number(top.getAttribute('height'))).toBe(
-      Number(bottom.getAttribute('y')),
-    );
+    const [[, bottomY], [, topY]] = positions([bottom, top]);
+    expect(Number(topY) + Number(top.getAttribute('height'))).toBe(Number(bottomY));
     expect(text(all('.tick'))).toContain('70!');
   });
 
@@ -453,9 +457,9 @@ describe('ScatterComponent', () => {
         { x: 10, y: 10 },
       ],
     });
-    expect(attributes(all('.point'), 'transform')).toEqual([
-      'translate(0, 250)',
-      'translate(340, 0)',
+    expect(positions(all('.point'))).toEqual([
+      ['0', '250'],
+      ['340', '0'],
     ]);
     expect(all('.point')[0].getAttribute('d')).toMatch(/^M/);
   });
@@ -470,7 +474,7 @@ describe('SunburstComponent', () => {
 
     all('path')
       .find((e) => e.textContent!.startsWith('branch'))!
-      .dispatchEvent(new MouseEvent('click'));
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     expect(paths()).not.toEqual(initial);
 

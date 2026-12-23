@@ -5,20 +5,23 @@
     [attr.viewBox]="`0 0 ${width()} ${height()}`"
   >
     <g ngvzTransform [translateX]="margin().left" [translateY]="margin().top">
-      @for (group of chart.groups; track group.name) {
-        <g ngvzTransform [translateX]="group.x">
-          @for (bar of group.bars; track bar.key) {
-            <rect
-              [attr.x]="bar.x"
-              [attr.y]="bar.y"
-              [attr.width]="bar.width"
-              [attr.height]="bar.height"
-              [ngvzFillOrdinal]="bar.key"
-              [colors]="chart.colors"
-            >
-              <title>{{ group.name }}, {{ bar.key }}</title>
-            </rect>
-          }
+      @for (bar of marks(); track bar.id) {
+        <g [ngvz-mark]="bar" [chart]="this" ngvzTransform [translateX]="bar.x" [translateY]="bar.y">
+          <rect [attr.width]="bar.width" [attr.height]="bar.height" [style.fill]="bar.color">
+            @if (!tooltipSlot()) {
+              <title>{{ title(bar) }}</title>
+            }
+          </rect>
+          <ng-container ngProjectAs="text">
+            @if (labelSlot(); as slot) {
+              <text class="value" [attr.x]="bar.width / 2" y="-4">
+                <ng-container
+                  [ngTemplateOutlet]="slot.template"
+                  [ngTemplateOutletContext]="{ $implicit: bar }"
+                />
+              </text>
+            }
+          </ng-container>
         </g>
       }
 
@@ -29,10 +32,16 @@
         [translateY]="chart.innerHeight"
         [scale]="chart.x"
         position="bottom"
+        [tickTemplate]="xTickSlot()?.template"
       ></g>
-      <g ngvz-axis class="no-domain" [scale]="chart.y" position="left">
-        <ng-container *ngvzTick="let value">{{ tickFormat()(+value) }}</ng-container>
-      </g>
+      <g
+        ngvz-axis
+        class="no-domain"
+        [scale]="chart.y"
+        position="left"
+        [tickFormat]="tickFormat()"
+        [tickTemplate]="yTickSlot()?.template"
+      ></g>
       <text class="label" x="2" y="0.5" dy="0.32em">{{ yLabel() }}</text>
 
       @for (key of chart.legend; track key) {
@@ -49,4 +58,7 @@
       }
     </g>
   </svg>
+  @if (tooltipSlot() && hover()) {
+    <ngvz-tooltip [chart]="this" />
+  }
 }

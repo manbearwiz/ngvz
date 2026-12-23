@@ -1,8 +1,11 @@
-import { Component, computed, input, numberAttribute } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { hierarchy, pack } from 'd3-hierarchy';
+import { NgvzChart } from '../core/chart/chart';
+import { MarkComponent } from '../core/chart/mark.component';
+import { TooltipComponent } from '../core/chart/tooltip.component';
 import { ClipPathToDirective } from '../core/clip-path-to/clip-path-to.directive';
 import { OrdinalColorScale } from '../core/color-scale/color-scale';
-import { FillOrdinalDirective } from '../core/fill-ordinal/fill-ordinal.directive';
 import { SplitPascalCasePipe } from '../core/split-pascal-case/split-pascal-case.pipe';
 import { TextColumnComponent } from '../core/text-column/text-column.component';
 import { TransformDirective } from '../core/transform/transform.directive';
@@ -16,15 +19,23 @@ export interface BubbleDatum {
   group?: string;
 }
 
-interface BubbleNode extends BubbleDatum {
-  children?: readonly BubbleDatum[];
+/** A mark of the bubble chart. */
+export interface BubbleMark<T extends BubbleDatum = BubbleDatum> {
+  datum: T;
+  color: string;
+  x: number;
+  y: number;
+  /** Radius of the circle. */
+  r: number;
 }
 
 @Component({
   selector: 'ngvz-bubble',
   imports: [
     ClipPathToDirective,
-    FillOrdinalDirective,
+    MarkComponent,
+    NgTemplateOutlet,
+    TooltipComponent,
     SplitPascalCasePipe,
     TextColumnComponent,
     TransformDirective,
@@ -33,22 +44,44 @@ interface BubbleNode extends BubbleDatum {
   templateUrl: './bubble.component.html',
   styleUrl: './bubble.component.scss',
 })
-export class BubbleComponent {
+export class BubbleComponent<T extends BubbleDatum = BubbleDatum> extends NgvzChart<BubbleMark<T>> {
   readonly width = input.required<number, unknown>({ transform: numberAttribute });
   readonly height = input.required<number, unknown>({ transform: numberAttribute });
-  readonly nodes = input.required<readonly BubbleDatum[] | null | undefined>();
+  readonly nodes = input.required<readonly T[] | null | undefined>();
   readonly bubblePadding = input(1.5);
   readonly colors = input<readonly string[]>();
 
-  protected readonly leaves = computed(() => {
+  private readonly colorScale = inject(OrdinalColorScale);
+
+  readonly marks = computed(() => {
     const nodes = this.nodes();
     if (!nodes?.length) {
       return [];
     }
-    const root = hierarchy<BubbleNode>({ id: '', value: 0, children: nodes }).sum((d) => d.value);
-    return pack<BubbleNode>()
+    // The root has no datum of its own.
+    const root = hierarchy<{ datum?: T; children?: { datum: T }[] }>({
+      children: nodes.map((datum) => ({ datum })),
+    }).sum(({ datum }) => datum?.value ?? 0);
+    return pack<(typeof root)['data']>()
       .size([this.width(), this.height()])
       .padding(this.bubblePadding())(root)
-      .leaves();
+      .leaves()
+      .flatMap(({ data: { datum }, x, y, r }): BubbleMark<T>[] =>
+        datum
+          ? [
+              {
+                datum,
+                color: this.colorScale.color(datum.group ?? datum.id, this.colors()),
+                x,
+                y,
+                r,
+              },
+            ]
+          : [],
+      );
   });
+
+  override title({ datum }: BubbleMark<T>): string {
+    return `${datum.id} ${datum.value}`;
+  }
 }

@@ -11,6 +11,7 @@ import { AxisComponent, AxisPosition, AxisScale, NgvzTickDirective } from './axi
       <g class="custom" ngvz-axis [scale]="scale()" position="left">
         <ng-container *ngvzTick="let tick">{{ tick }}%</ng-container>
       </g>
+      <g class="formatted" ngvz-axis [scale]="scale()" [tickFormat]="format" position="left"></g>
       <g class="counted" ngvz-axis [scale]="scale()" [tickCount]="2" position="bottom"></g>
     </svg>
   `,
@@ -18,6 +19,7 @@ import { AxisComponent, AxisPosition, AxisScale, NgvzTickDirective } from './axi
 class Host {
   readonly scale = signal<AxisScale>(scaleLinear().domain([0, 0.4]).range([0, 100]));
   readonly position = signal<AxisPosition>('bottom');
+  readonly format = (value: number) => `#${value}`;
 }
 
 function setup() {
@@ -66,6 +68,16 @@ describe('AxisComponent', () => {
     host.scale.set(scale);
     fixture.detectChanges();
     expect(all('.custom .tick')[0].textContent!.trim()).toBe(`${scale.ticks()[0]}%`);
+  });
+
+  it('formats numbers like asked to, but not dates', () => {
+    const { fixture, host, all } = setup();
+    const label = () => all('.formatted .tick')[0].textContent!.trim();
+    expect(label()).toBe('#0');
+
+    host.scale.set(scaleUtc([Date.UTC(2020, 0), Date.UTC(2025, 0)], [0, 100]));
+    fixture.detectChanges();
+    expect(label()).toBe('2020');
   });
 
   it('keeps the elements of dates that are still shown', () => {

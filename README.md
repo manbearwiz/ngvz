@@ -49,6 +49,27 @@ export class App {
 | Sunburst             | `SunburstComponent`      | `ngvz-sunburst`       |
 | Treemap              | `TreemapComponent`       | `ngvz-treemap`        |
 
+## Customize
+
+Templates replace the marks, labels, tooltips and axis ticks of a chart. They get the type of your data from a reference to the chart:
+
+```html
+<ngvz-pie #pie width="400" height="400" [data]="data" (markClick)="open($event.datum)">
+  <svg:path *ngvzMark="let slice of pie" [attr.d]="slice.path" [style.fill]="slice.color" />
+  <ng-container *ngvzLabel="let slice of pie">{{ slice.datum.id }}</ng-container>
+  <p *ngvzTooltip="let slice of pie">{{ slice.share | percent }}</p>
+</ngvz-pie>
+```
+
+| Directive                     | Replaces                                                                | Import                                        |
+| ----------------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
+| `*ngvzMark`                   | The shape of a mark. The outermost SVG element needs the prefix `svg:`. | `NgvzMarkDirective`                           |
+| `*ngvzLabel`                  | The text of a label.                                                    | `NgvzLabelDirective`                          |
+| `*ngvzTooltip`                | The browser's own tooltip, with HTML.                                   | `NgvzTooltipDirective`                        |
+| `*ngvzXTick` and `*ngvzYTick` | The text of the axis ticks.                                             | `NgvzXTickDirective` and `NgvzYTickDirective` |
+
+All charts also have the outputs `markClick` and `markHover`. The documentation has live recipes for every chart.
+
 The directives and pipes that the charts are made of, such as `[ngvz-axis]`, `[ngvzTransform]` and `[ngvzFillOrdinal]`, are exported too, so you can build your own.
 
 ## Contributing

@@ -1,14 +1,26 @@
 <svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
   <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
-    @for (arc of arcs(); track arc.node) {
-      <path
-        [attr.d]="arc.path"
-        [ngvzFillOrdinal]="arc.group"
-        [colors]="colors()"
-        (click)="focus.set(arc.node)"
-      >
-        <title>{{ arc.node.data.name }} {{ arc.node.value }}</title>
-      </path>
+    @for (arc of marks(); track arc.node) {
+      <g [ngvz-mark]="arc" [chart]="this" (click)="focus.set(arc.node)">
+        <path [attr.d]="arc.path" [style.fill]="arc.color">
+          @if (!tooltipSlot()) {
+            <title>{{ title(arc) }}</title>
+          }
+        </path>
+        <ng-container ngProjectAs="text">
+          @if (labelSlot(); as slot) {
+            <text ngvzTransform [translate]="arc.centroid" dy="0.32em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: arc }"
+              />
+            </text>
+          }
+        </ng-container>
+      </g>
     }
   </g>
 </svg>
+@if (tooltipSlot() && hover()) {
+  <ngvz-tooltip [chart]="this" />
+}

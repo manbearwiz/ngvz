@@ -25,7 +25,7 @@ export function seriesValue(datum: SeriesDatum, key: string): number | undefined
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-export function sortByX(data: readonly SeriesDatum[]): SeriesDatum[] {
+export function sortByX<T extends SeriesDatum>(data: readonly T[]): T[] {
   return [...data].sort((a, b) => a.x.valueOf() - b.x.valueOf());
 }
 
@@ -43,6 +43,9 @@ export function seriesXScale(
   }
   return utc ? scaleUtc(domain, range) : scaleTime(domain, range);
 }
+
+/** The horizontal scale of a line or area chart. */
+export type SeriesXScale = ReturnType<typeof seriesXScale>;
 
 /** Number of horizontal ticks whose labels don't overlap. */
 export function seriesXTickCount(width: number): number {

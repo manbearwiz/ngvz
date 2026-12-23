@@ -11,18 +11,33 @@
         [translateY]="chart.innerHeight"
         [scale]="chart.x"
         position="bottom"
+        [tickTemplate]="xTickSlot()?.template"
       ></g>
-      <g ngvz-axis [scale]="chart.y" position="left"></g>
-      @for (point of chart.data; track $index) {
-        <path
-          class="point"
-          [ngvzSymbol]="point"
-          [symbolType]="symbolType()"
+      <g ngvz-axis [scale]="chart.y" position="left" [tickTemplate]="yTickSlot()?.template"></g>
+      @for (point of marks(); track $index) {
+        <g
+          [ngvz-mark]="point"
+          [chart]="this"
           ngvzTransform
-          [translateX]="chart.x(point.x)"
-          [translateY]="chart.y(point.y)"
-        ></path>
+          [translateX]="point.x"
+          [translateY]="point.y"
+        >
+          <path class="point" [ngvzSymbol]="point.datum" [symbolType]="symbolType()"></path>
+          <ng-container ngProjectAs="text">
+            @if (labelSlot(); as slot) {
+              <text x="8" dy="0.32em">
+                <ng-container
+                  [ngTemplateOutlet]="slot.template"
+                  [ngTemplateOutletContext]="{ $implicit: point }"
+                />
+              </text>
+            }
+          </ng-container>
+        </g>
       }
     </g>
   </svg>
+  @if (tooltipSlot() && hover()) {
+    <ngvz-tooltip [chart]="this" />
+  }
 }

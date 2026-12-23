@@ -16,3 +16,8 @@ circle {
   stroke: var(--ngvz-background, #fff);
   stroke-width: 1.5px;
 }
+
+text {
+  fill: currentColor;
+  font: 10px sans-serif;
+}

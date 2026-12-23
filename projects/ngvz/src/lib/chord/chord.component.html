@@ -1,7 +1,19 @@
 <svg [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="`0 0 ${width()} ${height()}`">
   <g ngvzTransform [translateX]="width() / 2" [translateY]="height() / 2">
-    @for (group of groups(); track group.index) {
-      <path [attr.d]="group.path" [ngvzFillOrdinal]="group.index" [colors]="colors()"></path>
+    @for (group of arcs(); track group.mark.index) {
+      <g [ngvz-mark]="group.mark" [chart]="this">
+        <path [attr.d]="group.mark.path" [style.fill]="group.mark.color"></path>
+        <ng-container ngProjectAs="text">
+          @if (labelSlot(); as slot) {
+            <text class="label" ngvzTransform [translate]="group.mark.centroid" dy="0.32em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: group.mark }"
+              />
+            </text>
+          }
+        </ng-container>
+      </g>
       @for (tick of group.ticks; track tick.value) {
         <g class="tick" ngvzTransform [rotate]="tick.rotate" [translateX]="outerRadius()">
           <line x2="6"></line>
@@ -20,8 +32,13 @@
     }
     <g class="ribbons">
       @for (ribbon of ribbons(); track $index) {
-        <path [attr.d]="ribbon.path" [ngvzFillOrdinal]="ribbon.index" [colors]="colors()"></path>
+        <g [ngvz-mark]="ribbon" [chart]="this">
+          <path [attr.d]="ribbon.path" [style.fill]="ribbon.color"></path>
+        </g>
       }
     </g>
   </g>
 </svg>
+@if (tooltipSlot() && hover()) {
+  <ngvz-tooltip [chart]="this" />
+}

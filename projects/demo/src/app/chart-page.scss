@@ -1,3 +1,23 @@
+// Stays in view next to the controls, which end with the surrounding section.
+.live {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+
+  // Leave room for the controls.
+  ::ng-deep svg {
+    max-height: 55vh;
+  }
+
+  // Below the navigation, which is at the top here.
+  @media (max-width: 48rem) {
+    top: 4rem;
+  }
+}
+
 .table {
   overflow-x: auto;
 }
@@ -13,4 +33,8 @@ td {
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+}
+
+.placeholder {
+  min-height: 24rem;
 }

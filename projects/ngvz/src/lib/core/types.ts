@@ -13,6 +13,22 @@ export interface BarDatum {
   values: ReadonlyMap<string, number>;
 }
 
+/** A mark of the grouped and stacked bar charts. */
+export interface Bar<T extends BarDatum = BarDatum> {
+  /** Unique within the chart. */
+  id: string;
+  /** The category. */
+  datum: T;
+  /** Name of the series. */
+  series: string;
+  value: number;
+  color: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 /** One position on the horizontal axis of a line or area chart, with a value per series. */
 export interface SeriesDatum {
   x: number | Date;
