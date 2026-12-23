@@ -1,9 +1,11 @@
 // Charts
+export * from './lib/area/area.component';
 export * from './lib/bubble/bubble.component';
 export * from './lib/chord/chord.component';
 export * from './lib/force-directed/force-directed.component';
 export * from './lib/grouped-bar/grouped-bar.component';
 export * from './lib/histogram/histogram.component';
+export * from './lib/line/line.component';
 export * from './lib/pie/pie.component';
 export * from './lib/radial-tree/radial-tree.component';
 export * from './lib/scatter/scatter.component';

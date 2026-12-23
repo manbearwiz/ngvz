@@ -1,18 +1,22 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { curveStep } from 'd3-shape';
+import { AreaComponent } from './area/area.component';
 import { BubbleComponent } from './bubble/bubble.component';
 import { ChordComponent } from './chord/chord.component';
 import { ForceDirectedComponent } from './force-directed/force-directed.component';
 import { GroupedBarComponent } from './grouped-bar/grouped-bar.component';
 import { HistogramComponent } from './histogram/histogram.component';
+import { LineComponent } from './line/line.component';
 import { PieComponent } from './pie/pie.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
 import { ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
 import { SunburstComponent } from './sunburst/sunburst.component';
 import { TreemapComponent } from './treemap/treemap.component';
+import { NGVZ_ORDINAL_COLORS } from './core/color-scale/color-scale';
 import { formatCompact } from './core/format-compact';
-import { BarDatum, TreeNode } from './core/types';
+import { BarDatum, SeriesDatum, TreeNode } from './core/types';
 
 function render<T>(type: Type<T>, inputs: Record<string, unknown>) {
   const fixture = TestBed.createComponent(type);
@@ -63,13 +67,26 @@ const bars: BarDatum[] = [
   },
 ];
 
+/** One datum per position, from the values of each series. */
+function series(
+  xs: (number | Date)[],
+  values: Record<string, (number | null | undefined)[]>,
+): SeriesDatum[] {
+  return xs.map((x, i) => ({
+    x,
+    values: new Map(Object.entries(values).map(([key, column]) => [key, column[i]])),
+  }));
+}
+
 describe('without data', () => {
   it.each<[string, Type<unknown>, string[]]>([
+    ['area', AreaComponent, ['data']],
     ['bubble', BubbleComponent, ['nodes']],
     ['chord', ChordComponent, ['data']],
     ['force-directed', ForceDirectedComponent, ['nodes', 'links']],
     ['grouped-bar', GroupedBarComponent, ['data']],
     ['histogram', HistogramComponent, ['data']],
+    ['line', LineComponent, ['data']],
     ['pie', PieComponent, ['data']],
     ['radial-tree', RadialTreeComponent, ['data']],
     ['scatter', ScatterComponent, ['data']],
@@ -241,6 +258,165 @@ describe('HistogramComponent', () => {
   it('draws a single distinct value', () => {
     const { all } = render(HistogramComponent, { data: [5, 5] });
     expect(text(all('.bar'))).toEqual(['2']);
+  });
+});
+
+// The plotting area is 200 by 100.
+const seriesSize = {
+  width: 220,
+  height: 120,
+  margin: { top: 10, right: 10, bottom: 10, left: 10 },
+};
+
+describe('LineComponent', () => {
+  const paths = (elements: Element[]) => attributes(elements, 'd');
+
+  it('draws a line per series, in the order of x', () => {
+    const { all } = render(LineComponent, {
+      ...seriesSize,
+      data: series([2, 0, 1], { a: [10, 0, 5], b: [0, 10, 10] }),
+    });
+    expect(paths(all('.line'))).toEqual(['M0,100L100,50L200,0', 'M0,0L100,0L200,100']);
+    expect(text(all('.line title'))).toEqual(['a', 'b']);
+  });
+
+  it.each([null, undefined, NaN])('leaves a gap for %s', (missing) => {
+    const { all } = render(LineComponent, {
+      ...seriesSize,
+      data: series([0, 1, 2, 3, 4], { a: [0, 10, missing, 10, 0] }),
+    });
+    expect(paths(all('.line'))).toEqual(['M0,100L50,0M150,0L200,100']);
+  });
+
+  it('draws a dot for a point between two gaps', () => {
+    const { all } = render(LineComponent, {
+      ...seriesSize,
+      data: series([0, 1, 2, 3, 4], { a: [0, 0, null, 10, null] }),
+    });
+    expect(attributes(all('circle'), 'cx')).toEqual(['150']);
+    expect(attributes(all('circle'), 'cy')).toEqual(['0']);
+    expect(fills(all('circle'))).toEqual(all('.line').map((e) => e.style.stroke));
+  });
+
+  it('leaves a gap where a series is absent, even from the first datum', () => {
+    const { all } = render(LineComponent, {
+      ...seriesSize,
+      data: [
+        { x: 0, values: new Map([['a', 0]]) },
+        {
+          x: 1,
+          values: new Map([
+            ['a', 10],
+            ['b', 0],
+          ]),
+        },
+        { x: 2, values: new Map([['b', 10]]) },
+      ],
+    });
+    expect(paths(all('.line'))).toEqual(['M0,100L100,0', 'M100,100L200,0']);
+  });
+
+  it('labels dates, in UTC if asked to', () => {
+    const dates = [2023, 2024, 2025].map((year) => new Date(Date.UTC(year, 0)));
+    const { all } = render(LineComponent, {
+      data: series(dates, { a: [1, 2, 3] }),
+      width: 340,
+      utc: true,
+    });
+    const ticks = all('.tick').map((e) => e.textContent!.trim());
+    expect(ticks).toEqual(expect.arrayContaining(['2023', '2024', '2025']));
+  });
+
+  it('draws a single point, a constant and only gaps', () => {
+    const draw = (ys: (number | null)[]) =>
+      paths(
+        render(LineComponent, {
+          ...seriesSize,
+          data: series([...ys.keys()], { a: ys }),
+        }).all('.line'),
+      );
+    expect(draw([5])).toEqual(['M100,50Z']);
+    expect(draw([5, 5])).toEqual(['M0,50L200,50']);
+    expect(draw([null, null])).toEqual([null]);
+  });
+
+  it('gives legend entries the color of their lines, and has none for a single series', () => {
+    const { all, set } = render(LineComponent, { data: series([0, 1], { a: [1, 2], b: [2, 1] }) });
+    const strokes = all('.line').map((e) => e.style.stroke);
+    expect(strokes[0]).not.toBe(strokes[1]);
+    expect(fills(all('.legend rect'))).toEqual(strokes);
+    expect(text(all('.legend'))).toEqual(['a', 'b']);
+
+    set({ data: series([0, 1], { a: [1, 2] }) });
+    expect(all('.legend')).toEqual([]);
+  });
+
+  it('uses the provided palette, unless given colors', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: NGVZ_ORDINAL_COLORS, useValue: ['red'] }],
+    });
+    const { all, set } = render(LineComponent, { data: series([0, 1], { a: [1, 2] }) });
+    expect(all('.line')[0].style.stroke).toBe('red');
+    set({ colors: ['blue'] });
+    expect(all('.line')[0].style.stroke).toBe('blue');
+  });
+
+  it('draws the given curve', () => {
+    const { all } = render(LineComponent, {
+      ...seriesSize,
+      data: series([0, 1], { a: [0, 1] }),
+      curve: curveStep,
+    });
+    expect(paths(all('.line'))).toEqual(['M0,100L100,100L100,0L200,0']);
+  });
+});
+
+describe('AreaComponent', () => {
+  const paths = (elements: Element[]) => attributes(elements, 'd');
+
+  it('overlays the series from zero', () => {
+    const { all } = render(AreaComponent, {
+      ...seriesSize,
+      data: series([0, 1], { a: [5, 10], b: [10, 5] }),
+    });
+    expect(paths(all('.area'))).toEqual([
+      'M0,50L200,0L200,100L0,100Z',
+      'M0,0L200,50L200,100L0,100Z',
+    ]);
+    expect(all('.overlaid')).toHaveLength(2);
+    expect(text(all('.legend'))).toEqual(['a', 'b']);
+  });
+
+  it('stacks the series, with the legend in the same order', () => {
+    const { all } = render(AreaComponent, {
+      ...seriesSize,
+      data: series([0, 1], { a: [5, 4], b: [5, 6] }),
+      stacked: true,
+    });
+    expect(paths(all('.area'))).toEqual(['M0,50L200,60L200,100L0,100Z', 'M0,0L200,0L200,60L0,50Z']);
+    expect(all('.overlaid')).toEqual([]);
+    expect(text(all('.legend'))).toEqual(['b', 'a']);
+    expect(fills(all('.legend rect'))).toEqual(fills(all('.area')).reverse());
+  });
+
+  it('leaves a gap in a stacked series, and rests the others on what is left', () => {
+    const { all } = render(AreaComponent, {
+      ...seriesSize,
+      data: series([0, 1, 2, 3, 4], { a: [5, 5, null, 5, 5], b: [5, 5, 5, 5, 5] }),
+      stacked: true,
+    });
+    expect(paths(all('.area'))).toEqual([
+      'M0,50L50,50L50,100L0,100ZM150,50L200,50L200,100L150,100Z',
+      'M0,0L50,0L100,50L150,0L200,0L200,50L150,50L100,100L50,50L0,50Z',
+    ]);
+  });
+
+  it('includes zero for negative values', () => {
+    const { all } = render(AreaComponent, {
+      ...seriesSize,
+      data: series([0, 1], { a: [-10, -5] }),
+    });
+    expect(paths(all('.area'))).toEqual(['M0,100L200,50L200,0L0,0Z']);
   });
 });
 
