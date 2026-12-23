@@ -1,22 +1,25 @@
+import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { LineComponent, SeriesDatum } from 'ngvz';
 
+/** Monthly unemployment rate of four US metropolitan areas, in percent. */
 @Component({
   selector: 'app-line-example',
   imports: [LineComponent],
-  template: `<ngvz-line width="960" height="500" [data]="data" yLabel="Temperature (°C)" utc />`,
+  template: `<ngvz-line
+    width="960"
+    height="500"
+    [data]="rates.value()"
+    yLabel="Unemployment (%)"
+    utc
+  />`,
 })
 export class LineExample {
-  readonly data = Array.from({ length: 365 }, (_, day): SeriesDatum => {
-    const season = -Math.cos((day / 365) * 2 * Math.PI);
-    const outage = day > 90 && day < 120;
-    return {
-      x: new Date(Date.UTC(2025, 0, 1 + day)),
-      values: new Map([
-        ['Coast', 12 + 6 * season + Math.random() * 3],
-        ['Inland', outage ? null : 9 + 14 * season + Math.random() * 5],
-        ['Mountains', 1 + 10 * season + Math.random() * 4],
-      ]),
-    };
+  readonly rates = httpResource(() => 'data/metro-unemployment.json', {
+    parse: (json): SeriesDatum[] =>
+      (json as { date: string; [metro: string]: string | number }[]).map(({ date, ...rates }) => ({
+        x: new Date(date),
+        values: new Map(Object.entries(rates).map(([metro, rate]) => [metro, Number(rate)])),
+      })),
   });
 }

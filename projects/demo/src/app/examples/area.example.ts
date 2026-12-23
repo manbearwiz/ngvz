@@ -1,32 +1,34 @@
+import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { curveMonotoneX } from 'd3-shape';
 import { AreaComponent, SeriesDatum } from 'ngvz';
 
+/** Unemployed people in the US by industry. The data is in thousands. */
 @Component({
   selector: 'app-area-example',
   imports: [AreaComponent],
   template: `<ngvz-area
     width="960"
     height="500"
-    [data]="data"
-    [curve]="curve"
-    yLabel="Energy (MWh)"
+    [data]="unemployed.value()"
+    [margin]="margin"
+    yLabel="Unemployed people"
     stacked
     utc
   />`,
 })
 export class AreaExample {
-  readonly curve = curveMonotoneX;
+  // Fits the names of the industries in the legend.
+  readonly margin = { top: 20, right: 170, bottom: 30, left: 40 };
 
-  readonly data = Array.from({ length: 37 }, (_, month): SeriesDatum => {
-    const season = -Math.cos((month / 12) * 2 * Math.PI);
-    return {
-      x: new Date(Date.UTC(2023, month)),
-      values: new Map([
-        ['Hydro', 900 + Math.random() * 200],
-        ['Wind', 1200 - 500 * season + Math.random() * 400],
-        ['Solar', 700 + 600 * season + month * 20],
-      ]),
-    };
+  readonly unemployed = httpResource(() => 'data/industry-unemployment.json', {
+    parse: (json): SeriesDatum[] =>
+      (json as { date: string; [industry: string]: string | number }[]).map(
+        ({ date, ...counts }) => ({
+          x: new Date(date),
+          values: new Map(
+            Object.entries(counts).map(([industry, count]) => [industry, Number(count) * 1000]),
+          ),
+        }),
+      ),
   });
 }
