@@ -264,8 +264,7 @@
       </div>
       <p>
         <a routerLink="/guide" fragment="templates">Template slots and outputs</a> receive
-        <code>{{ chart.mark.type }}</code
-        >:
+        <code>{{ chart.mark.type }}</code>:
         @for (field of chart.mark.fields; track field) {
           <code>{{ field }}</code>{{ $last ? '.' : ', ' }}
         }
@@ -277,8 +276,7 @@
       Run <code>npm install ngvz</code> and save this standalone component—your edits and imports
       are already included.
       @if (dataFile(); as file) {
-        Also copy <a [href]="file" target="_blank">{{ file }}</a
-        >.
+        Also copy <a [href]="file" target="_blank">{{ file }}</a>.
       }
     </p>
     <app-editor

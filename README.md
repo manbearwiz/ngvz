@@ -63,12 +63,12 @@ Slot directives replace a chart’s marks, labels, tooltips, or axis ticks. They
 </ngvz-pie>
 ```
 
-| Directive                     | Replaces                                             | Import                                        |
-| ----------------------------- | ---------------------------------------------------- | --------------------------------------------- |
+| Directive                     | Replaces                                                          | Import                                        |
+| ----------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
 | `*ngvzMark`                   | Replaces the mark shape. Prefix the root SVG element with `svg:`. | `NgvzMarkDirective`                           |
-| `*ngvzLabel`                  | Replaces the mark label text.                        | `NgvzLabelDirective`                          |
-| `*ngvzTooltip`                | Replaces the native tooltip with custom HTML.        | `NgvzTooltipDirective`                        |
-| `*ngvzXTick` and `*ngvzYTick` | Replaces axis tick labels.                           | `NgvzXTickDirective` and `NgvzYTickDirective` |
+| `*ngvzLabel`                  | Replaces the mark label text.                                     | `NgvzLabelDirective`                          |
+| `*ngvzTooltip`                | Replaces the native tooltip with custom HTML.                     | `NgvzTooltipDirective`                        |
+| `*ngvzXTick` and `*ngvzYTick` | Replaces axis tick labels.                                        | `NgvzXTickDirective` and `NgvzYTickDirective` |
 
 Every component emits `markClick` and `markHover`. Open any example in the [studio](https://manbearwiz.github.io/ngvz/#/charts/pie) to edit it live.
 
@@ -96,12 +96,12 @@ ngvz-line {
 }
 ```
 
-| Custom property             | Sets                                                                  |
-| --------------------------- | --------------------------------------------------------------------- |
+| Custom property             | Sets                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------- |
 | `--ngvz-color-1`, `-2`, ... | Series colors, assigned by first key seen. Adjacent defaults are colorblind-safe. |
-| `--ngvz-padding`            | Space around the plot area for axes and labels.                       |
-| `--ngvz-background`         | Tooltip background and gap strokes between marks. Match your surface color. |
-| `--ngvz-mark-text`          | Label color rendered inside marks.                                    |
+| `--ngvz-padding`            | Space around the plot area for axes and labels.                                   |
+| `--ngvz-background`         | Tooltip background and gap strokes between marks. Match your surface color.       |
+| `--ngvz-mark-text`          | Label color rendered inside marks.                                                |
 
 Default colors adapt to the page’s [`color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme) via `light-dark()`.
 
