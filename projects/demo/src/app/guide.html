@@ -87,6 +87,14 @@
         <td>Custom HTML tooltip rendered on hover.</td>
       </tr>
       <tr>
+        <th scope="row"><code>*ngvzCrosshair</code></th>
+        <td>A datum and its points</td>
+        <td>
+          Crosshair with custom HTML, on line and area charts. Add <code>crosshair</code> to the
+          chart instead for the default one.
+        </td>
+      </tr>
+      <tr>
         <th scope="row"><code>*ngvzXTick</code> and <code>*ngvzYTick</code></th>
         <td>A text, number or date</td>
         <td>Custom axis tick text.</td>
@@ -124,10 +132,10 @@
 <p>Pass plain D3 scales with only a domain. <code>ngvzPlot</code> sets the range on a copy:</p>
 <pre><code>{{ scales }}</code></pre>
 <p>
-  CSS controls size and <code>padding</code> (axis margin). All 13 built-in visualizations are made
-  of the same building blocks. So are the 17
-  <a routerLink="/charts/solar-system">custom examples</a>, except that the radar chart and activity
-  rings only take their colors from them and are plain SVG otherwise.
+  CSS controls size and <code>padding</code> (axis margin). All 15 built-in visualizations are made
+  of the same building blocks. So are the 14
+  <a routerLink="/charts/solar-system">custom examples</a>, except that the activity rings only take
+  their colors from them and are plain SVG otherwise.
 </p>
 
 <h2 id="parts">Building blocks</h2>

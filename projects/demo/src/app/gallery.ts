@@ -37,12 +37,6 @@ const made: Recipe[] = [
     load: () => import('./story/5-own').then((m) => m.OwnStep),
   },
   {
-    file: 'examples/crosshair.example',
-    title: 'Crosshair',
-    description: 'Move over the lines to compare every city in one month.',
-    load: () => import('./examples/crosshair.example').then((m) => m.CrosshairExample),
-  },
-  {
     file: 'examples/bar-race.example',
     title: 'Bar chart race',
     description:
@@ -87,18 +81,6 @@ const made: Recipe[] = [
     title: 'Candlestick chart',
     description: 'Open, high, low, and close prices. Hollow candles rise, and filled ones fall.',
     load: () => import('./examples/candlestick.example').then((m) => m.CandlestickExample),
-  },
-  {
-    file: 'examples/radar.example',
-    title: 'Radar chart',
-    description: 'Compares ratings on six axes with d3-shape radial lines.',
-    load: () => import('./examples/radar.example').then((m) => m.RadarExample),
-  },
-  {
-    file: 'examples/bar.example',
-    title: 'Bar chart',
-    description: 'One <rect> and label per item, with a class binding to highlight the leader.',
-    load: () => import('./examples/bar.example').then((m) => m.BarExample),
   },
   {
     file: 'examples/sparkline.example',

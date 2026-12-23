@@ -40,6 +40,25 @@ export const recipes: Record<string, Recipe[]> = {
       load: () => import('./recipes/area.update').then((m) => m.AreaUpdate),
     },
   ],
+  bar: [
+    {
+      file: 'recipes/bar.slots',
+      title: slots,
+      description:
+        'Horizontal bars with a class to highlight a group, value labels, and a button to sort.',
+      load: () => import('./recipes/bar.slots').then((m) => m.BarSlots),
+    },
+    {
+      file: 'recipes/bar.css',
+      ...css,
+      load: () => import('./recipes/bar.css').then((m) => m.BarCss),
+    },
+    {
+      file: 'recipes/bar.update',
+      ...update,
+      load: () => import('./recipes/bar.update').then((m) => m.BarUpdate),
+    },
+  ],
   bubble: [
     {
       file: 'recipes/bubble.slots',
@@ -140,6 +159,12 @@ export const recipes: Record<string, Recipe[]> = {
       load: () => import('./recipes/line.slots').then((m) => m.LineSlots),
     },
     {
+      file: 'recipes/line.crosshair',
+      title: 'Crosshair',
+      description: 'Move over the lines to compare every city in one month, with HTML of your own.',
+      load: () => import('./recipes/line.crosshair').then((m) => m.LineCrosshair),
+    },
+    {
       file: 'recipes/line.css',
       ...css,
       load: () => import('./recipes/line.css').then((m) => m.LineCss),
@@ -166,6 +191,25 @@ export const recipes: Record<string, Recipe[]> = {
       file: 'recipes/pie.update',
       ...update,
       load: () => import('./recipes/pie.update').then((m) => m.PieUpdate),
+    },
+  ],
+  radar: [
+    {
+      file: 'recipes/radar.slots',
+      title: slots,
+      description:
+        'Hover dims the other shape and names its best side. Includes icons and fewer ring labels.',
+      load: () => import('./recipes/radar.slots').then((m) => m.RadarSlots),
+    },
+    {
+      file: 'recipes/radar.css',
+      ...css,
+      load: () => import('./recipes/radar.css').then((m) => m.RadarCss),
+    },
+    {
+      file: 'recipes/radar.update',
+      ...update,
+      load: () => import('./recipes/radar.update').then((m) => m.RadarUpdate),
     },
   ],
   'radial-tree': [

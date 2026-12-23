@@ -38,6 +38,13 @@ const bar: Content = {
 </div>`,
 };
 
+/** Shown by the crosshair of lines and areas. */
+const crosshair = `<div *ngvzCrosshair="let at of chart">
+  @for (point of at.points; track point.series) {
+    <div>{{ point.series }}: <strong>{{ point.value | number }}</strong></div>
+  }
+</div>`;
+
 const contents: Record<string, Content> = {
   area: {
     mark: `<svg:path
@@ -52,6 +59,12 @@ const contents: Record<string, Content> = {
     label: `<ng-container *ngvzLabel="let area of chart">{{ area.series }}</ng-container>`,
     tooltip: `<div *ngvzTooltip="let area of chart">
   <strong>{{ area.series }}</strong> now: {{ area.points.at(-1)?.value | number }}
+</div>`,
+  },
+  bar: {
+    ...bar,
+    tooltip: `<div *ngvzTooltip="let bar of chart">
+  <strong>{{ bar.datum.id }}</strong> {{ bar.value | number }}
 </div>`,
   },
   bubble: {
@@ -153,6 +166,24 @@ const contents: Record<string, Content> = {
   <strong>{{ slice.datum.id }}</strong> {{ slice.datum.value | number }}
 </div>`,
   },
+  radar: {
+    mark: `<svg:path
+  *ngvzMark="let shape of chart"
+  class="mark"
+  stroke-width="3"
+  fill-opacity="0.4"
+  [attr.d]="shape.path"
+  [style.fill]="shape.color"
+  [style.stroke]="shape.color"
+/>`,
+    label: `<ng-container *ngvzLabel="let shape of chart">{{ shape.series }}</ng-container>`,
+    tooltip: `<div *ngvzTooltip="let shape of chart">
+  <strong>{{ shape.series }}</strong>
+  @for (point of shape.points; track point.datum.name) {
+    <div>{{ point.datum.name }}: {{ point.value | number }}</div>
+  }
+</div>`,
+  },
   'radial-tree': {
     mark: `<svg:circle
   *ngvzMark="let node of chart"
@@ -238,7 +269,7 @@ function slot(title: string, tag: string, directive: string, content: string): T
 }
 
 /** What can be switched on or off in a chart. */
-export function togglesOf({ id, axes }: ChartDocs): Toggle[] {
+export function togglesOf({ id }: ChartDocs): Toggle[] {
   const tag = `ngvz-${id}`;
   const { mark, label, tooltip } = contents[id];
   const shapes = slot('Custom shapes', tag, 'ngvzMark', mark);
@@ -254,7 +285,7 @@ export function togglesOf({ id, axes }: ChartDocs): Toggle[] {
     slot('Custom labels', tag, 'ngvzLabel', label),
     slot('Custom tooltip', tag, 'ngvzTooltip', tooltip),
   ];
-  if (['area', 'grouped-bar', 'line', 'stacked-bar'].includes(id)) {
+  if (['area', 'grouped-bar', 'line', 'radar', 'stacked-bar'].includes(id)) {
     toggles.push({
       title: 'Legend',
       isOn: (template) => !template.includes(NO_LEGEND),
@@ -264,8 +295,8 @@ export function togglesOf({ id, axes }: ChartDocs): Toggle[] {
       }),
     });
   }
-  if (axes.length && ['area', 'line'].includes(id)) {
-    toggles.push({
+  if (['area', 'line'].includes(id)) {
+    toggles.push(slot('Custom crosshair', tag, 'ngvzCrosshair', crosshair), {
       title: 'Smooth curves',
       isOn: (template) => getAttribute(template, tag, 'curve') !== undefined,
       set: ({ template, styles }, on) => ({

@@ -156,8 +156,12 @@ export class Studio {
   protected readonly inputs = computed(
     () => this.entry().chart?.inputs.filter(({ type, range }) => range ?? type === 'boolean') ?? [],
   );
+  /** The one with values. */
   private readonly axis = computed(() => {
     const axes = this.entry().chart?.axes ?? [];
+    if (this.hasChart() && getAttribute(this.markup().template, this.tag(), 'horizontal')) {
+      return 'X';
+    }
     return axes.includes('Y') ? 'Y' : axes[0];
   });
   protected readonly title = computed(() => getTitle(this.markup().template));
@@ -165,7 +169,7 @@ export class Studio {
     const axis = this.axis();
     return axis && this.hasChart() ? getUnit(this.markup().template, axis) : null;
   });
-  protected readonly hasTarget = computed(() => this.axis() === 'Y');
+  protected readonly hasTarget = computed(() => this.axis() === 'Y' && this.entry().id !== 'radar');
   protected readonly target = computed(() => getTarget(this.markup().template));
   protected readonly height = computed(() => {
     const height = getDeclaration(this.markup().styles, 'height');
@@ -260,7 +264,10 @@ export class Studio {
     this.table.set(this.tableDocs()?.sample ?? '');
     const name = this.entry().id === 'bubble' ? 'nodes' : 'data';
     let template = setAttribute(this.markup().template, this.tag(), name, `[${name}]="data"`);
-    template = setAttribute(template, this.tag(), 'symbolType', null);
+    // These go with the data of the example.
+    for (const input of ['symbolType', 'max']) {
+      template = setAttribute(template, this.tag(), input, null);
+    }
     this.edit({ template }, true);
   }
 
