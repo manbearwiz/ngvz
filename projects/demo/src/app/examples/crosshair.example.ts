@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed } from '@angular/core';
 import { bisector } from 'd3-array';
 import { scaleLinear, scaleTime } from 'd3-scale';
 import {
@@ -28,22 +28,16 @@ import {
   ],
   providers: [OrdinalColorScale],
   template: `
+    @let month = closest(plot.pointer()?.x);
     <ngvz-legend [keys]="metros()" />
 
-    <svg
-      ngvzPlot
-      #plot="ngvzPlot"
-      [xScale]="time()"
-      [yScale]="percent"
-      (pointermove)="pointed.set(plot.valueAt($event).x)"
-      (pointerleave)="pointed.set(undefined)"
-    >
+    <svg ngvzPlot #plot="ngvzPlot" [xScale]="time()" [yScale]="percent">
       <g ngvzAxis="left" class="no-domain" [tickSize]="-plot.width()"></g>
       <g ngvzAxis="bottom"></g>
       @for (line of lines(); track line.metro) {
         <path [ngvzLine]="line.points" [style.stroke]="line.metro | ngvzColor" />
       }
-      @if (month(); as month) {
+      @if (month) {
         <g [style.translate]="plot.x(month.date) + 'px'">
           <line [attr.y2]="plot.height()" />
           @for (metro of metros(); track metro) {
@@ -53,7 +47,7 @@ import {
       }
     </svg>
 
-    @if (month(); as month) {
+    @if (month) {
       <ngvz-tooltip>
         <strong>{{ month.date | date: 'MMMM y' }}</strong>
         @for (metro of metros(); track metro) {
@@ -113,11 +107,9 @@ export class CrosshairExample {
   });
   readonly percent = scaleLinear().domain([0, 18]);
 
-  /** The date under the pointer. */
-  readonly pointed = signal<Date | undefined>(undefined);
-  /** The month closest to it. */
-  readonly month = computed(() => {
-    const [months, date] = [this.months(), this.pointed()];
+  /** The month that is closest to a date. */
+  closest(date: Date | undefined) {
+    const months = this.months();
     return date && months[bisector((month: { date: Date }) => month.date).center(months, date)];
-  });
+  }
 }

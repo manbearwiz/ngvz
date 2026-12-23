@@ -136,18 +136,15 @@ readonly age = scaleLinear().domain([18, 40]);
 readonly score = scaleLinear().domain([0, 100]);
 ```
 
-Lines and areas take the same values as the scales, so there is no path to compute. Like any SVG path, a line needs `fill: none` in your CSS. `plot.valueAt()` works the other way and turns the pointer into values, for crosshairs or dragging:
+Lines and areas take the same values as the scales, so there is no path to compute. Like any SVG path, a line needs `fill: none` in your CSS. `plot.pointer()` works the other way. It has the values under the pointer, or `null` while the pointer is elsewhere:
 
 ```html
-<svg
-  ngvzPlot
-  #plot="ngvzPlot"
-  [xScale]="time"
-  [yScale]="price"
-  (pointermove)="cursor.set(plot.valueAt($event).x)"
->
+<svg ngvzPlot #plot="ngvzPlot" [xScale]="time" [yScale]="price">
   <path [ngvzArea]="range()" />
   <path class="line" [ngvzLine]="prices()" [curve]="curve" />
+  @if (plot.pointer(); as at) {
+  <line [attr.x1]="plot.x(at.x)" [attr.x2]="plot.x(at.x)" [attr.y2]="plot.height()" />
+  }
 </svg>
 ```
 
@@ -155,6 +152,8 @@ Lines and areas take the same values as the scales, so there is no path to compu
 readonly prices = signal([{ x: new Date(2026, 0, 1), y: 12 }, { x: new Date(2026, 0, 2), y: 15 }]);
 readonly range = signal([{ x: new Date(2026, 0, 1), y0: 10, y1: 13 }, { x: new Date(2026, 0, 2), y0: 12, y1: 17 }]);
 ```
+
+To get the values for a click or while dragging, pass the event to `plot.valueAt($event)`.
 
 Browse [17 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: crosshair, bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, radar chart, bar chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, and solar system.
 
