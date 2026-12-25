@@ -1,10 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { extent } from 'd3-array';
-import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
+import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY } from '../core/scale';
+import { fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -60,16 +59,9 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 
   readonly yScale = computed(() => {
     const data = this.data();
-    if (!data?.length) {
-      return null;
-    }
-    // Bars are only comparable if the axis includes their baseline.
-    const [lowest, highest] = extent([0, ...data.flatMap((d) => [...d.values.values()])]) as [
-      number,
-      number,
-    ];
-    const domain = lowest === highest ? [0, 1] : [lowest, highest];
-    return fitY(scaleLinear().domain(domain).nice(), this.height());
+    return data?.length
+      ? fitY(scaleFromZero(data.flatMap((d) => [...d.values.values()])), this.height())
+      : null;
   });
 
   readonly marks = computed(() => {
@@ -82,7 +74,6 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     return (this.data() ?? []).flatMap((datum) =>
       this.series().map((series): Bar<T> => {
         const value = datum.values.get(series) ?? 0;
-        const [top, bottom] = [y(0), y(value)].sort((a, b) => a - b);
         return {
           id: JSON.stringify([datum.name, series]),
           datum,
@@ -90,9 +81,9 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
           value,
           color: this.colorScale.color(series),
           x: (x(datum.name) ?? 0) + (xSeries(series) ?? 0),
-          y: top,
+          y: y(Math.max(value, 0)),
           width: xSeries.bandwidth(),
-          height: bottom - top,
+          height: Math.abs(y(value) - y(0)),
         };
       }),
     );

@@ -1,11 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { extent, sum } from 'd3-array';
-import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
+import { sum } from 'd3-array';
+import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { stack, stackOffsetDiverging } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY } from '../core/scale';
+import { fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -71,14 +71,9 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
       .offset(stackOffsetDiverging)(this.sorted()),
   );
 
-  readonly yScale = computed(() => {
-    if (!this.data()?.length) {
-      return null;
-    }
-    const [lowest, highest] = extent([0, ...this.stacks().flat(2)]) as [number, number];
-    const domain = lowest === highest ? [0, 1] : [lowest, highest];
-    return fitY(scaleLinear().domain(domain).nice(), this.height());
-  });
+  readonly yScale = computed(() =>
+    this.data()?.length ? fitY(scaleFromZero(this.stacks().flat(2)), this.height()) : null,
+  );
 
   readonly marks = computed(() => {
     const [x, y] = [this.xScale(), this.yScale()];
