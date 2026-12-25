@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
+import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY } from '../core/scale';
+import { fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -32,6 +32,7 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
   ScaleBand<string>,
   ScaleLinear<number, number>
 > {
+  /** Values can be negative. */
   readonly data = input.required<readonly T[] | null | undefined>();
 
   private readonly colorScale = inject(OrdinalColorScale);
@@ -58,11 +59,9 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 
   readonly yScale = computed(() => {
     const data = this.data();
-    if (!data?.length) {
-      return null;
-    }
-    const highest = Math.max(...data.flatMap((d) => [...d.values.values()]));
-    return fitY(scaleLinear().domain([0, highest]).nice(), this.height());
+    return data?.length
+      ? fitY(scaleFromZero(data.flatMap((d) => [...d.values.values()])), this.height())
+      : null;
   });
 
   readonly marks = computed(() => {
@@ -82,9 +81,9 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
           value,
           color: this.colorScale.color(series),
           x: (x(datum.name) ?? 0) + (xSeries(series) ?? 0),
-          y: y(value),
+          y: y(Math.max(value, 0)),
           width: xSeries.bandwidth(),
-          height: this.height() - y(value),
+          height: Math.abs(y(value) - y(0)),
         };
       }),
     );

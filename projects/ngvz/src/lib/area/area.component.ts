@@ -1,13 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, booleanAttribute, computed, input } from '@angular/core';
-import { extent, greatest } from 'd3-array';
-import { scaleLinear } from 'd3-scale';
+import { greatest } from 'd3-array';
 import { area, stack } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart } from '../core/chart/chart';
 import { CrosshairComponent } from '../core/chart/crosshair.component';
 import { NgvzSeriesChart } from '../core/chart/series-chart';
-import { fitY } from '../core/scale';
+import { fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -90,13 +89,8 @@ export class AreaComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
     if (!this.data()?.length) {
       return null;
     }
-    // Areas are only comparable if the axis includes their baseline.
-    const [min = 0, max = 0] = extent(
-      [0, ...this.extents().flatMap(({ points }) => points.flatMap((d) => [d.y0, d.y1]))],
-      (value) => value,
-    );
-    const domain = min === max ? [0, 1] : [min, max];
-    return fitY(scaleLinear().domain(domain).nice(), this.height());
+    const values = this.extents().flatMap(({ points }) => points.flatMap((d) => [d.y0, d.y1]));
+    return fitY(scaleFromZero(values), this.height());
   });
 
   readonly marks = computed(() => {

@@ -1,13 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
-import { extent, max } from 'd3-array';
-import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
+import { max } from 'd3-array';
+import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { OrdinalColorScale } from '../core/color/color';
 import { CompactPipe } from '../core/compact/compact.pipe';
-import { fitX, fitY } from '../core/scale';
+import { fitX, fitY, scaleFromZero } from '../core/scale';
 import { PlotComponent } from '../plot/plot.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
 
@@ -76,11 +76,7 @@ export class BarComponent<T extends BarItem = BarItem> extends NgvzXYChart<
     if (!data?.length) {
       return null;
     }
-    // Bars are only comparable if the axis includes their baseline.
-    const [lowest, highest] = extent([0, ...data.map((d) => d.value)]) as [number, number];
-    const scale = scaleLinear()
-      .domain(lowest === highest ? [0, 1] : [lowest, highest])
-      .nice();
+    const scale = scaleFromZero(data.map((d) => d.value));
     return this.horizontal() ? fitX(scale, this.width()) : fitY(scale, this.height());
   });
 

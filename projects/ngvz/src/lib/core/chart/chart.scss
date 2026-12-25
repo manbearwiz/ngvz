@@ -24,3 +24,11 @@ svg {
   text-anchor: middle;
   pointer-events: none;
 }
+
+// The baseline of bars that can go down from it.
+.zero {
+  stroke: currentColor;
+  stroke-opacity: 0.4;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}

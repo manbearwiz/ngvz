@@ -1,5 +1,12 @@
-import { least } from 'd3-array';
-import type { ScaleBand, ScaleContinuousNumeric, ScalePoint, ScaleTime } from 'd3-scale';
+import { extent, least } from 'd3-array';
+import { scaleLinear } from 'd3-scale';
+import type {
+  ScaleBand,
+  ScaleContinuousNumeric,
+  ScaleLinear,
+  ScalePoint,
+  ScaleTime,
+} from 'd3-scale';
 
 /**
  * The scales of d3-scale that a plot can use: linear, power, log and so on, time, band and point.
@@ -46,6 +53,16 @@ export function fitX<S extends PlotScale>(scale: S, width: number): S {
 /** A copy of the scale from bottom to top or, for categories, from top to bottom. */
 export function fitY<S extends PlotScale>(scale: S, height: number): S {
   return fit(scale, isDiscrete(scale) ? [0, height] : [height, 0]);
+}
+
+/** A scale for bars and areas, which are only comparable if the axis includes their baseline. */
+export function scaleFromZero(
+  values: readonly (number | undefined)[],
+): ScaleLinear<number, number> {
+  const [min = 0, max = 0] = extent([0, ...values], (value) => value);
+  return scaleLinear()
+    .domain(min === max ? [0, 1] : [min, max])
+    .nice();
 }
 
 export function position<S extends PlotScale>(
