@@ -100,14 +100,14 @@ Extra SVG children render inside the plot using the chart’s live scales (`x()`
 
 ## Axis ranges
 
-Axes fit the data. Set a range to keep them the same while data changes, or in charts next to each other:
+Axes fit the data. Set an end to keep it the same while data changes, or in charts next to each other. The ends you leave out still fit the data:
 
 ```html
-<ngvz-line [data]="cpu()" [xDomain]="[start, end]" [yDomain]="[0, 100]" />
-<ngvz-bar [data]="scores()" [domain]="[0, 10]" />
+<ngvz-line [data]="cpu()" [xMin]="start" [xMax]="end" yMin="0" yMax="100" />
+<ngvz-bar [data]="scores()" max="10" />
 ```
 
-Line, area, and scatter charts take `xDomain` and `yDomain`. Bar, grouped bar, stacked bar, and histogram charts take `domain`, for their values. The axis of bars and areas always includes zero.
+Line, area, and scatter charts take `xMin`, `xMax`, `yMin`, and `yMax`. Bar, grouped bar, stacked bar, and histogram charts take `min` and `max`, for their values. The axis of bars and areas always includes zero.
 
 ## Style
 

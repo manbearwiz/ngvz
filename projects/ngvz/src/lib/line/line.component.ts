@@ -68,7 +68,7 @@ export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       return null;
     }
     const values = this.series().flatMap((key) => data.map((d) => seriesValue(d, key)));
-    return fitY(scaleOf(values, this.yDomain()), this.height());
+    return fitY(scaleOf(values, this.yMin(), this.yMax()), this.height());
   });
 
   readonly marks = computed(() => {

@@ -90,7 +90,7 @@ export class AreaComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       return null;
     }
     const values = this.extents().flatMap(({ points }) => points.flatMap((d) => [d.y0, d.y1]));
-    return fitY(scaleFromZero(values, this.yDomain()), this.height());
+    return fitY(scaleFromZero(values, this.yMin(), this.yMax()), this.height());
   });
 
   readonly marks = computed(() => {
@@ -105,7 +105,7 @@ export class AreaComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       .y1((d) => y(d.y1 ?? 0))
       .curve(this.curve());
 
-    // The path is clipped, but the points of values outside of the domain are at its edge.
+    // The path is clipped, but the points of values outside of the axis are at its end.
     const edge = y.copy().clamp(true);
 
     return this.extents().map(({ key, points: extents }): AreaMark<T> => {

@@ -4,7 +4,7 @@ import { ScaleLinear } from 'd3-scale';
 import { SymbolType, symbol, symbolCircle } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { Domain, fitX, fitY, includes, scaleOf } from '../core/scale';
+import { AxisLimit, axisLimit, fitX, fitY, includes, scaleOf } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
@@ -34,10 +34,15 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
   ScaleLinear<number, number>
 > {
   readonly data = input.required<readonly T[] | null | undefined>();
-  /** Range of the horizontal axis, without the points outside. Defaults to what fits the data. */
-  readonly xDomain = input<Domain | null>();
-  /** Range of the vertical axis, without the points outside. Defaults to what fits the data. */
-  readonly yDomain = input<Domain | null>();
+  // Points outside of these are left out.
+  /** Start of the horizontal axis. Defaults to what fits the data, rounded. */
+  readonly xMin = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the horizontal axis. Defaults to what fits the data, rounded. */
+  readonly xMax = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** Start of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yMin = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yMax = input<number | null, AxisLimit>(null, { transform: axisLimit });
   /** Any d3-shape symbol type. */
   readonly symbolType = input<SymbolType>(symbolCircle);
 
@@ -45,12 +50,12 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
 
   readonly xScale = computed(() => {
     const values = this.data()?.map((d) => d.x);
-    return values?.length ? fitX(scaleOf(values, this.xDomain()), this.width()) : null;
+    return values?.length ? fitX(scaleOf(values, this.xMin(), this.xMax()), this.width()) : null;
   });
 
   readonly yScale = computed(() => {
     const values = this.data()?.map((d) => d.y);
-    return values?.length ? fitY(scaleOf(values, this.yDomain()), this.height()) : null;
+    return values?.length ? fitY(scaleOf(values, this.yMin(), this.yMax()), this.height()) : null;
   });
 
   readonly marks = computed(() => {

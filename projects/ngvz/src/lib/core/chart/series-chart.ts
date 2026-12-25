@@ -11,7 +11,7 @@ import { bisector } from 'd3-array';
 import { ScaleLinear } from 'd3-scale';
 import { CurveFactory, curveLinear } from 'd3-shape';
 import { OrdinalColorScale } from '../color/color';
-import { Domain, fitX, includes } from '../scale';
+import { AxisLimit, axisLimit, fitX, includes } from '../scale';
 import { SeriesXScale, seriesKeys, seriesXScale, sortByX } from '../series';
 import { SeriesDatum } from '../types';
 import { NgvzXYChart } from './chart';
@@ -51,10 +51,14 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
   readonly data = input.required<readonly T[] | null | undefined>();
   /** Any d3-shape curve. */
   readonly curve = input<CurveFactory>(curveLinear);
-  /** Range of the horizontal axis. Defaults to the extent of the data. */
-  readonly xDomain = input<Domain<number | Date> | null>();
-  /** Range of the vertical axis. Defaults to what fits the data, rounded. */
-  readonly yDomain = input<Domain | null>();
+  /** Start of the horizontal axis. Defaults to the first value of the data. */
+  readonly xMin = input<number | null, AxisLimit | Date>(null, { transform: axisLimit });
+  /** End of the horizontal axis. Defaults to the last value of the data. */
+  readonly xMax = input<number | null, AxisLimit | Date>(null, { transform: axisLimit });
+  /** Start of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yMin = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yMax = input<number | null, AxisLimit>(null, { transform: axisLimit });
   /** Whether to show dates in UTC instead of local time. */
   readonly utc = input(false, { transform: booleanAttribute });
   /** Whether to show the values of all series at the position closest to the pointer. */
@@ -67,7 +71,9 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
   protected readonly hasCrosshair = computed(() => this.crosshair() || !!this.crosshairSlot());
 
   /** Whether marks could be outside of the plotting area. */
-  protected readonly clipped = computed(() => !!(this.xDomain() || this.yDomain()));
+  protected readonly clipped = computed(() =>
+    [this.xMin(), this.xMax(), this.yMin(), this.yMax()].some((limit) => limit !== null),
+  );
 
   protected readonly colorScale = inject(OrdinalColorScale);
 
@@ -86,7 +92,9 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
 
   readonly xScale = computed(() => {
     const data = this.data();
-    return data?.length ? fitX(seriesXScale(data, this.utc(), this.xDomain()), this.width()) : null;
+    return data?.length
+      ? fitX(seriesXScale(data, this.utc(), this.xMin(), this.xMax()), this.width())
+      : null;
   });
 
   /** Whether the data is about times of the day, instead of whole days or longer. */

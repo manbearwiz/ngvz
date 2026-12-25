@@ -5,7 +5,7 @@ import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { stack, stackOffsetDiverging } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { Domain, fitX, fitY, scaleFromZero } from '../core/scale';
+import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -36,8 +36,10 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 > {
   /** Bars are sorted by descending total. Negative values are stacked down from zero. */
   readonly data = input.required<readonly T[] | null | undefined>();
-  /** Range of the values. Defaults to what fits the data, rounded. Always includes zero. */
-  readonly domain = input<Domain | null>();
+  /** Start of the axis of the values, at most zero. Defaults to what fits the data, rounded. */
+  readonly min = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the axis of the values, at least zero. Defaults to what fits the data, rounded. */
+  readonly max = input<number | null, AxisLimit>(null, { transform: axisLimit });
   readonly barPadding = input(0.05);
 
   private readonly colorScale = inject(OrdinalColorScale);
@@ -75,7 +77,7 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 
   readonly yScale = computed(() =>
     this.data()?.length
-      ? fitY(scaleFromZero(this.stacks().flat(2), this.domain()), this.height())
+      ? fitY(scaleFromZero(this.stacks().flat(2), this.min(), this.max()), this.height())
       : null,
   );
 
@@ -84,7 +86,7 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     if (!x || !y) {
       return [];
     }
-    // Bars of values outside of the domain end at its edge.
+    // Bars of values outside of the axis stop at its end.
     const edge = y.copy().clamp(true);
     return this.stacks().flatMap((points) =>
       points.map((point): Bar<T> => {

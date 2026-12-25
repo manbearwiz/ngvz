@@ -7,7 +7,7 @@ import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { OrdinalColorScale } from '../core/color/color';
 import { CompactPipe } from '../core/compact/compact.pipe';
-import { Domain, fitX, fitY, scaleFromZero } from '../core/scale';
+import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
 import { PlotComponent } from '../plot/plot.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
 
@@ -52,8 +52,10 @@ export class BarComponent<T extends BarItem = BarItem> extends NgvzXYChart<
 > {
   /** Drawn in this order. */
   readonly data = input.required<readonly T[] | null | undefined>();
-  /** Range of the values. Defaults to what fits the data, rounded. Always includes zero. */
-  readonly domain = input<Domain | null>();
+  /** Start of the axis of the values, at most zero. Defaults to what fits the data, rounded. */
+  readonly min = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the axis of the values, at least zero. Defaults to what fits the data, rounded. */
+  readonly max = input<number | null, AxisLimit>(null, { transform: axisLimit });
   /** Whether the bars go from left to right, which leaves more space for long names. */
   readonly horizontal = input(false, { transform: booleanAttribute });
 
@@ -80,7 +82,8 @@ export class BarComponent<T extends BarItem = BarItem> extends NgvzXYChart<
     }
     const scale = scaleFromZero(
       data.map((d) => d.value),
-      this.domain(),
+      this.min(),
+      this.max(),
     );
     return this.horizontal() ? fitX(scale, this.width()) : fitY(scale, this.height());
   });
@@ -97,7 +100,7 @@ export class BarComponent<T extends BarItem = BarItem> extends NgvzXYChart<
     if (!names || !values) {
       return [];
     }
-    // Bars of values outside of the domain end at its edge.
+    // Bars of values outside of the axis stop at its end.
     const edge = values.copy().clamp(true);
     return (this.data() ?? []).map((datum): BarMark<T> => {
       const { id, value } = datum;

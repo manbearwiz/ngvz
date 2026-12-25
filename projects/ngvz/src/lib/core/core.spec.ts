@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { symbol, symbolCircle, symbolStar } from 'd3-shape';
 import { ColorPipe, OrdinalColorScale } from './color/color';
 import { CompactPipe } from './compact/compact.pipe';
+import { axisLimit } from './scale';
 import { FormatPrefixPipe } from './format-prefix/format-prefix.pipe';
 import { SplitPascalCasePipe } from './split-pascal-case/split-pascal-case.pipe';
 import { SymbolPipe } from './symbol/symbol.pipe';
@@ -31,6 +32,20 @@ function setup() {
     query: (s: string) => element.querySelector<SVGElement>(s)!,
   };
 }
+
+describe('axisLimit', () => {
+  it.each([
+    [5, 5],
+    ['0', 0],
+    [new Date(7), 7],
+    ['', null],
+    [NaN, null],
+    [null, null],
+    [undefined, null],
+  ])('turns %s into %s', (value, expected) => {
+    expect(axisLimit(value)).toBe(expected);
+  });
+});
 
 describe('ColorPipe', () => {
   it('maps keys to CSS variables, and shares the scale of the surrounding component', () => {

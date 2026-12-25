@@ -1,6 +1,5 @@
-import { extent } from 'd3-array';
 import { ScaleLinear, ScaleTime, scaleLinear, scaleTime, scaleUtc } from 'd3-scale';
-import { Domain } from './scale';
+import { limitsOf } from './scale';
 import { SeriesDatum } from './types';
 
 /** The horizontal scale of a line or area chart. */
@@ -22,17 +21,22 @@ export function sortByX<T extends SeriesDatum>(data: readonly T[]): T[] {
 }
 
 /**
- * Scale with the domain, or else the extent of the data: a time scale for dates, and a linear one
- * for numbers.
+ * Scale with the given ends, or else the extent of the data: a time scale for dates, and a linear
+ * one for numbers.
  */
 export function seriesXScale(
   data: readonly SeriesDatum[],
   utc: boolean,
-  domain?: Domain<number | Date> | null,
+  min: number | null,
+  max: number | null,
 ): SeriesXScale {
-  const [min = 0, max = 1] = domain?.map(Number) ?? extent(data, (d) => d.x.valueOf());
+  const domain = limitsOf(
+    data.map((d) => d.x.valueOf()),
+    min,
+    max,
+  );
   if (!(data[0].x instanceof Date)) {
-    return scaleLinear().domain([min, max]);
+    return scaleLinear().domain(domain);
   }
-  return (utc ? scaleUtc() : scaleTime()).domain([min, max]);
+  return (utc ? scaleUtc() : scaleTime()).domain(domain);
 }

@@ -2,7 +2,6 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AreaComponent } from '../../area/area.component';
 import { LineComponent } from '../../line/line.component';
-import { Domain } from '../scale';
 import { NgvzCrosshairDirective, NgvzLabelDirective, NgvzTooltipDirective } from './slots';
 
 interface Month {
@@ -33,8 +32,9 @@ const at = (x: number | Date, a: number | null, b: number, note = ''): Month => 
     <ngvz-line
       #line
       [data]="data()"
-      [xDomain]="xDomain()"
-      [yDomain]="yDomain()"
+      xMin="0"
+      [xMax]="xMax()"
+      [yMax]="yMax()"
       [utc]="utc()"
       [crosshair]="crosshair()"
     >
@@ -49,14 +49,14 @@ const at = (x: number | Date, a: number | null, b: number, note = ''): Month => 
         </p>
       }
     </ngvz-line>
-    <ngvz-area [data]="data()" [yDomain]="yDomain()" stacked crosshair />
+    <ngvz-area [data]="data()" [yMax]="yMax()" stacked crosshair />
   `,
 })
 class Host {
   // Not in the order of x.
   readonly data = signal([at(10, 8, 2, 'last'), at(0, 0, 4, 'first'), at(4, null, 6, 'gap')]);
-  readonly xDomain = signal<Domain | null>(null);
-  readonly yDomain = signal<Domain | null>(null);
+  readonly xMax = signal<number | null>(null);
+  readonly yMax = signal<number | null>(null);
   readonly utc = signal(false);
   readonly crosshair = signal(true);
   readonly custom = signal(false);
@@ -137,12 +137,12 @@ describe('crosshair', () => {
     expect(area.dots()).toEqual([0, 16]);
   });
 
-  it('stays inside of the given domains, like the labels of lines', () => {
+  it('stays inside of the given axes, like the labels of lines', () => {
     const { fixture, host, line, area } = setup();
     const labels = () => line.all('.end').map((e) => e.getAttribute('x'));
     expect(labels()).toEqual(['100', '100']);
 
-    host.xDomain.set([0, 8]);
+    host.xMax.set(8);
     fixture.detectChanges();
     expect(labels()).toEqual(['0', '50']);
     // The datum at 10 is closer.
@@ -150,7 +150,7 @@ describe('crosshair', () => {
     expect(line.text()).toEqual(['4', 'b 6']);
     expect(line.dots()).toEqual([20]);
 
-    host.yDomain.set([0, 5]);
+    host.yMax.set(5);
     fixture.detectChanges();
     expect(labels()).toEqual(['0', '0']);
     expect(line.text()).toEqual(['4', 'b 6']);
