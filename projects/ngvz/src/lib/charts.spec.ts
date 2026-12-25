@@ -171,6 +171,24 @@ describe('BarComponent', () => {
     set({ data: [{ id: 'A', value: -5 }] });
     expect(all('rect').map(box)).toEqual([[67, 0, 267, 300]]);
   });
+
+  it('has the given domain, also if horizontal, and ends the bars at its edge', () => {
+    const { all, set } = render(BarComponent, { data, domain: [-5, 45] });
+    expect(spans(all('rect'))).toEqual([
+      [150, 120],
+      [270, 30],
+    ]);
+    set({ horizontal: true });
+    expect(all('rect').map((e) => [box(e)[0], box(e)[2]])).toEqual([
+      [40, 160],
+      [0, 40],
+    ]);
+    set({ horizontal: false, domain: null });
+    expect(spans(all('rect'))).toEqual([
+      [0, 200],
+      [200, 100],
+    ]);
+  });
 });
 
 describe('BubbleComponent', () => {
@@ -327,6 +345,19 @@ describe('GroupedBarComponent', () => {
     // The axis is the baseline already.
     expect(all('.zero')).toEqual([]);
   });
+
+  it('has the given domain with zero, and ends the bars at its edge', () => {
+    const { all } = render(GroupedBarComponent, {
+      data: rows({ a: 15, b: 45 }, { a: -10, b: 30 }),
+      domain: [10, 30],
+    });
+    expect(spans(all('rect'))).toEqual([
+      [150, 150],
+      [0, 300],
+      [300, 0],
+      [0, 300],
+    ]);
+  });
 });
 
 describe('RadarComponent', () => {
@@ -430,6 +461,18 @@ describe('StackedBarComponent', () => {
       [300, 0],
     ]);
     expect(all('.zero')).toEqual([]);
+  });
+
+  it('has the given domain, and ends the bars at its edge', () => {
+    const { all } = render(StackedBarComponent, {
+      data: rows({ a: 20, b: 20, c: 20 }),
+      domain: [0, 30],
+    });
+    expect(spans(all('rect'))).toEqual([
+      [100, 200],
+      [0, 100],
+      [0, 0],
+    ]);
   });
 });
 
@@ -548,6 +591,28 @@ describe('LineComponent', () => {
     });
     expect(paths(all('.line'))).toEqual(['M0,100L100,100L100,0L200,0']);
   });
+
+  it('has the given domains, and clips the lines', () => {
+    const data = series([0, 1, 2], { a: [1, 2, 7] });
+    const { all, set } = render(LineComponent, { data });
+    expect(all('.clipped')).toEqual([]);
+
+    set({ xDomain: [0, 4], yDomain: [0, 5] });
+    expect(paths(all('.clipped .line'))).toEqual(['M0,80L50,60L100,-40']);
+    set({ xDomain: null, yDomain: [7, 1] });
+    expect(paths(all('.clipped .line'))).toEqual(['M0,0L100,16.667L200,100']);
+    set({ yDomain: null });
+    expect(all('.clipped')).toEqual([]);
+  });
+
+  it('takes dates as a domain', () => {
+    const day = (n: number) => new Date(2026, 0, n);
+    const { all } = render(LineComponent, {
+      data: series([day(2), day(3)], { a: [0, 1] }),
+      xDomain: [day(1), day(5)],
+    });
+    expect(paths(all('.line'))).toEqual(['M50,100L100,0']);
+  });
 });
 
 describe('AreaComponent', () => {
@@ -595,6 +660,16 @@ describe('AreaComponent', () => {
     });
     expect(paths(all('.area'))).toEqual(['M0,100L200,50L200,0L0,0Z']);
   });
+
+  it('has the given domains with zero, and clips the areas', () => {
+    const { all } = render(AreaComponent, {
+      data: series([0, 1, 2], { a: [5, 20, 5] }),
+      xDomain: [0, 4],
+      yDomain: [5, 10],
+    });
+    expect(paths(all('.clipped .area'))).toEqual(['M0,50L50,-100L100,50L100,100L50,100L0,100Z']);
+    expect(text(all('.left'))).toContain('0');
+  });
 });
 
 describe('PieComponent', () => {
@@ -635,6 +710,17 @@ describe('ScatterComponent', () => {
       ['400', '0'],
     ]);
     expect(all('.point')[0].getAttribute('d')).toMatch(/^M/);
+  });
+
+  it('has the given domains, without the points outside', () => {
+    const data = [0, 5, 10].map((n) => ({ x: n, y: n }));
+    const { all, set } = render(ScatterComponent, { data, xDomain: [0, 20], yDomain: [5, 10] });
+    expect(positions(all('.point'))).toEqual([
+      ['100', '300'],
+      ['200', '0'],
+    ]);
+    set({ xDomain: null, yDomain: null });
+    expect(all('.point')).toHaveLength(3);
   });
 });
 

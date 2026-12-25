@@ -5,7 +5,7 @@ import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { stack, stackOffsetDiverging } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY, scaleFromZero } from '../core/scale';
+import { Domain, fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -36,6 +36,8 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 > {
   /** Bars are sorted by descending total. Negative values are stacked down from zero. */
   readonly data = input.required<readonly T[] | null | undefined>();
+  /** Range of the values. Defaults to what fits the data, rounded. Always includes zero. */
+  readonly domain = input<Domain | null>();
   readonly barPadding = input(0.05);
 
   private readonly colorScale = inject(OrdinalColorScale);
@@ -72,7 +74,9 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
   );
 
   readonly yScale = computed(() =>
-    this.data()?.length ? fitY(scaleFromZero(this.stacks().flat(2)), this.height()) : null,
+    this.data()?.length
+      ? fitY(scaleFromZero(this.stacks().flat(2), this.domain()), this.height())
+      : null,
   );
 
   readonly marks = computed(() => {
@@ -80,6 +84,8 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     if (!x || !y) {
       return [];
     }
+    // Bars of values outside of the domain end at its edge.
+    const edge = y.copy().clamp(true);
     return this.stacks().flatMap((points) =>
       points.map((point): Bar<T> => {
         const datum = point.data;
@@ -90,9 +96,9 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
           value: datum.values.get(points.key) ?? 0,
           color: this.colorScale.color(points.key),
           x: x(datum.name) ?? 0,
-          y: y(point[1]),
+          y: edge(point[1]),
           width: x.bandwidth(),
-          height: y(point[0]) - y(point[1]),
+          height: edge(point[0]) - edge(point[1]),
         };
       }),
     );

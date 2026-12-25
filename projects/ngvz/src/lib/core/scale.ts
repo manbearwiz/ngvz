@@ -33,6 +33,9 @@ export type TickValue<S> = S extends ScaleBand<string> | ScalePoint<string>
     ? Date
     : number;
 
+/** The lowest and highest value of an axis. */
+export type Domain<V = number> = readonly [min: V, max: V];
+
 export type DiscreteScale = ScaleBand<string> | ScalePoint<string>;
 
 export function isDiscrete(scale: PlotScale): scale is DiscreteScale {
@@ -55,14 +58,32 @@ export function fitY<S extends PlotScale>(scale: S, height: number): S {
   return fit(scale, isDiscrete(scale) ? [0, height] : [height, 0]);
 }
 
-/** A scale for bars and areas, which are only comparable if the axis includes their baseline. */
+/** A scale with exactly the domain, or else one that fits the values and is rounded. */
+export function scaleOf(
+  values: readonly (number | undefined)[],
+  domain?: Domain | null,
+): ScaleLinear<number, number> {
+  const [min = 0, max = 1] = extent(values, (value) => value);
+  return domain ? scaleLinear().domain(domain) : scaleLinear().domain([min, max]).nice();
+}
+
+/** The same for bars and areas, which are only comparable if the axis includes their baseline. */
 export function scaleFromZero(
   values: readonly (number | undefined)[],
+  domain?: Domain | null,
 ): ScaleLinear<number, number> {
-  const [min = 0, max = 0] = extent([0, ...values], (value) => value);
-  return scaleLinear()
-    .domain(min === max ? [0, 1] : [min, max])
-    .nice();
+  const [min = 0, max = 0] = extent([0, ...(domain ?? values)], (value) => value);
+  const withZero: Domain = min === max ? [0, 1] : [min, max];
+  return scaleOf(withZero, domain && withZero);
+}
+
+/** Whether the domain of a scale includes a value. */
+export function includes(
+  scale: ScaleLinear<number, number> | ScaleTime<number, number>,
+  value: number | Date,
+): boolean {
+  const [min = 0, max = 0] = extent(scale.domain(), Number);
+  return min <= Number(value) && Number(value) <= max;
 }
 
 export function position<S extends PlotScale>(

@@ -6,7 +6,7 @@ import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart } from '../core/chart/chart';
 import { CrosshairComponent } from '../core/chart/crosshair.component';
 import { NgvzSeriesChart } from '../core/chart/series-chart';
-import { fitY, scaleFromZero } from '../core/scale';
+import { fitY, includes, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -90,7 +90,7 @@ export class AreaComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       return null;
     }
     const values = this.extents().flatMap(({ points }) => points.flatMap((d) => [d.y0, d.y1]));
-    return fitY(scaleFromZero(values), this.height());
+    return fitY(scaleFromZero(values, this.yDomain()), this.height());
   });
 
   readonly marks = computed(() => {
@@ -105,14 +105,20 @@ export class AreaComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       .y1((d) => y(d.y1 ?? 0))
       .curve(this.curve());
 
+    // The path is clipped, but the points of values outside of the domain are at its edge.
+    const edge = y.copy().clamp(true);
+
     return this.extents().map(({ key, points: extents }): AreaMark<T> => {
       const points = extents.flatMap(({ datum, y0, y1 }): AreaPoint<T>[] => {
         const value = seriesValue(datum, key);
         return value === undefined || y0 === undefined || y1 === undefined
           ? []
-          : [{ datum, value, x: x(datum.x), y0: y(y0), y1: y(y1) }];
+          : [{ datum, value, x: x(datum.x), y0: edge(y0), y1: edge(y1) }];
       });
-      const thickest = greatest(points, (d) => Math.abs(d.y0 - d.y1));
+      const thickest = greatest(
+        points.filter(({ datum }) => includes(x, datum.x)),
+        (d) => Math.abs(d.y0 - d.y1),
+      );
       return {
         series: key,
         color: this.colorScale.color(key),

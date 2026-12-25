@@ -98,6 +98,17 @@ Extra SVG children render inside the plot using the chart’s live scales (`x()`
 </ngvz-line>
 ```
 
+## Axis ranges
+
+Axes fit the data. Set a range to keep them the same while data changes, or in charts next to each other:
+
+```html
+<ngvz-line [data]="cpu()" [xDomain]="[start, end]" [yDomain]="[0, 100]" />
+<ngvz-bar [data]="scores()" [domain]="[0, 10]" />
+```
+
+Line, area, and scatter charts take `xDomain` and `yDomain`. Bar, grouped bar, stacked bar, and histogram charts take `domain`, for their values. The axis of bars and areas always includes zero.
+
 ## Style
 
 Size, typography, and colors are standard CSS. Components fill their container width and resize automatically via `ResizeObserver`.

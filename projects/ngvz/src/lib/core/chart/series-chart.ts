@@ -11,7 +11,7 @@ import { bisector } from 'd3-array';
 import { ScaleLinear } from 'd3-scale';
 import { CurveFactory, curveLinear } from 'd3-shape';
 import { OrdinalColorScale } from '../color/color';
-import { fitX } from '../scale';
+import { Domain, fitX, includes } from '../scale';
 import { SeriesXScale, seriesKeys, seriesXScale, sortByX } from '../series';
 import { SeriesDatum } from '../types';
 import { NgvzXYChart } from './chart';
@@ -51,6 +51,10 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
   readonly data = input.required<readonly T[] | null | undefined>();
   /** Any d3-shape curve. */
   readonly curve = input<CurveFactory>(curveLinear);
+  /** Range of the horizontal axis. Defaults to the extent of the data. */
+  readonly xDomain = input<Domain<number | Date> | null>();
+  /** Range of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yDomain = input<Domain | null>();
   /** Whether to show dates in UTC instead of local time. */
   readonly utc = input(false, { transform: booleanAttribute });
   /** Whether to show the values of all series at the position closest to the pointer. */
@@ -61,6 +65,9 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
     { descendants: false },
   );
   protected readonly hasCrosshair = computed(() => this.crosshair() || !!this.crosshairSlot());
+
+  /** Whether marks could be outside of the plotting area. */
+  protected readonly clipped = computed(() => !!(this.xDomain() || this.yDomain()));
 
   protected readonly colorScale = inject(OrdinalColorScale);
 
@@ -79,7 +86,7 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
 
   readonly xScale = computed(() => {
     const data = this.data();
-    return data?.length ? fitX(seriesXScale(data, this.utc()), this.width()) : null;
+    return data?.length ? fitX(seriesXScale(data, this.utc(), this.xDomain()), this.width()) : null;
   });
 
   /** Whether the data is about times of the day, instead of whole days or longer. */
@@ -91,10 +98,16 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
     ),
   );
 
+  /** The data that the crosshair can be at. */
+  private readonly inside = computed(() => {
+    const scale = this.xScale();
+    return scale ? this.sorted().filter((d) => includes(scale, d.x)) : [];
+  });
+
   /** Apart from what is at the crosshair, which stays the same until another datum is closer. */
   private readonly closest = computed(() => {
     const x = this.plot().pointer()?.x;
-    const data = this.sorted();
+    const data = this.inside();
     return x === undefined || !data.length
       ? null
       : data[bisector((d: T) => d.x.valueOf()).center(data, x.valueOf() as number)];

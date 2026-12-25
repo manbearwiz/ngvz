@@ -42,6 +42,18 @@ const seriesInputs: InputDocs[] = [
       '{ x, values } items where x is a number or Date and values is a Map<string, number>. Missing keys leave gaps.',
   },
   {
+    name: 'xDomain',
+    type: '[number | Date, number | Date]',
+    default: 'min–max',
+    description: 'Range of the horizontal axis.',
+  },
+  {
+    name: 'yDomain',
+    type: '[number, number]',
+    default: 'fits the data',
+    description: 'Range of the vertical axis. Always includes zero for areas.',
+  },
+  {
     name: 'curve',
     type: 'CurveFactory',
     default: 'curveLinear',
@@ -92,6 +104,12 @@ export const charts: ChartDocs[] = [
         name: 'data',
         type: 'BarItem[]',
         description: '{ id, value } items, the same as for a pie.',
+      },
+      {
+        name: 'domain',
+        type: '[number, number]',
+        default: 'fits the data',
+        description: 'Range of the values. Always includes zero.',
       },
       {
         name: 'horizontal',
@@ -194,6 +212,12 @@ export const charts: ChartDocs[] = [
         name: 'data',
         type: 'BarDatum[]',
         description: '{ name, values } categories with values as Map<string, number>.',
+      },
+      {
+        name: 'domain',
+        type: '[number, number]',
+        default: 'fits the data',
+        description: 'Range of the values. Always includes zero.',
       },
     ],
     mark: {
@@ -320,6 +344,18 @@ export const charts: ChartDocs[] = [
     inputs: [
       { name: 'data', type: 'Coordinates[]', description: '{ x, y } coordinates.' },
       {
+        name: 'xDomain',
+        type: '[number, number]',
+        default: 'fits the data',
+        description: 'Range of the horizontal axis, without the points outside.',
+      },
+      {
+        name: 'yDomain',
+        type: '[number, number]',
+        default: 'fits the data',
+        description: 'Range of the vertical axis, without the points outside.',
+      },
+      {
         name: 'symbolType',
         type: 'SymbolType',
         default: 'symbolCircle',
@@ -342,6 +378,12 @@ export const charts: ChartDocs[] = [
         name: 'data',
         type: 'BarDatum[]',
         description: '{ name, values } categories with values as Map<string, number>.',
+      },
+      {
+        name: 'domain',
+        type: '[number, number]',
+        default: 'fits the data',
+        description: 'Range of the values. Always includes zero.',
       },
       {
         name: 'barPadding',
