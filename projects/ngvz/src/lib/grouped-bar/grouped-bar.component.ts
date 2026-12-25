@@ -3,7 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY, scaleFromZero } from '../core/scale';
+import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -34,6 +34,10 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 > {
   /** Values can be negative. */
   readonly data = input.required<readonly T[] | null | undefined>();
+  /** Start of the axis of the values, at most zero. Defaults to what fits the data, rounded. */
+  readonly min = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the axis of the values, at least zero. Defaults to what fits the data, rounded. */
+  readonly max = input<number | null, AxisLimit>(null, { transform: axisLimit });
 
   private readonly colorScale = inject(OrdinalColorScale);
 
@@ -59,9 +63,11 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
 
   readonly yScale = computed(() => {
     const data = this.data();
-    return data?.length
-      ? fitY(scaleFromZero(data.flatMap((d) => [...d.values.values()])), this.height())
-      : null;
+    if (!data?.length) {
+      return null;
+    }
+    const values = data.flatMap((d) => [...d.values.values()]);
+    return fitY(scaleFromZero(values, this.min(), this.max()), this.height());
   });
 
   readonly marks = computed(() => {
@@ -69,6 +75,8 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     if (!x || !y) {
       return [];
     }
+    // Bars of values outside of the axis stop at its end.
+    const edge = y.copy().clamp(true);
     const xSeries = scaleBand().domain(this.series()).range([0, x.bandwidth()]).padding(0.05);
 
     return (this.data() ?? []).flatMap((datum) =>
@@ -81,9 +89,9 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
           value,
           color: this.colorScale.color(series),
           x: (x(datum.name) ?? 0) + (xSeries(series) ?? 0),
-          y: y(Math.max(value, 0)),
+          y: edge(Math.max(value, 0)),
           width: xSeries.bandwidth(),
-          height: Math.abs(y(value) - y(0)),
+          height: Math.abs(edge(value) - edge(0)),
         };
       }),
     );

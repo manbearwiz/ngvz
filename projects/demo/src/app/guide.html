@@ -123,6 +123,20 @@
 </div>
 <pre><code>{{ slots }}</code></pre>
 
+<h2 id="axes">Axis ranges</h2>
+<p>
+  Axes fit the data. Set an end to keep it the same while data changes, or in charts next to each
+  other. Lines, areas, and scatter plots take <code>xMin</code>, <code>xMax</code>,
+  <code>yMin</code>, and <code>yMax</code>. Bars and histograms take <code>min</code> and
+  <code>max</code>, for their values:
+</p>
+<pre><code>{{ axes }}</code></pre>
+<p>
+  The ends you leave out still fit the data. Marks stop at the edge of the plot, and scatter plots
+  leave out the points outside. The axis of bars and areas always includes zero, because they are
+  only comparable from there.
+</p>
+
 <h2 id="own">Build custom visualizations</h2>
 <p>
   Attach <code>ngvzPlot</code> to an <code>&lt;svg&gt;</code> to measure itself and fit D3 scales to

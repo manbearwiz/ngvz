@@ -1,11 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { extent } from 'd3-array';
-import { ScaleLinear, scaleLinear } from 'd3-scale';
+import { ScaleLinear } from 'd3-scale';
 import { SymbolType, symbol, symbolCircle } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY } from '../core/scale';
+import { AxisLimit, axisLimit, fitX, fitY, includes, scaleOf } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
@@ -35,38 +34,41 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
   ScaleLinear<number, number>
 > {
   readonly data = input.required<readonly T[] | null | undefined>();
+  // Points outside of these are left out.
+  /** Start of the horizontal axis. Defaults to what fits the data, rounded. */
+  readonly xMin = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the horizontal axis. Defaults to what fits the data, rounded. */
+  readonly xMax = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** Start of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yMin = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the vertical axis. Defaults to what fits the data, rounded. */
+  readonly yMax = input<number | null, AxisLimit>(null, { transform: axisLimit });
   /** Any d3-shape symbol type. */
   readonly symbolType = input<SymbolType>(symbolCircle);
 
   protected readonly symbol = computed(() => symbol(this.symbolType(), 64)());
 
   readonly xScale = computed(() => {
-    const domain = this.domain((d) => d.x);
-    return domain ? fitX(scaleLinear().domain(domain).nice(), this.width()) : null;
+    const values = this.data()?.map((d) => d.x);
+    return values?.length ? fitX(scaleOf(values, this.xMin(), this.xMax()), this.width()) : null;
   });
 
   readonly yScale = computed(() => {
-    const domain = this.domain((d) => d.y);
-    return domain ? fitY(scaleLinear().domain(domain).nice(), this.height()) : null;
+    const values = this.data()?.map((d) => d.y);
+    return values?.length ? fitY(scaleOf(values, this.yMin(), this.yMax()), this.height()) : null;
   });
 
   readonly marks = computed(() => {
     const [x, y] = [this.xScale(), this.yScale()];
-    return x && y
-      ? (this.data() ?? []).map((datum): ScatterPoint<T> => ({
-          datum,
-          x: x(datum.x),
-          y: y(datum.y),
-        }))
-      : [];
+    if (!x || !y) {
+      return [];
+    }
+    return (this.data() ?? [])
+      .filter((datum) => includes(x, datum.x) && includes(y, datum.y))
+      .map((datum): ScatterPoint<T> => ({ datum, x: x(datum.x), y: y(datum.y) }));
   });
 
   override title({ datum }: ScatterPoint<T>): string {
     return `${datum.x}, ${datum.y}`;
-  }
-
-  private domain(value: (datum: T) => number): [number, number] | null {
-    const [min, max] = extent(this.data() ?? [], value);
-    return min === undefined ? null : [min, max];
   }
 }

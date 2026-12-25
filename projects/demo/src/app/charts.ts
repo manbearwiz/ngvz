@@ -42,6 +42,30 @@ const seriesInputs: InputDocs[] = [
       '{ x, values } items where x is a number or Date and values is a Map<string, number>. Missing keys leave gaps.',
   },
   {
+    name: 'xMin',
+    type: 'number | Date',
+    default: 'first x',
+    description: 'Start of the horizontal axis.',
+  },
+  {
+    name: 'xMax',
+    type: 'number | Date',
+    default: 'last x',
+    description: 'End of the horizontal axis.',
+  },
+  {
+    name: 'yMin',
+    type: 'number',
+    default: 'fits the data',
+    description: 'Start of the vertical axis, at most zero for areas.',
+  },
+  {
+    name: 'yMax',
+    type: 'number',
+    default: 'fits the data',
+    description: 'End of the vertical axis, at least zero for areas.',
+  },
+  {
     name: 'curve',
     type: 'CurveFactory',
     default: 'curveLinear',
@@ -92,6 +116,18 @@ export const charts: ChartDocs[] = [
         name: 'data',
         type: 'BarItem[]',
         description: '{ id, value } items, the same as for a pie.',
+      },
+      {
+        name: 'min',
+        type: 'number',
+        default: 'fits the data',
+        description: 'Start of the axis of the values, at most zero.',
+      },
+      {
+        name: 'max',
+        type: 'number',
+        default: 'fits the data',
+        description: 'End of the axis of the values, at least zero.',
       },
       {
         name: 'horizontal',
@@ -195,6 +231,18 @@ export const charts: ChartDocs[] = [
         type: 'BarDatum[]',
         description: '{ name, values } categories with values as Map<string, number>.',
       },
+      {
+        name: 'min',
+        type: 'number',
+        default: 'fits the data',
+        description: 'Start of the axis of the values, at most zero.',
+      },
+      {
+        name: 'max',
+        type: 'number',
+        default: 'fits the data',
+        description: 'End of the axis of the values, at least zero.',
+      },
     ],
     mark: {
       type: 'Bar',
@@ -213,10 +261,16 @@ export const charts: ChartDocs[] = [
     inputs: [
       { name: 'data', type: 'number[]', description: 'Numeric values to bin.' },
       {
-        name: 'domain',
-        type: '[number, number]',
-        default: 'min–max',
-        description: 'Min and max range covered by bins.',
+        name: 'min',
+        type: 'number',
+        default: 'fits the data',
+        description: 'Start of the first bin, without the values below.',
+      },
+      {
+        name: 'max',
+        type: 'number',
+        default: 'fits the data',
+        description: 'End of the last bin, without the values above.',
       },
       {
         name: 'bins',
@@ -320,6 +374,30 @@ export const charts: ChartDocs[] = [
     inputs: [
       { name: 'data', type: 'Coordinates[]', description: '{ x, y } coordinates.' },
       {
+        name: 'xMin',
+        type: 'number',
+        default: 'fits the data',
+        description: 'Start of the horizontal axis, without the points outside.',
+      },
+      {
+        name: 'xMax',
+        type: 'number',
+        default: 'fits the data',
+        description: 'End of the horizontal axis, without the points outside.',
+      },
+      {
+        name: 'yMin',
+        type: 'number',
+        default: 'fits the data',
+        description: 'Start of the vertical axis, without the points outside.',
+      },
+      {
+        name: 'yMax',
+        type: 'number',
+        default: 'fits the data',
+        description: 'End of the vertical axis, without the points outside.',
+      },
+      {
         name: 'symbolType',
         type: 'SymbolType',
         default: 'symbolCircle',
@@ -342,6 +420,18 @@ export const charts: ChartDocs[] = [
         name: 'data',
         type: 'BarDatum[]',
         description: '{ name, values } categories with values as Map<string, number>.',
+      },
+      {
+        name: 'min',
+        type: 'number',
+        default: 'fits the data',
+        description: 'Start of the axis of the values, at most zero.',
+      },
+      {
+        name: 'max',
+        type: 'number',
+        default: 'fits the data',
+        description: 'End of the axis of the values, at least zero.',
       },
       {
         name: 'barPadding',

@@ -1,13 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed } from '@angular/core';
-import { extent } from 'd3-array';
-import { scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart } from '../core/chart/chart';
 import { CrosshairComponent } from '../core/chart/crosshair.component';
 import { NgvzSeriesChart } from '../core/chart/series-chart';
-import { fitY } from '../core/scale';
+import { fitY, includes, scaleOf } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -69,11 +67,8 @@ export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
     if (!data?.length) {
       return null;
     }
-    const [min = 0, max = 1] = extent(
-      this.series().flatMap((key) => data.map((d) => seriesValue(d, key))),
-      (value) => value,
-    );
-    return fitY(scaleLinear().domain([min, max]).nice(), this.height());
+    const values = this.series().flatMap((key) => data.map((d) => seriesValue(d, key)));
+    return fitY(scaleOf(values, this.yMin(), this.yMax()), this.height());
   });
 
   readonly marks = computed(() => {
@@ -104,6 +99,14 @@ export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       };
     });
   });
+
+  /** The last point that is in the plotting area, for the label. */
+  protected end({ points }: LineMark<T>): LinePoint<T> | undefined {
+    const [x, y] = [this.xScale(), this.yScale()];
+    return points
+      .filter(({ datum, value }) => x && y && includes(x, datum.x) && includes(y, value))
+      .at(-1);
+  }
 
   override title({ series }: LineMark<T>): string {
     return series;

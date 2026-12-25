@@ -1,3 +1,4 @@
+import { numberAttribute } from '@angular/core';
 import { extent, least } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
 import type {
@@ -33,6 +34,15 @@ export type TickValue<S> = S extends ScaleBand<string> | ScalePoint<string>
     ? Date
     : number;
 
+/** What an end of an axis can be set to. Without a number, it fits the data. */
+export type AxisLimit = number | string | null | undefined;
+
+/** Transforms an input, which can be an attribute without brackets: `yMin="0"`. */
+export function axisLimit(value: AxisLimit | Date): number | null {
+  const number = value instanceof Date ? value.valueOf() : numberAttribute(value);
+  return Number.isNaN(number) ? null : number;
+}
+
 export type DiscreteScale = ScaleBand<string> | ScalePoint<string>;
 
 export function isDiscrete(scale: PlotScale): scale is DiscreteScale {
@@ -55,14 +65,51 @@ export function fitY<S extends PlotScale>(scale: S, height: number): S {
   return fit(scale, isDiscrete(scale) ? [0, height] : [height, 0]);
 }
 
-/** A scale for bars and areas, which are only comparable if the axis includes their baseline. */
+/** The given ends of an axis, or else the ones of the values. */
+export function limitsOf(
+  values: Iterable<number | undefined>,
+  min: number | null,
+  max: number | null,
+): [min: number, max: number] {
+  const [lowest = 0, highest = 1] = extent(values, (value) => value);
+  // Values that are all on the other side of a given end would turn the axis around.
+  return [
+    min ?? (max === null || lowest < max ? lowest : max - 1),
+    max ?? (min === null || highest > min ? highest : min + 1),
+  ];
+}
+
+/** A scale from and to exactly the given ends, or else to ones that fit the values, rounded. */
+export function scaleOf(
+  values: Iterable<number | undefined>,
+  min: number | null,
+  max: number | null,
+  tickCount?: number,
+): ScaleLinear<number, number> {
+  const scale = scaleLinear()
+    .domain(limitsOf(values, min, max))
+    .nice(tickCount);
+  const [start, end] = scale.domain();
+  return scale.domain([min ?? start, max ?? end]);
+}
+
+/** The same for bars and areas, which are only comparable if the axis includes their baseline. */
 export function scaleFromZero(
   values: readonly (number | undefined)[],
+  min: number | null,
+  max: number | null,
 ): ScaleLinear<number, number> {
-  const [min = 0, max = 0] = extent([0, ...values], (value) => value);
-  return scaleLinear()
-    .domain(min === max ? [0, 1] : [min, max])
-    .nice();
+  const start = min ?? (values.some((value) => value && value < 0) ? null : 0);
+  return scaleOf([0, ...values], start && Math.min(start, 0), max && Math.max(max, 0));
+}
+
+/** Whether the domain of a scale includes a value. */
+export function includes(
+  scale: ScaleLinear<number, number> | ScaleTime<number, number>,
+  value: number | Date,
+): boolean {
+  const [min = 0, max = 0] = extent(scale.domain(), Number);
+  return min <= Number(value) && Number(value) <= max;
 }
 
 export function position<S extends PlotScale>(
