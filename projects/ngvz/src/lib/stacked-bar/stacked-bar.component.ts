@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { sum } from 'd3-array';
+import { extent, sum } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
-import { stack } from 'd3-shape';
+import { stack, stackOffsetDiverging } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { fitX, fitY } from '../core/scale';
@@ -34,7 +34,7 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
   ScaleBand<string>,
   ScaleLinear<number, number>
 > {
-  /** Bars are sorted by descending total. */
+  /** Bars are sorted by descending total. Negative values are stacked down from zero. */
   readonly data = input.required<readonly T[] | null | undefined>();
   readonly barPadding = input(0.05);
 
@@ -64,16 +64,20 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     return fitX(scale, this.width());
   });
 
+  private readonly stacks = computed(() =>
+    stack<T>()
+      .keys(this.series())
+      .value((d, key) => d.values.get(key) ?? 0)
+      .offset(stackOffsetDiverging)(this.sorted()),
+  );
+
   readonly yScale = computed(() => {
-    const [highest] = this.sorted();
-    return highest
-      ? fitY(
-          scaleLinear()
-            .domain([0, this.total(highest)])
-            .nice(),
-          this.height(),
-        )
-      : null;
+    if (!this.data()?.length) {
+      return null;
+    }
+    const [lowest, highest] = extent([0, ...this.stacks().flat(2)]) as [number, number];
+    const domain = lowest === highest ? [0, 1] : [lowest, highest];
+    return fitY(scaleLinear().domain(domain).nice(), this.height());
   });
 
   readonly marks = computed(() => {
@@ -81,11 +85,7 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     if (!x || !y) {
       return [];
     }
-    const series = stack<T>()
-      .keys(this.series())
-      .value((d, key) => d.values.get(key) ?? 0)(this.sorted());
-
-    return series.flatMap((points) =>
+    return this.stacks().flatMap((points) =>
       points.map((point): Bar<T> => {
         const datum = point.data;
         return {

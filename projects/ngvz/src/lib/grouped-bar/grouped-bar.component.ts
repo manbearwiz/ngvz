@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { extent } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
@@ -32,6 +33,7 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
   ScaleBand<string>,
   ScaleLinear<number, number>
 > {
+  /** Values can be negative. */
   readonly data = input.required<readonly T[] | null | undefined>();
 
   private readonly colorScale = inject(OrdinalColorScale);
@@ -61,8 +63,13 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     if (!data?.length) {
       return null;
     }
-    const highest = Math.max(...data.flatMap((d) => [...d.values.values()]));
-    return fitY(scaleLinear().domain([0, highest]).nice(), this.height());
+    // Bars are only comparable if the axis includes their baseline.
+    const [lowest, highest] = extent([0, ...data.flatMap((d) => [...d.values.values()])]) as [
+      number,
+      number,
+    ];
+    const domain = lowest === highest ? [0, 1] : [lowest, highest];
+    return fitY(scaleLinear().domain(domain).nice(), this.height());
   });
 
   readonly marks = computed(() => {
@@ -75,6 +82,7 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
     return (this.data() ?? []).flatMap((datum) =>
       this.series().map((series): Bar<T> => {
         const value = datum.values.get(series) ?? 0;
+        const [top, bottom] = [y(0), y(value)].sort((a, b) => a - b);
         return {
           id: JSON.stringify([datum.name, series]),
           datum,
@@ -82,9 +90,9 @@ export class GroupedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
           value,
           color: this.colorScale.color(series),
           x: (x(datum.name) ?? 0) + (xSeries(series) ?? 0),
-          y: y(value),
+          y: top,
           width: xSeries.bandwidth(),
-          height: this.height() - y(value),
+          height: bottom - top,
         };
       }),
     );

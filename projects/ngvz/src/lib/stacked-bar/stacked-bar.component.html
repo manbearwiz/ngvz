@@ -32,6 +32,9 @@
   }
   <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
   <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
+  @if (y(0) < height()) {
+    <line class="zero" [attr.x2]="width()" [attr.y1]="y(0)" [attr.y2]="y(0)"></line>
+  }
   <ng-content />
 </svg>
 

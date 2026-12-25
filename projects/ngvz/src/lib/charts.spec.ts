@@ -51,6 +51,15 @@ const positions = (elements: Element[]) =>
   elements.map((e) =>
     /translate\((.+), (.+)\)/.exec(e.parentElement!.getAttribute('transform')!)!.slice(1),
   );
+/** Position and size of the rectangles of marks, in whole pixels. */
+const box = (e: Element) => {
+  const [[x, y]] = positions([e]);
+  return [x, y, e.getAttribute('width'), e.getAttribute('height')].map((n) =>
+    Math.round(Number(n)),
+  );
+};
+/** Top and height of the rectangles of marks, in whole pixels. */
+const spans = (elements: Element[]) => elements.map(box).map(([, y, , height]) => [y, height]);
 /** The shapes that clip the elements. */
 const clips = (elements: Element[]) =>
   elements.map((e) => {
@@ -91,6 +100,10 @@ const bars: BarDatum[] = [
   },
 ];
 
+/** One bar or group of bars per row, from the values of each series. */
+const rows = (...values: Record<string, number>[]): BarDatum[] =>
+  values.map((row, i) => ({ name: 'AB'[i], values: new Map(Object.entries(row)) }));
+
 /** One datum per position, from the values of each series. */
 function series(
   xs: (number | Date)[],
@@ -130,12 +143,6 @@ describe('BarComponent', () => {
     { id: 'A', value: 20 },
     { id: 'B', value: -10 },
   ];
-  const box = (e: Element) => {
-    const [[x, y]] = positions([e]);
-    return [x, y, e.getAttribute('width'), e.getAttribute('height')].map((n) =>
-      Math.round(Number(n)),
-    );
-  };
 
   it('draws bars up from zero, and down for negative values', () => {
     const { all } = render(BarComponent, { data });
@@ -290,6 +297,36 @@ describe('GroupedBarComponent', () => {
     set({ data: [...bars].reverse() });
     check();
   });
+
+  it('draws bars up from zero, and down for negative values', () => {
+    const { all } = render(GroupedBarComponent, {
+      data: rows({ a: 20, b: -10 }, { a: -5, b: 10 }),
+    });
+    // On a scale from -10 to 20.
+    expect(spans(all('rect'))).toEqual([
+      [0, 200],
+      [200, 100],
+      [200, 50],
+      [100, 100],
+    ]);
+    expect(Number(all('.zero')[0].getAttribute('y1'))).toBeCloseTo(200);
+    expect(text(all('.tick'))).toEqual(expect.arrayContaining(['-10', '20']));
+  });
+
+  it('includes zero in the axis, also if there is nothing else', () => {
+    const { all, set } = render(GroupedBarComponent, { data: rows({ a: -5, b: -10 }) });
+    expect(spans(all('rect'))).toEqual([
+      [0, 150],
+      [0, 300],
+    ]);
+    set({ data: rows({ a: 0, b: 0 }) });
+    expect(spans(all('rect'))).toEqual([
+      [300, 0],
+      [300, 0],
+    ]);
+    // The axis is the baseline already.
+    expect(all('.zero')).toEqual([]);
+  });
 });
 
 describe('RadarComponent', () => {
@@ -360,6 +397,39 @@ describe('StackedBarComponent', () => {
     const { all } = render(StackedBarComponent, { data: bars });
     const [young, , old] = fills(all('rect'));
     expect(swatches(all('.swatch'))).toEqual([old, young]);
+  });
+
+  it('stacks negative values down from zero', () => {
+    const { all } = render(StackedBarComponent, {
+      data: rows({ a: 10, b: -5, c: 10, d: -5 }, { a: -10, b: 5, c: 0, d: 0 }),
+    });
+    const titles = text(all('title'));
+    // On a scale from -10 to 20.
+    expect(spans(all('rect')).map((span, i) => [titles[i], ...span])).toEqual([
+      ['A, a: 10', 100, 100],
+      ['B, a: -10', 200, 100],
+      ['A, b: -5', 200, 50],
+      ['B, b: 5', 150, 50],
+      ['A, c: 10', 0, 100],
+      ['B, c: 0', 200, 0],
+      ['A, d: -5', 250, 50],
+      ['B, d: 0', 200, 0],
+    ]);
+    expect(Number(all('.zero')[0].getAttribute('y1'))).toBeCloseTo(200);
+  });
+
+  it('includes zero in the axis, also if there is nothing else', () => {
+    const { all, set } = render(StackedBarComponent, { data: rows({ a: -5, b: -5 }) });
+    expect(spans(all('rect'))).toEqual([
+      [0, 150],
+      [150, 150],
+    ]);
+    set({ data: rows({ a: 0, b: 0 }) });
+    expect(spans(all('rect'))).toEqual([
+      [300, 0],
+      [300, 0],
+    ]);
+    expect(all('.zero')).toEqual([]);
   });
 });
 
