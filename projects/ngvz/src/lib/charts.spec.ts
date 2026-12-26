@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { curveLinear, curveStep, symbolStar } from 'd3-shape';
+import { curveLinear, curveMonotoneX, curveStep, symbolStar } from 'd3-shape';
 import { AreaComponent } from './area/area.component';
 import { BarComponent } from './bar/bar.component';
 import { BubbleComponent } from './bubble/bubble.component';
@@ -552,6 +552,20 @@ describe('LineComponent', () => {
       ],
     });
     expect(paths(all('.line'))).toEqual(['M0,100L100,0', 'M100,100L200,0']);
+  });
+
+  it('leaves out points that are too close together to see, but not from the marks', () => {
+    // On a chart that is 200 pixels wide.
+    const ys = Array.from({ length: 10_000 }, (_, i) => i % 7);
+    const data = series([...ys.keys()], { a: ys });
+    const { fixture, all, set } = render(LineComponent, { data });
+    const count = () => paths(all('.line'))[0]!.split('L').length;
+    expect(count()).toBeLessThan(1000);
+    expect(fixture.componentInstance.marks()[0].points).toHaveLength(10_000);
+
+    // Other curves depend on all of their points.
+    set({ curve: curveMonotoneX });
+    expect(paths(all('.line'))[0]!.split('C')).toHaveLength(10_000);
   });
 
   it('labels dates, in UTC if asked to', () => {

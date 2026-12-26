@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed } from '@angular/core';
-import { line } from 'd3-shape';
+import { curveLinear, line } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart } from '../core/chart/chart';
 import { CrosshairComponent } from '../core/chart/crosshair.component';
@@ -12,7 +12,7 @@ import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
 import { OrdinalColorScale } from '../core/color/color';
-import { seriesValue } from '../core/series';
+import { seriesValue, visiblePoints } from '../core/series';
 import { SeriesDatum } from '../core/types';
 
 /** A value of a line. */
@@ -92,7 +92,7 @@ export class LineComponent<T extends SeriesDatum = SeriesDatum> extends NgvzSeri
       return {
         series: key,
         color: this.colorScale.color(key),
-        path: path(points),
+        path: path(this.curve() === curveLinear ? visiblePoints(points) : points),
         points: points.filter(isPoint),
         // A line needs two points, so one between two gaps would be all but invisible.
         dots: points.filter((_, i) => !points[i - 1] && !points[i + 1]).filter(isPoint),
