@@ -1,0 +1,71 @@
+<h1>Performance</h1>
+<p class="lead">
+  How long <strong class="own">ngvz</strong> keeps the browser busy, next to other libraries for
+  Angular that draw <strong class="svg">SVG</strong>, and ones that draw on a
+  <strong class="canvas">canvas</strong>*. Shorter is better.
+</p>
+<p class="note">
+  * A canvas copes best with many thousands of marks that change often. But to the browser, it’s a
+  single picture: CSS and Angular templates can’t reach the marks, screen readers can’t find them
+  unless you describe the chart yourself, and it can blur when zoomed in or printed.
+</p>
+
+@if (results(); as results) {
+  <p>
+    Measured on {{ results.date | date: 'longDate' }}, when this site was last deployed.
+    @if (results.run) {
+      <a [href]="results.run">See the run on GitHub</a>.
+    }
+  </p>
+
+  @for (section of sections(); track section.id) {
+    <section>
+      <h2>{{ section.title }}</h2>
+      <p>{{ section.text }}</p>
+      <div class="charts">
+        @for (chart of section.charts; track chart.title) {
+          <figure>
+            <figcaption>{{ chart.title }}</figcaption>
+            <ngvz-bar #bars [data]="chart.values" horizontal>
+              <svg:rect
+                *ngvzMark="let bar of bars"
+                [class.own]="bar.datum.id === 'ngvz'"
+                [class.canvas]="bar.datum.canvas"
+                [attr.width]="bar.width"
+                [attr.height]="bar.height"
+              />
+              <ng-container *ngvzLabel="let bar of bars">{{ bar.value }}</ng-container>
+              <ng-container *ngvzTooltip="let bar of bars">
+                {{ bar.datum.id }}: {{ bar.value }}
+                @if (bar.datum.low !== undefined) {
+                  ({{ bar.datum.low }} to {{ bar.datum.high }})
+                }
+              </ng-container>
+            </ngvz-bar>
+          </figure>
+        }
+      </div>
+    </section>
+  }
+
+  <h2>How it’s measured</h2>
+  <p>
+    GitHub runs every library on the same machine, one after another, with the same data in the same
+    space. The times are how long the main thread is busy, which is when a page can’t respond. Each
+    is the median of {{ results.rounds }} rounds. The machine isn’t the same every time, so compare
+    the bars with each other, and not with those of an earlier day.
+  </p>
+  <p class="details">{{ results.machine }}. {{ results.versions.join(', ') }}.</p>
+  <p>
+    <a href="https://github.com/manbearwiz/ngvz/tree/master/benchmark"
+      >Read the code or run it yourself</a
+    >
+  </p>
+} @else if (!loading()) {
+  <p>
+    There are no results here, because they are measured when the site is deployed.
+    <a href="https://github.com/manbearwiz/ngvz/tree/master/benchmark"
+      >Run the benchmark yourself</a
+    >
+  </p>
+}

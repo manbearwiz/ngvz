@@ -39,8 +39,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  docs:
+  benchmark:
     needs: ci
+    uses: ./.github/workflows/benchmark.yml
+
+  docs:
+    needs: benchmark
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,6 +55,11 @@ jobs:
       - run: npm ci
       - run: npm run build:lib
       - run: npm run build:demo -- --base-href /ngvz/
+      # Drawn by the page about performance.
+      - uses: actions/download-artifact@v8
+        with:
+          name: benchmark
+          path: dist/demo/browser/data
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/demo/browser

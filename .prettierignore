@@ -1,4 +1,4 @@
 /dist
 /.angular
-/package-lock.json
+package-lock.json
 /projects/demo/public

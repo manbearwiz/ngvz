@@ -186,6 +186,10 @@ To get the values for a click or while dragging, pass the event to `plot.valueAt
 
 Browse [16 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/solar-system) in the studio: bar chart race, draggable line, activity rings, ridgeline plot, bump chart, calendar heatmap, candlestick chart, heatmap, table sparklines, box plot, beeswarm, lollipop, zoomable icicle, solar system, daylight, and carbon dioxide.
 
+## Performance
+
+ngvz is measured against five other chart libraries for Angular each time the docs site is deployed. See the [results](https://manbearwiz.github.io/ngvz/#/performance), and the [code](https://github.com/manbearwiz/ngvz/tree/master/benchmark) behind them. Every mark is an element, so if many thousands of points change often, a library that draws on a canvas is the better choice.
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/manbearwiz/ngvz/blob/master/CONTRIBUTING.md).

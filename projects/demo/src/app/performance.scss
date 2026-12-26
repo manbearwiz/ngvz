@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  max-width: 60rem;
+  margin: auto;
+  padding: 2rem 1.5rem 4rem;
+  --svg: light-dark(#8b95a3, #7d8796);
+  --canvas: light-dark(#cdd3db, #474e5b);
+}
+
+p {
+  max-width: 42rem;
+}
+
+.lead {
+  font-size: 1.25rem;
+
+  strong {
+    // A line in the color of the bars, as the lightest is hard to read as text.
+    border-bottom: 3px solid var(--svg);
+
+    &.own {
+      border-color: var(--accent);
+    }
+
+    &.canvas {
+      border-color: var(--canvas);
+    }
+  }
+}
+
+h2 {
+  margin: 3.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+
+  + p {
+    margin-top: 0.25rem;
+  }
+}
+
+section > p,
+.note,
+.details {
+  color: var(--muted);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem 3rem;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  font-weight: 600;
+}
+
+ngvz-bar {
+  // The same for all, so that they line up. The numbers are next to the bars.
+  --ngvz-padding: 0.25rem 3rem 0.25rem 5.5rem;
+  height: 10rem;
+  font-size: 0.875rem;
+
+  rect {
+    fill: var(--svg);
+
+    &.own {
+      fill: var(--accent);
+    }
+
+    &.canvas {
+      fill: var(--canvas);
+    }
+  }
+
+  // The numbers say it already.
+  ::ng-deep [ngvzAxis='bottom'] {
+    display: none;
+  }
+}
+
+.note,
+.details {
+  font-size: 0.875rem;
+}
