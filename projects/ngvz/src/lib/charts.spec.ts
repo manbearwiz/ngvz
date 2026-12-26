@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { curveLinear, curveStep } from 'd3-shape';
+import { curveLinear, curveStep, symbolStar } from 'd3-shape';
 import { AreaComponent } from './area/area.component';
 import { BarComponent } from './bar/bar.component';
 import { BubbleComponent } from './bubble/bubble.component';
@@ -717,13 +717,33 @@ describe('RadialTreeComponent', () => {
 });
 
 describe('ScatterComponent', () => {
-  it('positions a symbol per point', () => {
+  const centers = (elements: Element[]) =>
+    elements.map((e) => [e.getAttribute('cx'), e.getAttribute('cy')].map(Number));
+
+  it('draws a circle per point', () => {
+    const { all } = render(ScatterComponent, {
+      data: [
+        { x: 0, y: 0 },
+        { x: 0.25, y: 1 },
+        { x: 1, y: 1 },
+      ],
+    });
+    expect(centers(all('.point *'))).toEqual([
+      [0, 300],
+      [100, 0],
+      [400, 0],
+    ]);
+  });
+
+  it('draws other symbols', () => {
     const { all } = render(ScatterComponent, {
       data: [
         { x: 0, y: 0 },
         { x: 10, y: 10 },
       ],
+      symbolType: symbolStar,
     });
+    expect(all('circle')).toEqual([]);
     expect(positions(all('.point'))).toEqual([
       ['0', '300'],
       ['400', '0'],
@@ -734,12 +754,12 @@ describe('ScatterComponent', () => {
   it('has the given axes, without the points outside', () => {
     const data = [0, 5, 10].map((n) => ({ x: n, y: n }));
     const { all, set } = render(ScatterComponent, { data, xMax: 20, yMin: 5 });
-    expect(positions(all('.point'))).toEqual([
-      ['100', '300'],
-      ['200', '0'],
+    expect(centers(all('.point *'))).toEqual([
+      [100, 300],
+      [200, 0],
     ]);
     set({ xMax: null, yMin: null });
-    expect(all('.point')).toHaveLength(3);
+    expect(all('.point *')).toHaveLength(3);
   });
 });
 

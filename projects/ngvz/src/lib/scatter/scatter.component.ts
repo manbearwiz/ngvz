@@ -52,6 +52,11 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
   /** Any d3-shape symbol type. */
   readonly symbolType = input<SymbolType>(symbolCircle);
 
+  /** Whether the points are circles, and nothing else. */
+  protected readonly plain = computed(
+    () => !this.markSlot() && !this.labelSlot() && this.symbolType() === symbolCircle,
+  );
+
   protected readonly symbol = computed(() => symbol(this.symbolType(), 64)());
 
   readonly xScale = computed(() => {
