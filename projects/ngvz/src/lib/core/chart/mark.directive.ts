@@ -1,17 +1,19 @@
-import { Directive, ElementRef, OnDestroy, inject, input } from '@angular/core';
+import { Directive, ElementRef, OnDestroy, computed, inject, input } from '@angular/core';
 import { NgvzChart } from './chart';
 
 /** Tells the chart which mark an element is, and names it for screen readers. */
 @Directive({
   selector: '[ngvzChartMark]',
   host: {
-    '[attr.role]': "chart.title ? 'img' : null",
-    '[attr.aria-label]': 'chart.title?.(ngvzChartMark())',
+    '[attr.role]': "title() ? 'img' : null",
+    '[attr.aria-label]': 'title()',
   },
 })
 export class ChartMarkDirective<M> implements OnDestroy {
   readonly ngvzChartMark = input.required<M>();
   protected readonly chart = inject<NgvzChart<M>>(NgvzChart);
+  // Computed, because Angular checks all marks again when the pointer moves to another one.
+  protected readonly title = computed(() => this.chart.title?.(this.ngvzChartMark()));
 
   constructor() {
     this.chart.elements.set(
