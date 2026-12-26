@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { max } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
@@ -33,6 +40,7 @@ export type BarScale = ScaleBand<string> | ScaleLinear<number, number>;
 
 @Component({
   selector: 'ngvz-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,

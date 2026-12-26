@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { line } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart } from '../core/chart/chart';
@@ -38,6 +38,7 @@ export interface LineMark<T extends SeriesDatum = SeriesDatum> {
 
 @Component({
   selector: 'ngvz-line',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,

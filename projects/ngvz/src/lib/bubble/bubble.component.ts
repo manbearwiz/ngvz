@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { hierarchy, pack } from 'd3-hierarchy';
 import { NgvzChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
@@ -33,6 +33,7 @@ const PACKED = 400;
 
 @Component({
   selector: 'ngvz-bubble',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChartMarkDirective,
     MarkTooltipComponent,
