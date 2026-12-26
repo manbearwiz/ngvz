@@ -5,10 +5,10 @@ import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { Bar, BarDatum } from '../core/types';
 
@@ -19,9 +19,9 @@ import { Bar, BarDatum } from '../core/types';
     ChartMarkDirective,
     CompactPipe,
     LegendComponent,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: GroupedBarComponent }],
   templateUrl: './grouped-bar.component.html',

@@ -70,13 +70,6 @@
       [times]="hasTimes()"
     />
   }
-} @else if (tooltipSlot(); as slot) {
-  @if (hovered(); as mark) {
-    <ngvz-tooltip>
-      <ng-container
-        [ngTemplateOutlet]="slot.template"
-        [ngTemplateOutletContext]="{ $implicit: mark() }"
-      />
-    </ngvz-tooltip>
-  }
+} @else {
+  <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />
 }

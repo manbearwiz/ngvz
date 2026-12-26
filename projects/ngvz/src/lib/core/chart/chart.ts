@@ -1,8 +1,11 @@
 import {
   Directive,
+  ElementRef,
+  Renderer2,
   Signal,
   computed,
   contentChild,
+  inject,
   output,
   signal,
   viewChild,
@@ -50,10 +53,42 @@ export abstract class NgvzChart<M> implements HasMarks<M> {
   /** Height of the plotting area in pixels, which follows from CSS. */
   readonly height = computed(() => this.plot().height());
 
-  /** Describes a mark, for screen readers and as the browser's own tooltip. */
-  title(_mark: M): string | null {
-    return null;
+  /** The marks of the elements that draw them. */
+  readonly elements = new WeakMap<Node, Signal<M>>();
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const markOf = ({ target }: Event) => {
+      for (let node = target as Node | null; node && node !== host; node = node.parentNode) {
+        const mark = this.elements.get(node);
+        if (mark) {
+          return mark;
+        }
+      }
+      return null;
+    };
+    // Once per chart instead of per mark, and without the listeners of a template, which would check
+    // all marks for changes.
+    const renderer = inject(Renderer2);
+    renderer.listen(host, 'mouseover', (event) => this.hover(markOf(event)));
+    renderer.listen(host, 'mouseleave', () => this.hover(null));
+    renderer.listen(host, 'click', (event) => {
+      const mark = markOf(event);
+      if (mark) {
+        this.markClick.emit(mark());
+      }
+    });
   }
+
+  hover(mark: Signal<M> | null): void {
+    if (mark !== this.hovered()) {
+      this.hovered.set(mark);
+      this.markHover.emit(mark && mark());
+    }
+  }
+
+  /** Describes a mark, for screen readers and as the browser's own tooltip. */
+  title?(mark: M): string;
 }
 
 /** A chart with a horizontal and a vertical axis. */

@@ -6,8 +6,8 @@ import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { AxisLimit, axisLimit, fitX, fitY, includes, scaleOf } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 
 export interface Coordinates {
   x: number;
@@ -23,7 +23,13 @@ export interface ScatterPoint<T extends Coordinates = Coordinates> {
 
 @Component({
   selector: 'ngvz-scatter',
-  imports: [AxisComponent, ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  imports: [
+    AxisComponent,
+    ChartMarkDirective,
+    MarkTooltipComponent,
+    NgTemplateOutlet,
+    PlotComponent,
+  ],
   providers: [{ provide: NgvzChart, useExisting: ScatterComponent }],
   templateUrl: './scatter.component.html',
   styleUrls: ['../core/chart/chart.scss', './scatter.component.scss'],

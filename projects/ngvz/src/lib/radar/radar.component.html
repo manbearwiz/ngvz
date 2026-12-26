@@ -84,13 +84,4 @@
   </g>
 </svg>
 
-@if (tooltipSlot(); as slot) {
-  @if (hovered(); as mark) {
-    <ngvz-tooltip>
-      <ng-container
-        [ngTemplateOutlet]="slot.template"
-        [ngTemplateOutletContext]="{ $implicit: mark() }"
-      />
-    </ngvz-tooltip>
-  }
-}
+<ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

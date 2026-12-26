@@ -5,8 +5,8 @@ import { Chord, ChordGroup, ChordSubgroup, chord, ribbon } from 'd3-chord';
 import { arc } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { FormatPrefixPipe } from '../core/format-prefix/format-prefix.pipe';
 
@@ -44,9 +44,9 @@ export interface ChordRibbon {
   imports: [
     ChartMarkDirective,
     FormatPrefixPipe,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: ChordComponent }],
   templateUrl: './chord.component.html',
