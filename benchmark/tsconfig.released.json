@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": { "ngvz": ["./node_modules/ngvz-released"] }
+  },
+  "files": ["src/main.ts"]
+}

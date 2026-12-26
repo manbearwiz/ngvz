@@ -2,7 +2,7 @@ import { Type, reflectComponentType } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import * as ngvz from 'ngvz';
 import { routes } from './app.routes';
 import { charts } from './charts';
@@ -112,6 +112,49 @@ describe('pages', () => {
     expect(other.getAttribute('aria-pressed')).toBe('true');
     expect(page.querySelector(`.chart ${chart}`)).not.toBeNull();
     expect(page.querySelector('article:last-child a')!.getAttribute('href')).toBe(`/charts/${id}`);
+  });
+
+  it('draws the results of the benchmark, with the best library first', async () => {
+    const harness = await RouterTestingHarness.create('/performance');
+    const page = harness.routeNativeElement!;
+    const value = (id: string, value: number, canvas = false) => ({ id, value, canvas });
+    TestBed.inject(HttpTestingController)
+      .expectOne('data/results.json')
+      .flush({
+        date: '2026-01-02T12:00:00Z',
+        run: 'https://github.com/run',
+        rounds: 5,
+        machine: 'Chrome',
+        versions: ['a 1.0.0'],
+        charts: [
+          {
+            metric: 'first',
+            title: '1,000 points',
+            values: [value('ngvz', 9), value('slow', 20), value('quick', 4, true)],
+          },
+        ],
+      });
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      const labels = Array.from(page.querySelectorAll('[ngvzAxis="left"] .tick'), (tick) =>
+        tick.textContent!.trim(),
+      );
+      expect(labels).toEqual(['quick*', 'ngvz', 'slow']);
+    });
+    expect(page.querySelectorAll('rect.own')).toHaveLength(1);
+    expect(page.querySelectorAll('rect.canvas')).toHaveLength(1);
+    expect(page.querySelector('a[href="https://github.com/run"]')).not.toBeNull();
+  });
+
+  it('says where the results of the benchmark are if there are none', async () => {
+    const harness = await RouterTestingHarness.create('/performance');
+    TestBed.inject(HttpTestingController)
+      .expectOne('data/results.json')
+      .flush('', { status: 404, statusText: 'Not Found' });
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(harness.routeNativeElement!.textContent).toContain('Run the benchmark yourself');
+    });
   });
 
   it.each([

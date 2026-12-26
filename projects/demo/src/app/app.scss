@@ -42,3 +42,16 @@ a {
     color: var(--muted);
   }
 }
+
+// So that all links fit on a phone.
+@media (width < 30rem) {
+  nav {
+    gap: 0;
+    padding: 0 1rem;
+  }
+
+  a {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9375rem;
+  }
+}

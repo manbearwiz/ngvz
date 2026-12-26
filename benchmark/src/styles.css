@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  font: 12px sans-serif;
+}
+
+/* The same space for every library, including its legend. */
+app-chart {
+  display: inline-block;
+  width: 600px;
+  height: 300px;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.small app-chart {
+  width: 300px;
+  height: 200px;
+}

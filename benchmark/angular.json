@@ -1,0 +1,99 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "cache": {
+      "enabled": false
+    },
+    "analytics": false
+  },
+  "projects": {
+    "benchmark": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "styles": ["src/styles.css"],
+            "tsConfig": "tsconfig.json",
+            "outputHashing": "none"
+          },
+          "configurations": {
+            "none": {
+              "outputPath": "../dist/benchmark/none",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/none.ts"
+                }
+              ]
+            },
+            "ngvz": {
+              "outputPath": "../dist/benchmark/ngvz",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/ngvz.ts"
+                }
+              ]
+            },
+            "ngx-charts": {
+              "outputPath": "../dist/benchmark/ngx-charts",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/ngx-charts.ts"
+                }
+              ]
+            },
+            "unovis": {
+              "outputPath": "../dist/benchmark/unovis",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/unovis.ts"
+                }
+              ]
+            },
+            "angular-plotly": {
+              "outputPath": "../dist/benchmark/angular-plotly",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/angular-plotly.ts"
+                }
+              ]
+            },
+            "ng2-charts": {
+              "outputPath": "../dist/benchmark/ng2-charts",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/ng2-charts.ts"
+                }
+              ]
+            },
+            "ngx-echarts": {
+              "outputPath": "../dist/benchmark/ngx-echarts",
+              "fileReplacements": [
+                {
+                  "replace": "src/library.ts",
+                  "with": "src/libraries/ngx-echarts.ts"
+                }
+              ]
+            },
+            "released": {
+              "outputPath": "../dist/benchmark/released",
+              "tsConfig": "tsconfig.released.json"
+            }
+          }
+        }
+      }
+    }
+  }
+}

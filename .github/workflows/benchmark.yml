@@ -1,0 +1,40 @@
+# Reports, but isn't required: the times of these machines vary too much to block anything.
+name: Benchmark
+
+on:
+  pull_request:
+    paths: [benchmark/**, projects/ngvz/**, .github/workflows/benchmark.yml]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci
+      - run: npm run build:lib
+      - run: npm ci
+        working-directory: benchmark
+      - run: npm run build
+        working-directory: benchmark
+      # Bash, so that it fails if the first command does.
+      - run: node run.js | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: benchmark
+        shell: bash
+        env:
+          CHANNEL: chrome
+          ROUNDS: 5
+      - uses: actions/upload-artifact@v7
+        with:
+          name: benchmark
+          path: dist/benchmark/results.json

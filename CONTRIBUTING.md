@@ -13,6 +13,7 @@ npm run build
 
 - `projects/ngvz` is the library.
 - `projects/demo` is the docs site. Its studio renders files from `examples`, `recipes`, and `story` alongside live HTML/CSS editors and recompiles edits in the browser. `gallery.ts` registers entries. Tests verify `charts.ts` covers every chart input; `boolean` inputs and numeric inputs with a `range` get controls automatically. Other controls live in `studio/features.ts` and patch the code directly so hand edits stay intact. `npm start` uses library source; `npm run build` uses `dist/ngvz`.
+- `benchmark` compares the performance of ngvz with other libraries. It has its own packages. CI runs it for the docs site, and for pull requests, where it only reports.
 
 ## Commit messages
 

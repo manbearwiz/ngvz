@@ -15,6 +15,11 @@ export const routes: Routes = [
     loadComponent: () => import('./guide').then((m) => m.Guide),
     title: 'Guide | ngvz',
   },
+  {
+    path: 'performance',
+    loadComponent: () => import('./performance').then((m) => m.Performance),
+    title: 'Performance | ngvz',
+  },
   // Legacy redirects.
   { path: 'builder', redirectTo: 'charts/grouped-bar' },
   { path: 'build-your-own', redirectTo: 'guide' },
