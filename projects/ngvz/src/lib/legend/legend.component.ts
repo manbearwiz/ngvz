@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ColorPipe } from '../core/color/color';
 
 /**
@@ -7,6 +7,7 @@ import { ColorPipe } from '../core/color/color';
  */
 @Component({
   selector: 'ngvz-legend',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ColorPipe],
   template: `
     <ul>

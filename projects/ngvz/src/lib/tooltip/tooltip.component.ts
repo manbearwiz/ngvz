@@ -1,4 +1,11 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
+} from '@angular/core';
 import { Pointer } from './pointer';
 
 /** Distance to the pointer. */
@@ -15,6 +22,7 @@ const OFFSET = 12;
  */
 @Component({
   selector: 'ngvz-tooltip',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content />',
   styleUrl: './tooltip.component.scss',
   // In the top layer, where no ancestor can clip the tooltip.

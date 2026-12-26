@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { HierarchyPointLink, HierarchyPointNode, stratify, tree } from 'd3-hierarchy';
 import { linkRadial } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
@@ -30,6 +30,7 @@ export interface RadialTreeNode<T extends RadialTreeDatum = RadialTreeDatum> {
 
 @Component({
   selector: 'ngvz-radial-tree',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChartMarkDirective, MarkTooltipComponent, NgTemplateOutlet, PlotComponent],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: RadialTreeComponent }],
   templateUrl: './radial-tree.component.html',

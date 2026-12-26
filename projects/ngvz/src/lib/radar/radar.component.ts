@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  inject,
+  input,
+} from '@angular/core';
 import { greatest, max } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { curveLinearClosed, line, pointRadial } from 'd3-shape';
@@ -37,6 +44,7 @@ const GAP = 12;
 
 @Component({
   selector: 'ngvz-radar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChartMarkDirective,
     CompactPipe,

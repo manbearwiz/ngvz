@@ -1,5 +1,6 @@
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   PLATFORM_ID,
   booleanAttribute,
@@ -55,6 +56,7 @@ interface PositionedLink<T> {
 
 @Component({
   selector: 'ngvz-force-directed',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChartMarkDirective, MarkTooltipComponent, NgTemplateOutlet, PlotComponent],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: ForceDirectedComponent }],
   templateUrl: './force-directed.component.html',

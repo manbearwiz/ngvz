@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, LOCALE_ID, TemplateRef, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  TemplateRef,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { TooltipComponent } from '../../tooltip/tooltip.component';
 import type { Crosshair } from './series-chart';
 import type { MarkContext } from './slots';
@@ -7,6 +15,7 @@ import type { MarkContext } from './slots';
 /** The text at the crosshair of a line or area chart, next to the pointer. */
 @Component({
   selector: 'ngvz-crosshair',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, TooltipComponent],
   template: `
     <ngvz-tooltip>
