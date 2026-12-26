@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { HierarchyRectangularNode, hierarchy, partition } from 'd3-hierarchy';
 import { scaleLinear, scaleSqrt } from 'd3-scale';
 import { arc } from 'd3-shape';
@@ -30,6 +37,7 @@ export interface SunburstArc {
 
 @Component({
   selector: 'ngvz-sunburst',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChartMarkDirective, MarkTooltipComponent, NgTemplateOutlet, PlotComponent],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: SunburstComponent }],
   templateUrl: './sunburst.component.html',

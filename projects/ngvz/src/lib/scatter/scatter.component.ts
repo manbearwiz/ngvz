@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ScaleLinear } from 'd3-scale';
 import { SymbolType, symbol, symbolCircle } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
@@ -23,6 +23,7 @@ export interface ScatterPoint<T extends Coordinates = Coordinates> {
 
 @Component({
   selector: 'ngvz-scatter',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -52,6 +53,7 @@ export interface PlotValues<X extends PlotScale = PlotScale, Y extends PlotScale
   // An attribute, so that the content is SVG.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'svg[ngvzPlot]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   exportAs: 'ngvzPlot',
   template: '<ng-content />',
   styleUrl: './plot.component.scss',
