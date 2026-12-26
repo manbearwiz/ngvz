@@ -1,42 +1,44 @@
 <svg ngvzPlot>
-  @for (bubble of marks(); track bubble.datum.id; let index = $index) {
-    <g [ngvzChartMark]="bubble" [attr.transform]="`translate(${bubble.x}, ${bubble.y})`">
-      @if (!tooltipSlot()) {
-        <title>{{ title(bubble) }}</title>
-      }
-      <ng-template #label>
-        @if (labelSlot(); as slot) {
+  @if (plot().ready()) {
+    @for (bubble of marks(); track bubble.datum.id; let index = $index) {
+      <g [ngvzChartMark]="bubble" [attr.transform]="`translate(${bubble.x}, ${bubble.y})`">
+        @if (!tooltipSlot()) {
+          <title>{{ title(bubble) }}</title>
+        }
+        <ng-template #label>
+          @if (labelSlot(); as slot) {
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: bubble }"
+            />
+          } @else {
+            @let words = bubble.datum.label ?? bubble.datum.id | splitPascalCase;
+            @for (word of words; track $index) {
+              <svg:tspan x="0" [attr.y]="`${($index - ($count - 1) / 2) * 1.1}em`">
+                {{ word }}
+              </svg:tspan>
+            }
+          }
+        </ng-template>
+        @if (markSlot(); as slot) {
           <ng-container
             [ngTemplateOutlet]="slot.template"
             [ngTemplateOutletContext]="{ $implicit: bubble }"
           />
+          <text class="on-mark" dy="0.32em"><ng-container [ngTemplateOutlet]="label" /></text>
         } @else {
-          @let words = bubble.datum.label ?? bubble.datum.id | splitPascalCase;
-          @for (word of words; track $index) {
-            <svg:tspan x="0" [attr.y]="`${($index - ($count - 1) / 2) * 1.1}em`">
-              {{ word }}
-            </svg:tspan>
-          }
+          <clipPath [attr.id]="`${clipId}-${index}`">
+            <circle [attr.r]="bubble.r"></circle>
+          </clipPath>
+          <circle [attr.r]="bubble.r" [style.fill]="bubble.color"></circle>
+          <text class="on-mark" dy="0.32em" [attr.clip-path]="`url(#${clipId}-${index})`">
+            <ng-container [ngTemplateOutlet]="label" />
+          </text>
         }
-      </ng-template>
-      @if (markSlot(); as slot) {
-        <ng-container
-          [ngTemplateOutlet]="slot.template"
-          [ngTemplateOutletContext]="{ $implicit: bubble }"
-        />
-        <text class="on-mark" dy="0.32em"><ng-container [ngTemplateOutlet]="label" /></text>
-      } @else {
-        <clipPath [attr.id]="`${clipId}-${index}`">
-          <circle [attr.r]="bubble.r"></circle>
-        </clipPath>
-        <circle [attr.r]="bubble.r" [style.fill]="bubble.color"></circle>
-        <text class="on-mark" dy="0.32em" [attr.clip-path]="`url(#${clipId}-${index})`">
-          <ng-container [ngTemplateOutlet]="label" />
-        </text>
-      }
-    </g>
+      </g>
+    }
+    <ng-content />
   }
-  <ng-content />
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

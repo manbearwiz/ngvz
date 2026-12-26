@@ -1,27 +1,29 @@
 <svg ngvzPlot [xScale]="xScale()" [yScale]="yScale()">
-  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
-  <g ngvzAxis="left" [tickTemplate]="yTickSlot()?.template"></g>
-  @for (point of marks(); track $index) {
-    <g [ngvzChartMark]="point" [attr.transform]="`translate(${point.x}, ${point.y})`">
-      @if (markSlot(); as slot) {
-        <ng-container
-          [ngTemplateOutlet]="slot.template"
-          [ngTemplateOutletContext]="{ $implicit: point }"
-        />
-      } @else {
-        <path class="point" [attr.d]="symbol()"></path>
-      }
-      @if (labelSlot(); as slot) {
-        <text x="8" dy="0.32em">
+  @if (plot().ready()) {
+    <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+    <g ngvzAxis="left" [tickTemplate]="yTickSlot()?.template"></g>
+    @for (point of marks(); track $index) {
+      <g [ngvzChartMark]="point" [attr.transform]="`translate(${point.x}, ${point.y})`">
+        @if (markSlot(); as slot) {
           <ng-container
             [ngTemplateOutlet]="slot.template"
             [ngTemplateOutletContext]="{ $implicit: point }"
           />
-        </text>
-      }
-    </g>
+        } @else {
+          <path class="point" [attr.d]="symbol()"></path>
+        }
+        @if (labelSlot(); as slot) {
+          <text x="8" dy="0.32em">
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: point }"
+            />
+          </text>
+        }
+      </g>
+    }
+    <ng-content />
   }
-  <ng-content />
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

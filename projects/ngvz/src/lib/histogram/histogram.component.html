@@ -1,33 +1,35 @@
 <svg ngvzPlot [xScale]="xScale()" [yScale]="yScale()">
-  @for (bin of marks(); track bin.range[0]) {
-    <g class="bar" [ngvzChartMark]="bin" [attr.transform]="`translate(${bin.x}, ${bin.y})`">
-      @if (!tooltipSlot()) {
-        <title>{{ title(bin) }}</title>
-      }
-      @if (markSlot(); as slot) {
-        <ng-container
-          [ngTemplateOutlet]="slot.template"
-          [ngTemplateOutletContext]="{ $implicit: bin }"
-        />
-      } @else {
-        <rect [attr.width]="bin.width" [attr.height]="bin.height"></rect>
-      }
-      @if (labelSlot(); as slot) {
-        <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
+  @if (plot().ready()) {
+    @for (bin of marks(); track bin.range[0]) {
+      <g class="bar" [ngvzChartMark]="bin" [attr.transform]="`translate(${bin.x}, ${bin.y})`">
+        @if (!tooltipSlot()) {
+          <title>{{ title(bin) }}</title>
+        }
+        @if (markSlot(); as slot) {
           <ng-container
             [ngTemplateOutlet]="slot.template"
             [ngTemplateOutletContext]="{ $implicit: bin }"
           />
-        </text>
-      } @else if (fits(bin)) {
-        <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
-          {{ bin.values.length }}
-        </text>
-      }
-    </g>
+        } @else {
+          <rect [attr.width]="bin.width" [attr.height]="bin.height"></rect>
+        }
+        @if (labelSlot(); as slot) {
+          <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: bin }"
+            />
+          </text>
+        } @else if (fits(bin)) {
+          <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
+            {{ bin.values.length }}
+          </text>
+        }
+      </g>
+    }
+    <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+    <ng-content />
   }
-  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
-  <ng-content />
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

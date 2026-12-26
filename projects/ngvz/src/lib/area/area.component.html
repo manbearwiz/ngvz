@@ -11,61 +11,63 @@
   [xScale]="xScale()"
   [yScale]="yScale()"
 >
-  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
-  <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
+  @if (plot().ready()) {
+    <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+    <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
 
-  <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
+    <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
 
-  @for (area of marks(); track area.series) {
-    <g [ngvzChartMark]="area" [class.clipped]="clipped()">
-      @if (!tooltipSlot() && !hasCrosshair()) {
-        <title>{{ title(area) }}</title>
-      }
-      @if (markSlot(); as slot) {
-        <ng-container
-          [ngTemplateOutlet]="slot.template"
-          [ngTemplateOutletContext]="{ $implicit: area }"
-        />
-      } @else {
-        <path
-          class="area"
-          [class.overlaid]="!stacked()"
-          [attr.d]="area.path"
-          [style.fill]="area.color"
-          [style.stroke]="area.color"
-        ></path>
-      }
-    </g>
-  }
-
-  <!-- On top of all areas, because a label can be wider than the thick part of its area. -->
-  @if (labelSlot(); as slot) {
     @for (area of marks(); track area.series) {
-      @if (area.centroid; as centroid) {
-        <text
-          class="value"
-          [attr.x]="centroid[0]"
-          [attr.y]="centroid[1]"
-          [style.text-anchor]="anchor(centroid[0] / width())"
-          dy="0.32em"
-        >
+      <g [ngvzChartMark]="area" [class.clipped]="clipped()">
+        @if (!tooltipSlot() && !hasCrosshair()) {
+          <title>{{ title(area) }}</title>
+        }
+        @if (markSlot(); as slot) {
           <ng-container
             [ngTemplateOutlet]="slot.template"
             [ngTemplateOutletContext]="{ $implicit: area }"
           />
-        </text>
+        } @else {
+          <path
+            class="area"
+            [class.overlaid]="!stacked()"
+            [attr.d]="area.path"
+            [style.fill]="area.color"
+            [style.stroke]="area.color"
+          ></path>
+        }
+      </g>
+    }
+
+    <!-- On top of all areas, because a label can be wider than the thick part of its area. -->
+    @if (labelSlot(); as slot) {
+      @for (area of marks(); track area.series) {
+        @if (area.centroid; as centroid) {
+          <text
+            class="value"
+            [attr.x]="centroid[0]"
+            [attr.y]="centroid[1]"
+            [style.text-anchor]="anchor(centroid[0] / width())"
+            dy="0.32em"
+          >
+            <ng-container
+              [ngTemplateOutlet]="slot.template"
+              [ngTemplateOutletContext]="{ $implicit: area }"
+            />
+          </text>
+        }
       }
     }
+    @if (hasCrosshair() && pointed(); as at) {
+      <g class="crosshair" [attr.transform]="`translate(${at.x}, 0)`">
+        <line [attr.y2]="height()"></line>
+        @for (point of at.points; track point.series) {
+          <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
+        }
+      </g>
+    }
+    <ng-content />
   }
-  @if (hasCrosshair() && pointed(); as at) {
-    <g class="crosshair" [attr.transform]="`translate(${at.x}, 0)`">
-      <line [attr.y2]="height()"></line>
-      @for (point of at.points; track point.series) {
-        <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
-      }
-    </g>
-  }
-  <ng-content />
 </svg>
 
 @if (hasCrosshair()) {
