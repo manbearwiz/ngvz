@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { sum } from 'd3-array';
 import { PieArcDatum, arc, pie } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
@@ -30,6 +30,7 @@ export interface PieSlice<T extends PieDatum = PieDatum> {
 
 @Component({
   selector: 'ngvz-pie',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChartMarkDirective, MarkTooltipComponent, NgTemplateOutlet, PlotComponent],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: PieComponent }],
   templateUrl: './pie.component.html',

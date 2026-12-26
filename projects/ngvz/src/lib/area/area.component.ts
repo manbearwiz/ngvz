@@ -1,5 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+} from '@angular/core';
 import { greatest } from 'd3-array';
 import { area, stack } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
@@ -48,6 +54,7 @@ interface Extent<T> {
 
 @Component({
   selector: 'ngvz-area',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,

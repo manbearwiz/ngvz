@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, TemplateRef, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, inject, input } from '@angular/core';
 import { TooltipComponent } from '../../tooltip/tooltip.component';
 import { NgvzChart } from './chart';
 import type { MarkContext } from './slots';
@@ -12,6 +12,7 @@ import type { MarkContext } from './slots';
  */
 @Component({
   selector: 'ngvz-mark-tooltip',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, TooltipComponent],
   template: `
     @if (template(); as template) {

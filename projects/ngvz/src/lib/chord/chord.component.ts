@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { descending, range, tickStep } from 'd3-array';
 import { Chord, ChordGroup, ChordSubgroup, chord, ribbon } from 'd3-chord';
 import { arc } from 'd3-shape';
@@ -41,6 +41,7 @@ export interface ChordRibbon {
 
 @Component({
   selector: 'ngvz-chord',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChartMarkDirective,
     FormatPrefixPipe,

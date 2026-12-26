@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { bin, extent, max } from 'd3-array';
 import { ScaleLinear, scaleLinear } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
@@ -22,6 +22,7 @@ export interface HistogramBin {
 
 @Component({
   selector: 'ngvz-histogram',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,
