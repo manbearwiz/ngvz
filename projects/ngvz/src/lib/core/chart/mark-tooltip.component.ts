@@ -4,12 +4,7 @@ import { TooltipComponent } from '../../tooltip/tooltip.component';
 import { NgvzChart } from './chart';
 import type { MarkContext } from './slots';
 
-/**
- * The tooltip of the mark under the pointer.
- *
- * A component of its own, because Angular checks all marks again when the template of the chart
- * reads what is hovered.
- */
+/** The tooltip of the mark under the pointer. */
 @Component({
   selector: 'ngvz-mark-tooltip',
   changeDetection: ChangeDetectionStrategy.OnPush,

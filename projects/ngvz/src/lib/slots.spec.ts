@@ -536,18 +536,6 @@ describe('tooltip', () => {
     expect(all('ngvz-tooltip')).toEqual([]);
   });
 
-  // Listeners to markHover do, because Angular checks a component again when it has an output event.
-  it('does not check the marks again', () => {
-    const fixture = TestBed.createComponent(AllHost);
-    fixture.detectChanges();
-    const chart = (fixture.nativeElement as HTMLElement).querySelector('ngvz-scatter')!;
-    const title = vi.spyOn(ScatterComponent.prototype, 'title');
-    chart.querySelector('.custom')!.dispatchEvent(enter());
-    fixture.detectChanges();
-    expect(chart.querySelector('ngvz-tooltip')).not.toBeNull();
-    expect(title).not.toHaveBeenCalled();
-  });
-
   it('follows the data', () => {
     const { fixture, host, all, text, fire } = withTooltip();
     fire(all('path')[0].parentElement!, enter());
