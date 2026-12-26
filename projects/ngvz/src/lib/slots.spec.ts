@@ -377,7 +377,10 @@ describe('every other chart', () => {
     custom[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(fixture.componentInstance.clicked).toHaveBeenCalledOnce();
 
-    custom[0].parentElement!.dispatchEvent(enter());
+    // Like a browser does, because the event doesn't bubble.
+    for (let e = custom[0].parentElement!; e !== chart; e = e.parentElement!) {
+      e.dispatchEvent(enter());
+    }
     fixture.detectChanges();
     expect(chart.querySelector('ngvz-tooltip')!.textContent!.trim()).toBe(tooltip);
   });

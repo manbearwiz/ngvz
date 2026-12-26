@@ -1,3 +1,8 @@
+// Cuts off what is outside of the plotting area, apart from half of a line along its edge.
+.clipped {
+  clip-path: inset(-2px) view-box;
+}
+
 .crosshair {
   pointer-events: none;
 

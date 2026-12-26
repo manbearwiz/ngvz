@@ -171,6 +171,24 @@ describe('BarComponent', () => {
     set({ data: [{ id: 'A', value: -5 }] });
     expect(all('rect').map(box)).toEqual([[67, 0, 267, 300]]);
   });
+
+  it('has the given axis, also if horizontal, and stops the bars at its ends', () => {
+    const { all, set } = render(BarComponent, { data, min: -5, max: 45 });
+    expect(spans(all('rect'))).toEqual([
+      [150, 120],
+      [270, 30],
+    ]);
+    set({ horizontal: true });
+    expect(all('rect').map((e) => [box(e)[0], box(e)[2]])).toEqual([
+      [40, 160],
+      [0, 40],
+    ]);
+    set({ horizontal: false, min: null, max: null });
+    expect(spans(all('rect'))).toEqual([
+      [0, 200],
+      [200, 100],
+    ]);
+  });
 });
 
 describe('BubbleComponent', () => {
@@ -327,6 +345,20 @@ describe('GroupedBarComponent', () => {
     // The axis is the baseline already.
     expect(all('.zero')).toEqual([]);
   });
+
+  it('has the given axis with zero, and stops the bars at its ends', () => {
+    const { all } = render(GroupedBarComponent, {
+      data: rows({ a: 15, b: 45 }, { a: -10, b: 30 }),
+      min: 10,
+      max: 30,
+    });
+    expect(spans(all('rect'))).toEqual([
+      [150, 150],
+      [0, 300],
+      [300, 0],
+      [0, 300],
+    ]);
+  });
 });
 
 describe('RadarComponent', () => {
@@ -431,6 +463,18 @@ describe('StackedBarComponent', () => {
     ]);
     expect(all('.zero')).toEqual([]);
   });
+
+  it('has the given end, and stops the bars at it', () => {
+    const { all } = render(StackedBarComponent, {
+      data: rows({ a: 20, b: 20, c: 20 }),
+      max: 30,
+    });
+    expect(spans(all('rect'))).toEqual([
+      [100, 200],
+      [0, 100],
+      [0, 0],
+    ]);
+  });
 });
 
 describe('HistogramComponent', () => {
@@ -444,9 +488,11 @@ describe('HistogramComponent', () => {
     ).toBe(true);
   });
 
-  it('restricts the bins to the given domain', () => {
-    const { all } = render(HistogramComponent, { data: [1, 2, 50], domain: [0, 10] });
+  it('restricts the bins to the given axis', () => {
+    const { all, set } = render(HistogramComponent, { data: [1, 2, 50], min: 0, max: 10 });
     expect(text(all('.bar text'))).toEqual(['1', '1']);
+    set({ min: 2, max: null });
+    expect(text(all('.bar title'))).toEqual(['2 to 4: 1', '48 to 50: 1']);
   });
 
   it('draws a single distinct value', () => {
@@ -548,6 +594,43 @@ describe('LineComponent', () => {
     });
     expect(paths(all('.line'))).toEqual(['M0,100L100,100L100,0L200,0']);
   });
+
+  it('has the given axes, and clips the lines', () => {
+    const data = series([0, 1, 2], { a: [1, 2, 7] });
+    const { all, set } = render(LineComponent, { data });
+    expect(all('.clipped')).toEqual([]);
+
+    set({ xMin: 0, xMax: 4, yMin: 0, yMax: 5 });
+    expect(paths(all('.clipped .line'))).toEqual(['M0,80L50,60L100,-40']);
+    set({ xMin: null, xMax: null, yMin: null, yMax: null });
+    expect(all('.clipped')).toEqual([]);
+  });
+
+  it('fits and rounds the end that is not given', () => {
+    const { all, set } = render(LineComponent, { data: series([0, 1], { a: [40, 97] }), yMin: 0 });
+    expect(paths(all('.line'))).toEqual(['M0,60L200,3']);
+    set({ yMin: null, yMax: 98 });
+    // Down to 40.
+    expect(paths(all('.line'))).toEqual(['M0,100L200,1.724']);
+  });
+
+  it('keeps its direction if all values are beyond the given end', () => {
+    const { all, set } = render(LineComponent, { data: series([0, 1], { a: [0, 0] }), yMin: 0 });
+    expect(paths(all('.line'))).toEqual(['M0,100L200,100']);
+    set({ yMin: 50 });
+    expect(text(all('.left'))[0]).toBe('50');
+    expect(paths(all('.line'))).toEqual(['M0,5100L200,5100']);
+  });
+
+  it('takes dates for the horizontal axis', () => {
+    const day = (n: number) => new Date(2026, 0, n);
+    const { all } = render(LineComponent, {
+      data: series([day(2), day(3)], { a: [0, 1] }),
+      xMin: day(1),
+      xMax: day(5),
+    });
+    expect(paths(all('.line'))).toEqual(['M50,100L100,0']);
+  });
 });
 
 describe('AreaComponent', () => {
@@ -595,6 +678,17 @@ describe('AreaComponent', () => {
     });
     expect(paths(all('.area'))).toEqual(['M0,100L200,50L200,0L0,0Z']);
   });
+
+  it('has the given axes with zero, and clips the areas', () => {
+    const { all } = render(AreaComponent, {
+      data: series([0, 1, 2], { a: [5, 20, 5] }),
+      xMax: 4,
+      yMin: 5,
+      yMax: 10,
+    });
+    expect(paths(all('.clipped .area'))).toEqual(['M0,50L50,-100L100,50L100,100L50,100L0,100Z']);
+    expect(text(all('.left'))).toContain('0');
+  });
 });
 
 describe('PieComponent', () => {
@@ -635,6 +729,17 @@ describe('ScatterComponent', () => {
       ['400', '0'],
     ]);
     expect(all('.point')[0].getAttribute('d')).toMatch(/^M/);
+  });
+
+  it('has the given axes, without the points outside', () => {
+    const data = [0, 5, 10].map((n) => ({ x: n, y: n }));
+    const { all, set } = render(ScatterComponent, { data, xMax: 20, yMin: 5 });
+    expect(positions(all('.point'))).toEqual([
+      ['100', '300'],
+      ['200', '0'],
+    ]);
+    set({ xMax: null, yMin: null });
+    expect(all('.point')).toHaveLength(3);
   });
 });
 

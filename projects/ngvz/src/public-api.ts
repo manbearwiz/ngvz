@@ -30,4 +30,4 @@ export * from './lib/core/chart/chart';
 export * from './lib/core/chart/series-chart';
 export * from './lib/core/chart/slots';
 export * from './lib/core/types';
-export type { PlotScale, ScaleValue, TickValue } from './lib/core/scale';
+export type { AxisLimit, PlotScale, ScaleValue, TickValue } from './lib/core/scale';

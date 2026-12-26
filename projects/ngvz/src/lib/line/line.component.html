@@ -21,21 +21,23 @@
       @if (!tooltipSlot() && !hasCrosshair()) {
         <title>{{ title(line) }}</title>
       }
-      @if (markSlot(); as slot) {
-        <ng-container
-          [ngTemplateOutlet]="slot.template"
-          [ngTemplateOutletContext]="{ $implicit: line }"
-        />
-      } @else {
-        <path class="line" [attr.d]="line.path" [style.stroke]="line.color"></path>
-        <!-- Easier to point at. -->
-        <path class="target" [attr.d]="line.path"></path>
-      }
-      @for (dot of line.dots; track $index) {
-        <circle r="4" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
-      }
+      <g [class.clipped]="clipped()">
+        @if (markSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: line }"
+          />
+        } @else {
+          <path class="line" [attr.d]="line.path" [style.stroke]="line.color"></path>
+          <!-- Easier to point at. -->
+          <path class="target" [attr.d]="line.path"></path>
+        }
+        @for (dot of line.dots; track $index) {
+          <circle r="4" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
+        }
+      </g>
       @if (labelSlot(); as slot) {
-        @if (line.points.at(-1); as end) {
+        @if (end(line); as end) {
           <text class="end" [attr.x]="end.x" [attr.y]="end.y - 6">
             <ng-container
               [ngTemplateOutlet]="slot.template"
@@ -50,7 +52,9 @@
     <g class="crosshair" [attr.transform]="`translate(${at.x}, 0)`">
       <line [attr.y2]="height()"></line>
       @for (point of at.points; track point.series) {
-        <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
+        @if (point.y >= 0 && point.y <= height()) {
+          <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
+        }
       }
     </g>
   }

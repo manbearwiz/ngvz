@@ -29,6 +29,9 @@ export class App {
   <p *ngvzTooltip="let slice of pie">{{ slice.share | percent }}</p>
 </ngvz-pie>`;
 
+  protected readonly axes = `<ngvz-line [data]="cpu()" [xMin]="start" [xMax]="end" yMin="0" yMax="100" />
+<ngvz-bar [data]="scores()" max="10" />`;
+
   protected readonly plot = `<svg ngvzPlot #plot="ngvzPlot" [xScale]="age" [yScale]="score">
   <g ngvzAxis="bottom"></g>
   <g ngvzAxis="left"></g>

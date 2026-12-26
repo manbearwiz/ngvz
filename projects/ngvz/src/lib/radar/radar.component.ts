@@ -1,13 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, contentChild, inject, input } from '@angular/core';
 import { greatest, max } from 'd3-array';
-import { ScaleBand, ScaleLinear, scaleBand, scaleLinear } from 'd3-scale';
+import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { curveLinearClosed, line, pointRadial } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { HasXScale, HasYScale, NgvzXTickDirective, NgvzYTickDirective } from '../core/chart/slots';
 import { OrdinalColorScale } from '../core/color/color';
 import { CompactPipe } from '../core/compact/compact.pipe';
+import { AxisLimit, axisLimit, scaleOf } from '../core/scale';
 import { BarDatum } from '../core/types';
 import { LegendComponent } from '../legend/legend.component';
 import { PlotComponent } from '../plot/plot.component';
@@ -55,7 +56,7 @@ export class RadarComponent<T extends BarDatum = BarDatum>
   /** One datum per spoke, clockwise from 12 o'clock. The same as for a grouped bar chart. */
   readonly data = input.required<readonly T[] | null | undefined>();
   /** Value at the outer ring. Defaults to the highest one, rounded up. */
-  readonly max = input<number>();
+  readonly max = input<number | null, AxisLimit>(null, { transform: axisLimit });
 
   protected readonly xTickSlot = contentChild<NgvzXTickDirective<ScaleBand<string>>>(
     NgvzXTickDirective,
@@ -99,11 +100,8 @@ export class RadarComponent<T extends BarDatum = BarDatum>
       return null;
     }
     const radius = Math.max(Math.min(this.width(), this.height()) / 2, 0);
-    const highest = max(data, (d) => max(d.values.values())) ?? 0;
-    const scale = scaleLinear().range([0, radius]);
-    return this.max() === undefined
-      ? scale.domain([0, highest > 0 ? highest : 1]).nice(4)
-      : scale.domain([0, this.max() ?? 1]);
+    const values = data.flatMap((d) => [...d.values.values()]);
+    return scaleOf(values, 0, this.max(), 4).range([0, radius]);
   });
 
   protected readonly spokes = computed(() => {

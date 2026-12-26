@@ -4,7 +4,7 @@ import { bin, extent, max } from 'd3-array';
 import { ScaleLinear, scaleLinear } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
-import { fitX, fitY } from '../core/scale';
+import { AxisLimit, axisLimit, fitX, fitY, scaleOf } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { PlotComponent } from '../plot/plot.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
@@ -33,8 +33,10 @@ export class HistogramComponent extends NgvzXYChart<
   ScaleLinear<number, number>
 > {
   readonly data = input.required<readonly number[] | null | undefined>();
-  /** Range of values covered by the bins. Defaults to the extent of the data, rounded. */
-  readonly domain = input<readonly [min: number, max: number]>();
+  /** Start of the first bin, without the values below. Defaults to what fits the data, rounded. */
+  readonly min = input<number | null, AxisLimit>(null, { transform: axisLimit });
+  /** End of the last bin, without the values above. Defaults to what fits the data, rounded. */
+  readonly max = input<number | null, AxisLimit>(null, { transform: axisLimit });
   /** Approximate number of bins. The actual thresholds are round numbers. */
   readonly bins = input(20);
 
@@ -43,7 +45,10 @@ export class HistogramComponent extends NgvzXYChart<
     if (!data?.length) {
       return null;
     }
-    const scale = scaleLinear().domain(this.domain() ?? this.defaultDomain(data));
+    const [lowest = 0, highest = 1] = extent(data);
+    // A single distinct value has no extent, so give it a bin of its own.
+    const values = lowest === highest ? [lowest - 0.5, highest + 0.5] : [lowest, highest];
+    const scale = scaleOf(values, this.min(), this.max(), this.bins());
     const [start, end] = scale.domain();
     // A threshold at the end of the domain would put the largest values in a bin without width.
     const thresholds = scale.ticks(this.bins()).filter((tick) => tick > start && tick < end);
@@ -91,13 +96,5 @@ export class HistogramComponent extends NgvzXYChart<
   /** Whether the count fits inside of the bar. */
   protected fits({ width, height, values }: HistogramBin): boolean {
     return height > 20 && width > 7 * `${values.length}`.length;
-  }
-
-  private defaultDomain(data: readonly number[]): [number, number] {
-    const [min = 0, max = 1] = extent(data);
-    // A single distinct value has no extent, so give it a bin of its own.
-    const [start, end] = min === max ? [min - 0.5, max + 0.5] : [min, max];
-    const [niceStart, niceEnd] = scaleLinear().domain([start, end]).nice(this.bins()).domain();
-    return [niceStart, niceEnd];
   }
 }

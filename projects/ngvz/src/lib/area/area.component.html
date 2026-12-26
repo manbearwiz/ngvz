@@ -17,7 +17,7 @@
   <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
 
   @for (area of marks(); track area.series) {
-    <g [ngvzChartMark]="area">
+    <g [ngvzChartMark]="area" [class.clipped]="clipped()">
       @if (!tooltipSlot() && !hasCrosshair()) {
         <title>{{ title(area) }}</title>
       }

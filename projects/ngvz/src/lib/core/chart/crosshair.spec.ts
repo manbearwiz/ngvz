@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AreaComponent } from '../../area/area.component';
 import { LineComponent } from '../../line/line.component';
-import { NgvzCrosshairDirective, NgvzTooltipDirective } from './slots';
+import { NgvzCrosshairDirective, NgvzLabelDirective, NgvzTooltipDirective } from './slots';
 
 interface Month {
   x: number | Date;
@@ -21,9 +21,24 @@ const at = (x: number | Date, a: number | null, b: number, note = ''): Month => 
 });
 
 @Component({
-  imports: [AreaComponent, LineComponent, NgvzCrosshairDirective, NgvzTooltipDirective],
+  imports: [
+    AreaComponent,
+    LineComponent,
+    NgvzCrosshairDirective,
+    NgvzLabelDirective,
+    NgvzTooltipDirective,
+  ],
   template: `
-    <ngvz-line #line [data]="data()" [utc]="utc()" [crosshair]="crosshair()">
+    <ngvz-line
+      #line
+      [data]="data()"
+      xMin="0"
+      [xMax]="xMax()"
+      [yMax]="yMax()"
+      [utc]="utc()"
+      [crosshair]="crosshair()"
+    >
+      <ng-container *ngvzLabel="let mark of line">{{ mark.series }}</ng-container>
       <p *ngvzTooltip="let mark of line">{{ mark.series }}</p>
       @if (custom()) {
         <p *ngvzCrosshair="let at of line">
@@ -34,12 +49,14 @@ const at = (x: number | Date, a: number | null, b: number, note = ''): Month => 
         </p>
       }
     </ngvz-line>
-    <ngvz-area [data]="data()" stacked crosshair />
+    <ngvz-area [data]="data()" [yMax]="yMax()" stacked crosshair />
   `,
 })
 class Host {
   // Not in the order of x.
   readonly data = signal([at(10, 8, 2, 'last'), at(0, 0, 4, 'first'), at(4, null, 6, 'gap')]);
+  readonly xMax = signal<number | null>(null);
+  readonly yMax = signal<number | null>(null);
   readonly utc = signal(false);
   readonly crosshair = signal(true);
   readonly custom = signal(false);
@@ -118,6 +135,28 @@ describe('crosshair', () => {
     area.point(100);
     expect(area.text()).toEqual(['10', 'b 2', 'a 8']);
     expect(area.dots()).toEqual([0, 16]);
+  });
+
+  it('stays inside of the given axes, like the labels of lines', () => {
+    const { fixture, host, line, area } = setup();
+    const labels = () => line.all('.end').map((e) => e.getAttribute('x'));
+    expect(labels()).toEqual(['100', '100']);
+
+    host.xMax.set(8);
+    fixture.detectChanges();
+    expect(labels()).toEqual(['0', '50']);
+    // The datum at 10 is closer.
+    line.point(100);
+    expect(line.text()).toEqual(['4', 'b 6']);
+    expect(line.dots()).toEqual([20]);
+
+    host.yMax.set(5);
+    fixture.detectChanges();
+    expect(labels()).toEqual(['0', '0']);
+    expect(line.text()).toEqual(['4', 'b 6']);
+    expect(line.dots()).toEqual([]);
+    area.point(40);
+    expect(area.dots()).toEqual([0]);
   });
 
   it('replaces the text about a single series', () => {
