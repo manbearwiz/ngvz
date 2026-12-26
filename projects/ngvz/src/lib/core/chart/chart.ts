@@ -1,11 +1,8 @@
 import {
   Directive,
-  ElementRef,
-  Renderer2,
   Signal,
   computed,
   contentChild,
-  inject,
   output,
   signal,
   viewChild,
@@ -24,7 +21,15 @@ import {
 } from './slots';
 
 /** What all charts have in common: a size, marks, and the slots and outputs to customize them. */
-@Directive({ host: { role: 'figure' } })
+@Directive({
+  host: {
+    role: 'figure',
+    // Once per chart instead of per mark, because there can be thousands of marks.
+    '(mouseover)': 'hover(markOf($event))',
+    '(mouseleave)': 'hover(null)',
+    '(click)': 'click(markOf($event))',
+  },
+})
 export abstract class NgvzChart<M> implements HasMarks<M> {
   /** What the chart draws for its data. */
   abstract readonly marks: Signal<readonly M[]>;
@@ -56,28 +61,20 @@ export abstract class NgvzChart<M> implements HasMarks<M> {
   /** The marks of the elements that draw them. */
   readonly elements = new WeakMap<Node, Signal<M>>();
 
-  constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const markOf = ({ target }: Event) => {
-      for (let node = target as Node | null; node && node !== host; node = node.parentNode) {
-        const mark = this.elements.get(node);
-        if (mark) {
-          return mark;
-        }
-      }
-      return null;
-    };
-    // Once per chart instead of per mark, and without the listeners of a template, which would check
-    // all marks for changes.
-    const renderer = inject(Renderer2);
-    renderer.listen(host, 'mouseover', (event) => this.hover(markOf(event)));
-    renderer.listen(host, 'mouseleave', () => this.hover(null));
-    renderer.listen(host, 'click', (event) => {
-      const mark = markOf(event);
+  protected markOf({ target }: Event): Signal<M> | null {
+    for (let node = target as Node | null; node; node = node.parentNode) {
+      const mark = this.elements.get(node);
       if (mark) {
-        this.markClick.emit(mark());
+        return mark;
       }
-    });
+    }
+    return null;
+  }
+
+  protected click(mark: Signal<M> | null): void {
+    if (mark) {
+      this.markClick.emit(mark());
+    }
   }
 
   hover(mark: Signal<M> | null): void {
