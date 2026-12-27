@@ -13,10 +13,7 @@ import type { MarkContext } from './slots';
     @if (template(); as template) {
       @if (chart.hovered(); as mark) {
         <ngvz-tooltip>
-          <ng-container
-            [ngTemplateOutlet]="template"
-            [ngTemplateOutletContext]="{ $implicit: mark() }"
-          />
+          <ng-container *ngTemplateOutlet="template; context: { $implicit: mark() }" />
         </ngvz-tooltip>
       }
     }

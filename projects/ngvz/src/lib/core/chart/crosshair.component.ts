@@ -20,10 +20,7 @@ import type { MarkContext } from './slots';
   template: `
     <ngvz-tooltip>
       @if (template(); as template) {
-        <ng-container
-          [ngTemplateOutlet]="template"
-          [ngTemplateOutletContext]="{ $implicit: at() }"
-        />
+        <ng-container *ngTemplateOutlet="template; context: { $implicit: at() }" />
       } @else {
         <strong>{{ title() }}</strong>
         <ul>

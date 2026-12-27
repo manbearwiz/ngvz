@@ -15,8 +15,7 @@
     >
       @if (template(); as template) {
         <ng-container
-          [ngTemplateOutlet]="template"
-          [ngTemplateOutletContext]="{ $implicit: tick.value, label: tick.label }"
+          *ngTemplateOutlet="template; context: { $implicit: tick.value, label: tick.label }"
         />
       } @else {
         {{ tick.label }}

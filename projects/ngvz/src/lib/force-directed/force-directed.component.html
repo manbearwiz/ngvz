@@ -15,19 +15,13 @@
             <title>{{ title(node) }}</title>
           }
           @if (markSlot(); as slot) {
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: node }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: node }" />
           } @else {
             <circle r="5" [style.fill]="node.color"></circle>
           }
           @if (labelSlot(); as slot) {
             <text x="8" dy="0.32em">
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
+              <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: node }" />
             </text>
           }
         </g>

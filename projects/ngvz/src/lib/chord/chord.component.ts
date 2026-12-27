@@ -1,14 +1,11 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { descending, range, tickStep } from 'd3-array';
 import { Chord, ChordGroup, ChordSubgroup, chord, ribbon } from 'd3-chord';
+import { formatPrefix } from 'd3-format';
 import { arc } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
-import { ChartMarkDirective } from '../core/chart/mark.directive';
-import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
-import { PlotComponent } from '../plot/plot.component';
+import { CHART_PARTS } from '../core/chart/chart-parts';
 import { OrdinalColorScale } from '../core/color/color';
-import { FormatPrefixPipe } from '../core/format-prefix/format-prefix.pipe';
 
 /** Ticks between two labelled ticks. */
 const LABEL_EVERY = 5;
@@ -42,13 +39,7 @@ export interface ChordRibbon {
 @Component({
   selector: 'ngvz-chord',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ChartMarkDirective,
-    FormatPrefixPipe,
-    MarkTooltipComponent,
-    NgTemplateOutlet,
-    PlotComponent,
-  ],
+  imports: [CHART_PARTS],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: ChordComponent }],
   templateUrl: './chord.component.html',
   styleUrls: ['../core/chart/chart.scss', './chord.component.scss'],
@@ -72,9 +63,6 @@ export class ChordComponent extends NgvzChart<ChordMark> {
   });
 
   private readonly colorScale = inject(OrdinalColorScale);
-
-  /** Labels share the SI prefix of the step, but fractions get none: 0.5, not 500m. */
-  protected readonly prefixReference = computed(() => Math.max(this.step(), 1));
 
   protected readonly arcs = computed(() => {
     const path = arc<ChordGroup>().innerRadius(this.innerRadius()).outerRadius(this.outerRadius());
@@ -110,6 +98,8 @@ export class ChordComponent extends NgvzChart<ChordMark> {
   ]);
 
   private ticks({ startAngle, endAngle, value: total }: ChordGroup) {
+    // Labels share the SI prefix of the step, but fractions get none: 0.5, not 500m.
+    const format = formatPrefix(',~f', Math.max(this.step(), 1));
     const anglePerUnit = total ? (endAngle - startAngle) / total : 0;
     return range(0, total, this.step()).map((value, index) => {
       const angle = value * anglePerUnit + startAngle;
@@ -117,7 +107,7 @@ export class ChordComponent extends NgvzChart<ChordMark> {
         value,
         rotate: (angle * 180) / Math.PI - 90,
         flipped: angle > Math.PI,
-        labelled: index % LABEL_EVERY === 0,
+        label: index % LABEL_EVERY === 0 ? format(value) : null,
       };
     });
   }

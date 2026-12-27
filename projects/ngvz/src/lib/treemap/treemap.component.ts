@@ -1,10 +1,7 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { hierarchy, treemap, treemapResquarify } from 'd3-hierarchy';
 import { NgvzChart } from '../core/chart/chart';
-import { ChartMarkDirective } from '../core/chart/mark.directive';
-import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
-import { PlotComponent } from '../plot/plot.component';
+import { CHART_PARTS } from '../core/chart/chart-parts';
 import { OrdinalColorScale } from '../core/color/color';
 import { SplitPascalCasePipe } from '../core/split-pascal-case/split-pascal-case.pipe';
 import { uniqueId } from '../core/unique-id';
@@ -28,13 +25,7 @@ export interface TreemapLeaf {
 @Component({
   selector: 'ngvz-treemap',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ChartMarkDirective,
-    MarkTooltipComponent,
-    NgTemplateOutlet,
-    PlotComponent,
-    SplitPascalCasePipe,
-  ],
+  imports: [SplitPascalCasePipe, CHART_PARTS],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: TreemapComponent }],
   templateUrl: './treemap.component.html',
   styleUrls: ['../core/chart/chart.scss', './treemap.component.scss'],

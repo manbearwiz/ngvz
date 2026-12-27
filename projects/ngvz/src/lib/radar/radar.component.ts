@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,15 +10,14 @@ import { greatest, max } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { curveLinearClosed, line, pointRadial } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
-import { ChartMarkDirective } from '../core/chart/mark.directive';
-import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
+import { CHART_PARTS } from '../core/chart/chart-parts';
 import { HasXScale, HasYScale, NgvzXTickDirective, NgvzYTickDirective } from '../core/chart/slots';
 import { OrdinalColorScale } from '../core/color/color';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { AxisLimit, axisLimit, scaleOf } from '../core/scale';
+import { seriesKeys } from '../core/series';
 import { BarDatum } from '../core/types';
 import { LegendComponent } from '../legend/legend.component';
-import { PlotComponent } from '../plot/plot.component';
 
 /** A corner of a shape in the radar chart. */
 export interface RadarPoint<T extends BarDatum = BarDatum> {
@@ -45,14 +43,7 @@ const GAP = 12;
 @Component({
   selector: 'ngvz-radar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ChartMarkDirective,
-    CompactPipe,
-    LegendComponent,
-    MarkTooltipComponent,
-    NgTemplateOutlet,
-    PlotComponent,
-  ],
+  imports: [CompactPipe, LegendComponent, CHART_PARTS],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: RadarComponent }],
   templateUrl: './radar.component.html',
   styleUrls: ['../core/chart/chart.scss', './radar.component.scss'],
@@ -78,12 +69,9 @@ export class RadarComponent<T extends BarDatum = BarDatum>
   private readonly colorScale = inject(OrdinalColorScale);
 
   /** Names of the series. */
-  private readonly series = computed(() => {
-    const keys = [...(this.data()?.[0]?.values.keys() ?? [])];
-    // In this order, whatever the order that the template asks for them.
-    keys.forEach((key) => this.colorScale.color(key));
-    return keys;
-  });
+  private readonly series = computed(() =>
+    seriesKeys((this.data() ?? []).slice(0, 1), this.colorScale),
+  );
 
   /** Names of the series in the legend. A single series doesn't need one. */
   readonly legend = computed(() => (this.series().length > 1 ? this.series() : []));

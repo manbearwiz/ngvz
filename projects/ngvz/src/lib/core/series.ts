@@ -1,13 +1,22 @@
 import { ScaleLinear, ScaleTime, scaleLinear, scaleTime, scaleUtc } from 'd3-scale';
+import { OrdinalColorScale } from './color/color';
 import { limitsOf } from './scale';
-import { SeriesDatum } from './types';
+import { BarDatum, SeriesDatum } from './types';
 
 /** The horizontal scale of a line or area chart. */
 export type SeriesXScale = ScaleLinear<number, number> | ScaleTime<number, number>;
 
-/** Names of all series, in the order they first appear. */
-export function seriesKeys(data: readonly SeriesDatum[]): string[] {
-  return [...new Set(data.flatMap((d) => [...d.values.keys()]))];
+/**
+ * Names of all series, in the order they first appear. They also get their colors in this order,
+ * whatever the order that a template asks for them.
+ */
+export function seriesKeys(
+  data: readonly (BarDatum | SeriesDatum)[],
+  colors: OrdinalColorScale,
+): string[] {
+  const keys = [...new Set(data.flatMap((d) => [...d.values.keys()]))];
+  keys.forEach((key) => colors.color(key));
+  return keys;
 }
 
 /** Value of a series, or undefined where the series has a gap. */

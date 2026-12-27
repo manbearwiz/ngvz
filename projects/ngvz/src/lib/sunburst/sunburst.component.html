@@ -7,19 +7,13 @@
             <title>{{ title(arc) }}</title>
           }
           @if (markSlot(); as slot) {
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: arc }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: arc }" />
           } @else {
             <path [attr.d]="arc.path" [style.fill]="arc.color"></path>
           }
           @if (labelSlot(); as slot) {
             <text class="on-mark" [attr.transform]="`translate(${arc.centroid})`" dy="0.32em">
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: arc }"
-              />
+              <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: arc }" />
             </text>
           }
         </g>

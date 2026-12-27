@@ -23,8 +23,10 @@
           >
             @if (xTickSlot(); as slot) {
               <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: spoke.name, label: spoke.name }"
+                *ngTemplateOutlet="
+                  slot.template;
+                  context: { $implicit: spoke.name, label: spoke.name }
+                "
               />
             } @else {
               {{ spoke.name }}
@@ -39,10 +41,7 @@
             <title>{{ title(shape) }}</title>
           }
           @if (markSlot(); as slot) {
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: shape }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: shape }" />
           } @else {
             <g [style.color]="shape.color">
               <path class="shape" [attr.d]="shape.path"></path>
@@ -59,11 +58,10 @@
         <text class="ring" x="-8" dy="0.32em" aria-hidden="true" [attr.y]="ring.y">
           @if (yTickSlot(); as slot) {
             <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{
-                $implicit: ring.value,
-                label: (ring.value | ngvzCompact),
-              }"
+              *ngTemplateOutlet="
+                slot.template;
+                context: { $implicit: ring.value, label: (ring.value | ngvzCompact) }
+              "
             />
           } @else {
             {{ ring.value | ngvzCompact }}
@@ -74,10 +72,7 @@
         @for (shape of marks(); track shape.series) {
           @let at = labelPosition(shape);
           <text class="label" dy="0.35em" [attr.x]="at.x" [attr.y]="at.y">
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: shape }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: shape }" />
           </text>
         }
       }

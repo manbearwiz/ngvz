@@ -11,10 +11,7 @@
             [attr.transform]="`translate(${node.mark.x}, ${node.mark.y})`"
           >
             @if (markSlot(); as slot) {
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: node.mark }"
-              />
+              <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: node.mark }" />
             } @else {
               <circle r="2.5" [style.fill]="node.mark.color"></circle>
             }
@@ -26,8 +23,7 @@
             >
               @if (labelSlot(); as slot) {
                 <ng-container
-                  [ngTemplateOutlet]="slot.template"
-                  [ngTemplateOutletContext]="{ $implicit: node.mark }"
+                  *ngTemplateOutlet="slot.template; context: { $implicit: node.mark }"
                 />
               } @else {
                 {{ node.mark.label }}
