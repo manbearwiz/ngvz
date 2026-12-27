@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # to see what a pull request changes
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -25,7 +27,13 @@ jobs:
       - run: npm run build:lib
       - run: npm ci
         working-directory: benchmark
-      - run: npm run build
+      # The other libraries only matter for the docs site, and when the benchmark itself changes.
+      - run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 -- .; then
+            npm run build -- ngvz released
+          else
+            npm run build
+          fi
         working-directory: benchmark
       # Bash, so that it fails if the first command does.
       - run: node run.js | tee -a "$GITHUB_STEP_SUMMARY"

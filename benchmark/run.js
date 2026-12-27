@@ -30,6 +30,8 @@ const SCENARIOS = {
   scatter1k: '1,000 points',
   scatter10k: '10,000 points',
 };
+/** All of them, or those that are asked for: `node run.js scatter1k`. */
+const scenarios = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCENARIOS);
 const ROUNDS = Number(process.env.ROUNDS ?? 3);
 const UPDATES = 10;
 const MOVES = 15;
@@ -132,7 +134,7 @@ async function size(library) {
 /** By what is measured, then by scenario, then by library. */
 const samples = {};
 for (let turn = 0; turn < ROUNDS; turn++) {
-  for (const scenario of Object.keys(SCENARIOS)) {
+  for (const scenario of scenarios) {
     // One after another, and in another order each round, so that none has an advantage.
     for (let i = 0; i < BUILDS.length; i++) {
       const library = BUILDS[(i + turn) % BUILDS.length];

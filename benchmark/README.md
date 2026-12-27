@@ -9,7 +9,7 @@ ApexCharts and Highcharts also render SVG, but aren't included because of the te
 
 ## Results
 
-They are on the [docs site](https://manbearwiz.github.io/ngvz/#/performance), and nobody types them in: GitHub Actions measures all libraries whenever the site is deployed. It also does for pull requests that change ngvz or the benchmark. The summary of that [run](https://github.com/manbearwiz/ngvz/actions/workflows/benchmark.yml) has the last release of ngvz next to the new version, to show if it got slower. The machines vary, so look for large differences, and run it again before you trust one.
+They are on the [docs site](https://manbearwiz.github.io/ngvz/#/performance), and nobody types them in: GitHub Actions measures all libraries whenever the site is deployed. For pull requests that change ngvz, it only measures the new version and the last release, to show if it got slower. The numbers are in the summary of the [run](https://github.com/manbearwiz/ngvz/actions/workflows/benchmark.yml). Pull requests that change the benchmark measure everything. The machines vary, so look for large differences, and run it again before you trust one.
 
 ## What is measured
 
@@ -38,4 +38,11 @@ npm run build
 CHANNEL=chrome npm start # or msedge, or CHROME=/path/to/chromium
 ```
 
-`ROUNDS` sets how often everything is measured. The default is 3, which takes about four minutes. The results are also in `dist/benchmark/results.json`. To see them on the docs site, copy that file to `projects/demo/public/data` and run `npm start`, but don't commit it.
+`ROUNDS` sets how often everything is measured. The default is 3, which takes about four minutes. To find out if a change helps, measure less:
+
+```bash
+npm run build -- ngvz released # the current version and the last release
+ROUNDS=5 npm start -- scatter1k lines # some of the scenarios in run.js
+```
+
+The results are also in `dist/benchmark/results.json`. To see them on the docs site, copy that file to `projects/demo/public/data` and run `npm start`, but don't commit it.
