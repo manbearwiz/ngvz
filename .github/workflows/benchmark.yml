@@ -23,12 +23,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: '**/package-lock.json'
+      # A release that changes neither ngvz nor the benchmark keeps the last results.
+      - uses: actions/cache@v6
+        id: results
+        if: github.event_name == 'push'
+        with:
+          path: dist/benchmark/results.json
+          key: benchmark-${{ hashFiles('projects/ngvz/**', 'benchmark/**', 'package-lock.json', '.github/workflows/benchmark.yml') }}
       - run: npm ci
+        if: steps.results.outputs.cache-hit != 'true'
       - run: npm run build:lib
+        if: steps.results.outputs.cache-hit != 'true'
       - run: npm ci
+        if: steps.results.outputs.cache-hit != 'true'
         working-directory: benchmark
       # The other libraries only matter for the docs site, and when the benchmark itself changes.
-      - run: |
+      - if: steps.results.outputs.cache-hit != 'true'
+        run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 -- .; then
             npm run build -- ngvz released
           else
@@ -37,6 +48,7 @@ jobs:
         working-directory: benchmark
       # Bash, so that it fails if the first command does.
       - run: node run.js | tee -a "$GITHUB_STEP_SUMMARY"
+        if: steps.results.outputs.cache-hit != 'true'
         working-directory: benchmark
         shell: bash
         env:
