@@ -84,12 +84,16 @@ describe('studio', () => {
     const harness = await RouterTestingHarness.create(`/charts/${id}`);
     const element = harness.routeNativeElement!;
     const preview = element.querySelector('app-preview')!;
+    // The default interval of 50 ms is most of the time that these tests take.
     const until = (check: () => void) =>
-      vi.waitFor(() => {
-        harness.detectChanges();
-        answer();
-        check();
-      });
+      vi.waitFor(
+        () => {
+          harness.detectChanges();
+          answer();
+          check();
+        },
+        { interval: 5 },
+      );
     await until(() =>
       expect(preview.querySelector('svg :is(path[d], rect, circle)')).not.toBeNull(),
     );
