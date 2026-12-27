@@ -30,7 +30,11 @@ function render<T>(type: Type<T>, inputs: Record<string, unknown>) {
 
 /** Gives plots a size, which jsdom doesn't. */
 function resize(width: number, height: number) {
-  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+    // Anything in the plot by now is drawn twice. Charts wait with `@if (plot().ready())`.
+    expect.soft(this.children).toHaveLength(0);
+    return width;
+  });
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(height);
 }
 
