@@ -1,5 +1,4 @@
-import { Type } from '@angular/core';
-import { Recipe, recipes } from './recipes';
+import { Load } from './recipes';
 
 export interface InputDocs {
   name: string;
@@ -27,12 +26,27 @@ export interface ChartDocs {
   mark: MarkDocs;
   /** Axes with a slot for their ticks. */
   axes: readonly ('X' | 'Y')[];
-  recipes: Recipe[];
-  /** Loads the example. */
-  load: () => Promise<Type<unknown>>;
   /** What the data of the example is about. */
   caption: string;
+  /** Loads the example. */
+  load: Load;
 }
+
+const fits = { type: 'number', default: 'fits the data' };
+
+const valueAxis: InputDocs[] = [
+  { name: 'min', ...fits, description: 'Start of the axis of the values, at most zero.' },
+  { name: 'max', ...fits, description: 'End of the axis of the values, at least zero.' },
+];
+
+const barInputs: InputDocs[] = [
+  {
+    name: 'data',
+    type: 'BarDatum[]',
+    description: '{ name, values } categories with values as Map<string, number>.',
+  },
+  ...valueAxis,
+];
 
 const seriesInputs: InputDocs[] = [
   {
@@ -53,18 +67,8 @@ const seriesInputs: InputDocs[] = [
     default: 'last x',
     description: 'End of the horizontal axis.',
   },
-  {
-    name: 'yMin',
-    type: 'number',
-    default: 'fits the data',
-    description: 'Start of the vertical axis, at most zero for areas.',
-  },
-  {
-    name: 'yMax',
-    type: 'number',
-    default: 'fits the data',
-    description: 'End of the vertical axis, at least zero for areas.',
-  },
+  { name: 'yMin', ...fits, description: 'Start of the vertical axis, at most zero for areas.' },
+  { name: 'yMax', ...fits, description: 'End of the vertical axis, at least zero for areas.' },
   {
     name: 'curve',
     type: 'CurveFactory',
@@ -102,9 +106,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'AreaMark', fields: ['series', 'color', 'path', 'points', 'centroid'] },
     axes: ['X', 'Y'],
-    recipes: recipes['area'],
     caption: 'US unemployment by industry',
-    load: () => import('./examples/area.example').then((m) => m.AreaExample),
+    load: () => import('./examples/area.example'),
   },
   {
     id: 'bar',
@@ -117,18 +120,7 @@ export const charts: ChartDocs[] = [
         type: 'BarItem[]',
         description: '{ id, value } items, the same as for a pie.',
       },
-      {
-        name: 'min',
-        type: 'number',
-        default: 'fits the data',
-        description: 'Start of the axis of the values, at most zero.',
-      },
-      {
-        name: 'max',
-        type: 'number',
-        default: 'fits the data',
-        description: 'End of the axis of the values, at least zero.',
-      },
+      ...valueAxis,
       {
         name: 'horizontal',
         type: 'boolean',
@@ -138,9 +130,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'BarMark', fields: ['datum', 'value', 'color', 'x', 'y', 'width', 'height'] },
     axes: ['X', 'Y'],
-    recipes: recipes['bar'],
     caption: 'Votes for the lunch of a team',
-    load: () => import('./examples/bar.example').then((m) => m.BarExample),
+    load: () => import('./examples/bar.example'),
   },
   {
     id: 'bubble',
@@ -163,9 +154,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'BubbleMark', fields: ['datum', 'color', 'x', 'y', 'r'] },
     axes: [],
-    recipes: recipes['bubble'],
     caption: 'Software project file sizes, colored by folder',
-    load: () => import('./examples/bubble.example').then((m) => m.BubbleExample),
+    load: () => import('./examples/bubble.example'),
   },
   {
     id: 'chord',
@@ -191,9 +181,8 @@ export const charts: ChartDocs[] = [
       fields: ['type', 'index', 'source', 'target', 'value', 'color', 'path', 'centroid'],
     },
     axes: [],
-    recipes: recipes['chord'],
     caption: 'Flows between four groups',
-    load: () => import('./examples/chord.example').then((m) => m.ChordExample),
+    load: () => import('./examples/chord.example'),
   },
   {
     id: 'force-directed',
@@ -216,42 +205,22 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'ForceNode', fields: ['datum', 'color', 'x', 'y'] },
     axes: [],
-    recipes: recipes['force-directed'],
     caption: 'Character co-occurrences in Les Misérables',
-    load: () => import('./examples/force-directed.example').then((m) => m.ForceDirectedExample),
+    load: () => import('./examples/force-directed.example'),
   },
   {
     id: 'grouped-bar',
     title: 'Grouped bar',
     component: 'GroupedBarComponent',
     summary: 'Compare series side by side in each category.',
-    inputs: [
-      {
-        name: 'data',
-        type: 'BarDatum[]',
-        description: '{ name, values } categories with values as Map<string, number>.',
-      },
-      {
-        name: 'min',
-        type: 'number',
-        default: 'fits the data',
-        description: 'Start of the axis of the values, at most zero.',
-      },
-      {
-        name: 'max',
-        type: 'number',
-        default: 'fits the data',
-        description: 'End of the axis of the values, at least zero.',
-      },
-    ],
+    inputs: [...barInputs],
     mark: {
       type: 'Bar',
       fields: ['datum', 'series', 'value', 'color', 'x', 'y', 'width', 'height'],
     },
     axes: ['X', 'Y'],
-    recipes: recipes['grouped-bar'],
     caption: 'Age breakdown in the 6 largest US states',
-    load: () => import('./examples/grouped-bar.example').then((m) => m.GroupedBarExample),
+    load: () => import('./examples/grouped-bar.example'),
   },
   {
     id: 'histogram',
@@ -260,18 +229,8 @@ export const charts: ChartDocs[] = [
     summary: 'See how your values are spread out.',
     inputs: [
       { name: 'data', type: 'number[]', description: 'Numeric values to bin.' },
-      {
-        name: 'min',
-        type: 'number',
-        default: 'fits the data',
-        description: 'Start of the first bin, without the values below.',
-      },
-      {
-        name: 'max',
-        type: 'number',
-        default: 'fits the data',
-        description: 'End of the last bin, without the values above.',
-      },
+      { name: 'min', ...fits, description: 'Start of the first bin, without the values below.' },
+      { name: 'max', ...fits, description: 'End of the last bin, without the values above.' },
       {
         name: 'bins',
         type: 'number',
@@ -282,9 +241,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'HistogramBin', fields: ['range', 'values', 'x', 'y', 'width', 'height'] },
     axes: ['X'],
-    recipes: recipes['histogram'],
     caption: 'US county unemployment rates (Aug 2016, %)',
-    load: () => import('./examples/histogram.example').then((m) => m.HistogramExample),
+    load: () => import('./examples/histogram.example'),
   },
   {
     id: 'line',
@@ -294,9 +252,8 @@ export const charts: ChartDocs[] = [
     inputs: seriesInputs,
     mark: { type: 'LineMark', fields: ['series', 'color', 'path', 'points', 'dots'] },
     axes: ['X', 'Y'],
-    recipes: recipes['line'],
     caption: 'Unemployment rate in 4 US metro areas (%)',
-    load: () => import('./examples/line.example').then((m) => m.LineExample),
+    load: () => import('./examples/line.example'),
   },
   {
     id: 'pie',
@@ -318,9 +275,8 @@ export const charts: ChartDocs[] = [
       fields: ['datum', 'share', 'color', 'path', 'centroid', 'startAngle', 'endAngle'],
     },
     axes: [],
-    recipes: recipes['pie'],
     caption: 'US population by age',
-    load: () => import('./examples/pie.example').then((m) => m.PieExample),
+    load: () => import('./examples/pie.example'),
   },
   {
     id: 'radar',
@@ -344,9 +300,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'RadarMark', fields: ['series', 'color', 'path', 'points'] },
     axes: ['X', 'Y'],
-    recipes: recipes['radar'],
     caption: 'Ratings of two phones, from 0 to 10',
-    load: () => import('./examples/radar.example').then((m) => m.RadarExample),
+    load: () => import('./examples/radar.example'),
   },
   {
     id: 'radial-tree',
@@ -362,9 +317,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'RadialTreeNode', fields: ['datum', 'label', 'leaf', 'color', 'x', 'y'] },
     axes: [],
-    recipes: recipes['radial-tree'],
     caption: 'Software project folder tree',
-    load: () => import('./examples/radial-tree.example').then((m) => m.RadialTreeExample),
+    load: () => import('./examples/radial-tree.example'),
   },
   {
     id: 'scatter',
@@ -375,26 +329,22 @@ export const charts: ChartDocs[] = [
       { name: 'data', type: 'Coordinates[]', description: '{ x, y } coordinates.' },
       {
         name: 'xMin',
-        type: 'number',
-        default: 'fits the data',
+        ...fits,
         description: 'Start of the horizontal axis, without the points outside.',
       },
       {
         name: 'xMax',
-        type: 'number',
-        default: 'fits the data',
+        ...fits,
         description: 'End of the horizontal axis, without the points outside.',
       },
       {
         name: 'yMin',
-        type: 'number',
-        default: 'fits the data',
+        ...fits,
         description: 'Start of the vertical axis, without the points outside.',
       },
       {
         name: 'yMax',
-        type: 'number',
-        default: 'fits the data',
+        ...fits,
         description: 'End of the vertical axis, without the points outside.',
       },
       {
@@ -413,9 +363,8 @@ export const charts: ChartDocs[] = [
     ],
     mark: { type: 'ScatterPoint', fields: ['datum', 'x', 'y'] },
     axes: ['X', 'Y'],
-    recipes: recipes['scatter'],
     caption: '1970s cars: mpg (x) vs. horsepower (y)',
-    load: () => import('./examples/scatter.example').then((m) => m.ScatterExample),
+    load: () => import('./examples/scatter.example'),
   },
   {
     id: 'stacked-bar',
@@ -423,23 +372,7 @@ export const charts: ChartDocs[] = [
     component: 'StackedBarComponent',
     summary: 'Compare totals and what they’re made of.',
     inputs: [
-      {
-        name: 'data',
-        type: 'BarDatum[]',
-        description: '{ name, values } categories with values as Map<string, number>.',
-      },
-      {
-        name: 'min',
-        type: 'number',
-        default: 'fits the data',
-        description: 'Start of the axis of the values, at most zero.',
-      },
-      {
-        name: 'max',
-        type: 'number',
-        default: 'fits the data',
-        description: 'End of the axis of the values, at least zero.',
-      },
+      ...barInputs,
       {
         name: 'barPadding',
         type: 'number',
@@ -453,9 +386,8 @@ export const charts: ChartDocs[] = [
       fields: ['datum', 'series', 'value', 'color', 'x', 'y', 'width', 'height'],
     },
     axes: ['X', 'Y'],
-    recipes: recipes['stacked-bar'],
     caption: 'Age breakdown in the 20 largest US states',
-    load: () => import('./examples/stacked-bar.example').then((m) => m.StackedBarExample),
+    load: () => import('./examples/stacked-bar.example'),
   },
   {
     id: 'sunburst',
@@ -485,9 +417,8 @@ export const charts: ChartDocs[] = [
       ],
     },
     axes: [],
-    recipes: recipes['sunburst'],
     caption: 'Software project folder and file sizes',
-    load: () => import('./examples/sunburst.example').then((m) => m.SunburstExample),
+    load: () => import('./examples/sunburst.example'),
   },
   {
     id: 'treemap',
@@ -513,8 +444,7 @@ export const charts: ChartDocs[] = [
       fields: ['datum', 'id', 'group', 'value', 'color', 'x', 'y', 'width', 'height'],
     },
     axes: [],
-    recipes: recipes['treemap'],
     caption: 'Software project file sizes, colored by folder',
-    load: () => import('./examples/treemap.example').then((m) => m.TreemapExample),
+    load: () => import('./examples/treemap.example'),
   },
 ];

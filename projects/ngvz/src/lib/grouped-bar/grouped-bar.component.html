@@ -14,19 +14,13 @@
           <title>{{ title(bar) }}</title>
         }
         @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: bar }"
-          />
+          <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: bar }" />
         } @else {
           <rect [attr.width]="bar.width" [attr.height]="bar.height" [style.fill]="bar.color"></rect>
         }
         @if (labelSlot(); as slot) {
           <text class="value" [attr.x]="bar.width / 2" y="-4">
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: bar }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: bar }" />
           </text>
         }
       </g>

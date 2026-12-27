@@ -23,10 +23,7 @@
           <title>{{ title(area) }}</title>
         }
         @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: area }"
-          />
+          <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: area }" />
         } @else {
           <path
             class="area"
@@ -50,10 +47,7 @@
             [style.text-anchor]="anchor(centroid[0] / width())"
             dy="0.32em"
           >
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: area }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: area }" />
           </text>
         }
       }

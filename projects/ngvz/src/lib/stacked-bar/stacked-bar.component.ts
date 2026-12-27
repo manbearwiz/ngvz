@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { sum } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
@@ -6,26 +5,17 @@ import { stack, stackOffsetDiverging } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
-import { ChartMarkDirective } from '../core/chart/mark.directive';
-import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
-import { PlotComponent } from '../plot/plot.component';
+import { CHART_PARTS } from '../core/chart/chart-parts';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
 import { OrdinalColorScale } from '../core/color/color';
+import { seriesKeys } from '../core/series';
 import { Bar, BarDatum } from '../core/types';
 
 @Component({
   selector: 'ngvz-stacked-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    AxisComponent,
-    ChartMarkDirective,
-    CompactPipe,
-    LegendComponent,
-    MarkTooltipComponent,
-    NgTemplateOutlet,
-    PlotComponent,
-  ],
+  imports: [AxisComponent, CompactPipe, LegendComponent, CHART_PARTS],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: StackedBarComponent }],
   templateUrl: './stacked-bar.component.html',
   styleUrls: ['../core/chart/chart.scss', './stacked-bar.component.scss'],
@@ -46,12 +36,9 @@ export class StackedBarComponent<T extends BarDatum = BarDatum> extends NgvzXYCh
   private readonly colorScale = inject(OrdinalColorScale);
 
   /** Names of the series. */
-  private readonly series = computed(() => {
-    const keys = [...(this.data()?.[0]?.values.keys() ?? [])];
-    // In this order, whatever the order that the template asks for them.
-    keys.forEach((key) => this.colorScale.color(key));
-    return keys;
-  });
+  private readonly series = computed(() =>
+    seriesKeys((this.data() ?? []).slice(0, 1), this.colorScale),
+  );
 
   /** Names of the series in the legend, from top to bottom. A single series doesn't need one. */
   readonly legend = computed(() => (this.series().length > 1 ? [...this.series()].reverse() : []));

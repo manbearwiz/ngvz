@@ -258,13 +258,12 @@ function slot(title: string, tag: string, directive: string, content: string): T
   return {
     title,
     isOn: (template) => getSlot(template, directive) !== undefined,
-    set: ({ template, styles }, on) => {
-      const current = getSlot(template, directive);
-      if (on) {
-        return { template: addContent(template, tag, content), styles };
-      }
-      return { template: current ? removeContent(template, current) : template, styles };
-    },
+    set: ({ template, styles }, on) => ({
+      template: on
+        ? addContent(template, tag, content)
+        : removeContent(template, getSlot(template, directive) ?? ''),
+      styles,
+    }),
   };
 }
 

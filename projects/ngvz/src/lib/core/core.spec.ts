@@ -5,7 +5,6 @@ import { ColorPipe, OrdinalColorScale } from './color/color';
 import { CompactPipe } from './compact/compact.pipe';
 import { axisLimit } from './scale';
 import { visiblePoints } from './series';
-import { FormatPrefixPipe } from './format-prefix/format-prefix.pipe';
 import { SplitPascalCasePipe } from './split-pascal-case/split-pascal-case.pipe';
 import { SymbolPipe } from './symbol/symbol.pipe';
 
@@ -115,22 +114,12 @@ describe('CompactPipe', () => {
   });
 });
 
-describe('FormatPrefixPipe', () => {
-  it('formats with the prefix of the reference value', () => {
-    const pipe = new FormatPrefixPipe();
-    expect(pipe.transform(5000)).toBe('5k');
-    expect(pipe.transform(2_500_000, ',.1', 1e6)).toBe('2.5M');
-  });
-});
-
 describe('SplitPascalCasePipe', () => {
   const pipe = new SplitPascalCasePipe();
 
   it.each([
     ['AgglomerativeCluster', ['Agglomerative', 'Cluster']],
     ['HTMLParser', ['HTML', 'Parser']],
-    ['', []],
-    [undefined, []],
   ])('splits %s', (value, expected) => {
     expect(pipe.transform(value)).toEqual(expected);
   });

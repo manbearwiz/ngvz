@@ -5,26 +5,8 @@
         @if (!tooltipSlot()) {
           <title>{{ title(leaf) }}</title>
         }
-        <ng-template #label>
-          @if (labelSlot(); as slot) {
-            <svg:tspan x="4" y="1.25em">
-              <ng-container
-                [ngTemplateOutlet]="slot.template"
-                [ngTemplateOutletContext]="{ $implicit: leaf }"
-              />
-            </svg:tspan>
-          } @else {
-            @for (word of leaf.datum.name | splitPascalCase; track $index) {
-              <svg:tspan x="4" [attr.y]="`${1.25 + $index * 1.1}em`">{{ word }}</svg:tspan>
-            }
-          }
-        </ng-template>
         @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: leaf }"
-          />
-          <text class="on-mark"><ng-container [ngTemplateOutlet]="label" /></text>
+          <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: leaf }" />
         } @else {
           <clipPath [attr.id]="`${clipId}-${index}`">
             <rect [attr.width]="leaf.width" [attr.height]="leaf.height"></rect>
@@ -34,10 +16,18 @@
             [attr.height]="leaf.height"
             [style.fill]="leaf.color"
           ></rect>
-          <text class="on-mark" [attr.clip-path]="`url(#${clipId}-${index})`">
-            <ng-container [ngTemplateOutlet]="label" />
-          </text>
         }
+        <text class="on-mark" [attr.clip-path]="markSlot() ? null : `url(#${clipId}-${index})`">
+          @if (labelSlot(); as slot) {
+            <tspan x="4" y="1.25em">
+              <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: leaf }" />
+            </tspan>
+          } @else {
+            @for (word of leaf.datum.name | splitPascalCase; track $index) {
+              <tspan x="4" [attr.y]="`${1.25 + $index * 1.1}em`">{{ word }}</tspan>
+            }
+          }
+        </text>
       </g>
     }
     <ng-content />

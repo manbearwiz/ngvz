@@ -1,13 +1,10 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { bin, extent, max } from 'd3-array';
 import { ScaleLinear, scaleLinear } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { AxisLimit, axisLimit, fitX, fitY, scaleOf } from '../core/scale';
-import { ChartMarkDirective } from '../core/chart/mark.directive';
-import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
-import { PlotComponent } from '../plot/plot.component';
+import { CHART_PARTS } from '../core/chart/chart-parts';
 
 /** A mark of the histogram: a bin that isn't empty. */
 export interface HistogramBin {
@@ -23,13 +20,7 @@ export interface HistogramBin {
 @Component({
   selector: 'ngvz-histogram',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    AxisComponent,
-    ChartMarkDirective,
-    MarkTooltipComponent,
-    NgTemplateOutlet,
-    PlotComponent,
-  ],
+  imports: [AxisComponent, CHART_PARTS],
   providers: [{ provide: NgvzChart, useExisting: HistogramComponent }],
   templateUrl: './histogram.component.html',
   styleUrls: ['../core/chart/chart.scss', './histogram.component.scss'],

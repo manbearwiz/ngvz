@@ -81,12 +81,7 @@ export abstract class NgvzSeriesChart<M extends SeriesMark<T>, T extends SeriesD
   abstract readonly legend: Signal<readonly string[]>;
 
   /** Names of the series. */
-  protected readonly series = computed(() => {
-    const keys = seriesKeys(this.data() ?? []);
-    // In this order, whatever the order that the template asks for them.
-    keys.forEach((key) => this.colorScale.color(key));
-    return keys;
-  });
+  protected readonly series = computed(() => seriesKeys(this.data() ?? [], this.colorScale));
 
   protected readonly sorted = computed(() => sortByX(this.data() ?? []));
 

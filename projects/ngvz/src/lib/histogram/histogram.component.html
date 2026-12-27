@@ -6,19 +6,13 @@
           <title>{{ title(bin) }}</title>
         }
         @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: bin }"
-          />
+          <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: bin }" />
         } @else {
           <rect [attr.width]="bin.width" [attr.height]="bin.height"></rect>
         }
         @if (labelSlot(); as slot) {
           <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: bin }"
-            />
+            <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: bin }" />
           </text>
         } @else if (fits(bin)) {
           <text class="on-mark" dy="0.75em" y="6" [attr.x]="bin.width / 2">
