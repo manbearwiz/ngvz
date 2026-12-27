@@ -2,10 +2,13 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  InjectionToken,
   Signal,
   computed,
+  inject,
   input,
   linkedSignal,
+  numberAttribute,
 } from '@angular/core';
 import { ScaleLinear } from 'd3-scale';
 import { SymbolType, symbol, symbolCircle } from 'd3-shape';
@@ -17,8 +20,10 @@ import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
 import { SIZE, layersOf } from './layers';
 
-/** From this many points on, an element for each is too slow. */
-const MANY = 500;
+/** Default of `elementLimit` for the scatter plots below where it is provided. */
+export const SCATTER_ELEMENT_LIMIT = new InjectionToken<number>('SCATTER_ELEMENT_LIMIT', {
+  factory: () => 500,
+});
 
 export interface Coordinates {
   x: number;
@@ -63,6 +68,13 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
   readonly yMax = input<number | null, AxisLimit>(null, { transform: axisLimit });
   /** Any d3-shape symbol type. */
   readonly symbolType = input<SymbolType>(symbolCircle);
+  /**
+   * With more plain circles than this, they are drawn as a few paths, which is much faster. They
+   * look and react the same, but screen readers don't find each of them. `Infinity` turns it off.
+   */
+  readonly elementLimit = input<number, unknown>(inject(SCATTER_ELEMENT_LIMIT), {
+    transform: numberAttribute,
+  });
 
   /** Whether the points are circles, and nothing else. */
   protected readonly plain = computed(
@@ -92,7 +104,9 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
   });
 
   protected readonly layers = computed(() =>
-    this.plain() && this.marks().length >= MANY ? layersOf(this.marks(), this.width()) : null,
+    this.plain() && this.marks().length > this.elementLimit()
+      ? layersOf(this.marks(), this.width())
+      : null,
   );
 
   /** The mark that was under the pointer last, when points have no elements. */

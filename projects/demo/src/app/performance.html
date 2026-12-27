@@ -5,9 +5,10 @@
   <strong class="canvas">canvas</strong>*. Shorter is better.
 </p>
 <p class="note">
-  * A canvas copes best with many thousands of marks that change often. But to the browser, it’s a
-  single picture: CSS and Angular templates can’t reach the marks, screen readers can’t find them
-  unless you describe the chart yourself, and it can blur when zoomed in or printed.
+  * To the browser, a canvas is a single picture: CSS and Angular templates can’t reach the marks,
+  screen readers can’t find them unless you describe the chart yourself, and it can blur when zoomed
+  in or printed. In return, it copes well with many thousands of marks. So do ngvz’s scatter plots,
+  which <a routerLink="/guide" fragment="points">draw many points as a few SVG paths</a>.
 </p>
 
 @if (results(); as results) {

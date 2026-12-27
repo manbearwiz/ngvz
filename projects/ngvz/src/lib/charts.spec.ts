@@ -12,7 +12,7 @@ import { LineComponent } from './line/line.component';
 import { PieComponent } from './pie/pie.component';
 import { RadarComponent } from './radar/radar.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
-import { ScatterComponent } from './scatter/scatter.component';
+import { SCATTER_ELEMENT_LIMIT, ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
 import { SunburstComponent } from './sunburst/sunburst.component';
 import { TreemapComponent } from './treemap/treemap.component';
@@ -786,7 +786,7 @@ describe('ScatterComponent with many points', () => {
   const row = (length: number) => Array.from({ length }, (_, x) => ({ x, y: 0 }));
   const inputs = { xMin: 0, xMax: 1000, yMin: -1, yMax: 1 };
 
-  function renderMany(length: number) {
+  function renderMany(length: number, more = {}) {
     resize(1000, 200);
     // jsdom has no geometry. The plot is at the top left corner of the window here.
     vi.stubGlobal(
@@ -800,7 +800,7 @@ describe('ScatterComponent with many points', () => {
       },
     );
     Object.assign(SVGElement.prototype, { getScreenCTM: () => null });
-    const chart = render(ScatterComponent, { data: row(length), ...inputs });
+    const chart = render(ScatterComponent, { data: row(length), ...inputs, ...more });
     const hovered: unknown[] = [];
     const clicked: unknown[] = [];
     const { markHover, markClick } = chart.fixture.componentInstance;
@@ -817,23 +817,37 @@ describe('ScatterComponent with many points', () => {
   });
 
   it('draws them as a few paths, without two in the same path that overlap', () => {
-    const { all, set } = renderMany(500);
+    const { all, set } = renderMany(501);
     expect(all('circle')).toEqual([]);
     const paths = attributes(all('.dot'), 'd') as string[];
     expect(attributes(all('.outline'), 'd')).toEqual(paths);
     const points = paths.map((d) => Array.from(d.matchAll(/M(\d+),1000h0/g), ([, x]) => +x / 10));
-    expect(points.flat().sort((a, b) => a - b)).toEqual(row(500).map(({ x }) => x));
+    expect(points.flat().sort((a, b) => a - b)).toEqual(row(501).map(({ x }) => x));
     for (const xs of points) {
       expect(Math.min(...xs.slice(1).map((x, i) => x - xs[i]))).toBeGreaterThanOrEqual(10);
     }
 
-    set({ data: row(499) });
-    expect(all('circle')).toHaveLength(499);
+    set({ data: row(500) });
+    expect(all('circle')).toHaveLength(500);
     expect(all('.dot')).toEqual([]);
   });
 
+  it('has a limit that can be changed for one chart, or for all', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: SCATTER_ELEMENT_LIMIT, useValue: 10 }],
+    });
+    const { all, set } = renderMany(11);
+    expect(all('circle')).toEqual([]);
+
+    set({ elementLimit: 'Infinity' });
+    expect(all('circle')).toHaveLength(11);
+    set({ elementLimit: 0, data: row(1) });
+    expect(all('circle')).toEqual([]);
+    expect(all('.dot')).toHaveLength(1);
+  });
+
   it('finds the one on top under the pointer', () => {
-    const { all, set, fixture, hovered, clicked, send } = renderMany(500);
+    const { all, set, fixture, hovered, clicked, send } = renderMany(501);
     const [path] = all('.dot');
     send('mouseover', path, 100);
     send('mousemove', path, 100);
