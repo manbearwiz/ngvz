@@ -188,8 +188,8 @@ Browse [16 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/sola
 
 ## Performance
 
-ngvz is measured against five other chart libraries for Angular each time the docs site is deployed. See the [results](https://manbearwiz.github.io/ngvz/#/performance), and the [code](https://github.com/manbearwiz/ngvz/tree/master/benchmark) behind them. Every mark is an element, so if many thousands of points change often, a library that draws on a canvas is the better choice.
+ngvz is measured against five other chart libraries for Angular each time the docs site is deployed. See the [results](https://manbearwiz.github.io/ngvz/#/performance), and the [code](https://github.com/manbearwiz/ngvz/tree/main/benchmark) behind them. Every mark is an element, so if many thousands of points change often, a library that draws on a canvas is the better choice.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/manbearwiz/ngvz/blob/master/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/manbearwiz/ngvz/blob/main/CONTRIBUTING.md).
