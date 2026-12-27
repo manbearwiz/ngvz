@@ -142,12 +142,12 @@
   Every mark is an SVG element, except in scatter plots with more than 500 points. Those are drawn
   as a few paths, which is much faster. They look the same, and tooltips,
   <code>(markClick)</code> and <code>(markHover)</code> still work, but screen readers don’t find
-  each point. Change the limit with <code>elementLimit</code>, or set it to <code>Infinity</code> to
-  always have elements:
+  each point. Change the number with <code>batchThreshold</code>, or set it to
+  <code>Infinity</code> to always have elements:
 </p>
-<pre><code>{{ limit }}</code></pre>
+<pre><code>{{ threshold }}</code></pre>
 <p>Provide it to change the default for the whole app, or a part of it:</p>
-<pre><code>{{ limitToken }}</code></pre>
+<pre><code>{{ thresholdToken }}</code></pre>
 <p>
   Points with <code>*ngvzMark</code>, <code>*ngvzLabel</code> or another <code>symbolType</code> are
   always elements.

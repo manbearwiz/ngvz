@@ -12,7 +12,7 @@ import { LineComponent } from './line/line.component';
 import { PieComponent } from './pie/pie.component';
 import { RadarComponent } from './radar/radar.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
-import { SCATTER_ELEMENT_LIMIT, ScatterComponent } from './scatter/scatter.component';
+import { SCATTER_BATCH_THRESHOLD, ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
 import { SunburstComponent } from './sunburst/sunburst.component';
 import { TreemapComponent } from './treemap/treemap.component';
@@ -832,16 +832,16 @@ describe('ScatterComponent with many points', () => {
     expect(all('.dot')).toEqual([]);
   });
 
-  it('has a limit that can be changed for one chart, or for all', () => {
+  it('has a threshold that can be changed for one chart, or for all', () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: SCATTER_ELEMENT_LIMIT, useValue: 10 }],
+      providers: [{ provide: SCATTER_BATCH_THRESHOLD, useValue: 10 }],
     });
     const { all, set } = renderMany(11);
     expect(all('circle')).toEqual([]);
 
-    set({ elementLimit: 'Infinity' });
+    set({ batchThreshold: 'Infinity' });
     expect(all('circle')).toHaveLength(11);
-    set({ elementLimit: 0, data: row(1) });
+    set({ batchThreshold: 0, data: row(1) });
     expect(all('circle')).toEqual([]);
     expect(all('.dot')).toHaveLength(1);
   });

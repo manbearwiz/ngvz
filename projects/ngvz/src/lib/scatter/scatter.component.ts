@@ -20,8 +20,8 @@ import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
 import { SIZE, layersOf } from './layers';
 
-/** Default of `elementLimit` for the scatter plots below where it is provided. */
-export const SCATTER_ELEMENT_LIMIT = new InjectionToken<number>('SCATTER_ELEMENT_LIMIT', {
+/** Default of `batchThreshold` for the scatter plots below where it is provided. */
+export const SCATTER_BATCH_THRESHOLD = new InjectionToken<number>('SCATTER_BATCH_THRESHOLD', {
   factory: () => 500,
 });
 
@@ -72,7 +72,7 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
    * With more plain circles than this, they are drawn as a few paths, which is much faster. They
    * look and react the same, but screen readers don't find each of them. `Infinity` turns it off.
    */
-  readonly elementLimit = input<number, unknown>(inject(SCATTER_ELEMENT_LIMIT), {
+  readonly batchThreshold = input<number, unknown>(inject(SCATTER_BATCH_THRESHOLD), {
     transform: numberAttribute,
   });
 
@@ -104,7 +104,7 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
   });
 
   protected readonly layers = computed(() =>
-    this.plain() && this.marks().length > this.elementLimit()
+    this.plain() && this.marks().length > this.batchThreshold()
       ? layersOf(this.marks(), this.width())
       : null,
   );

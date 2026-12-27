@@ -32,11 +32,11 @@ export class App {
   protected readonly axes = `<ngvz-line [data]="cpu()" [xMin]="start" [xMax]="end" yMin="0" yMax="100" />
 <ngvz-bar [data]="scores()" max="10" />`;
 
-  protected readonly limit = `<ngvz-scatter [data]="data" elementLimit="Infinity" />`;
+  protected readonly threshold = `<ngvz-scatter [data]="data" batchThreshold="Infinity" />`;
 
-  protected readonly limitToken = `import { SCATTER_ELEMENT_LIMIT } from 'ngvz';
+  protected readonly thresholdToken = `import { SCATTER_BATCH_THRESHOLD } from 'ngvz';
 
-providers: [{ provide: SCATTER_ELEMENT_LIMIT, useValue: 2000 }]`;
+providers: [{ provide: SCATTER_BATCH_THRESHOLD, useValue: 2000 }]`;
 
   protected readonly plot = `<svg ngvzPlot #plot="ngvzPlot" [xScale]="age" [yScale]="score">
   <g ngvzAxis="bottom"></g>

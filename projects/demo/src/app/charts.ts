@@ -404,7 +404,7 @@ export const charts: ChartDocs[] = [
         description: 'Any d3-shape symbol type.',
       },
       {
-        name: 'elementLimit',
+        name: 'batchThreshold',
         type: 'number',
         default: '500',
         description:
