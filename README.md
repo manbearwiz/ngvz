@@ -188,7 +188,23 @@ Browse [16 more custom examples](https://manbearwiz.github.io/ngvz/#/charts/sola
 
 ## Performance
 
-ngvz is measured against five other chart libraries for Angular each time the docs site is deployed. See the [results](https://manbearwiz.github.io/ngvz/#/performance), and the [code](https://github.com/manbearwiz/ngvz/tree/main/benchmark) behind them. Every mark is an element, so if many thousands of points change often, a library that draws on a canvas is the better choice.
+ngvz is measured against five other chart libraries for Angular each time the docs site is deployed. See the [results](https://manbearwiz.github.io/ngvz/#/performance), and the [code](https://github.com/manbearwiz/ngvz/tree/main/benchmark) behind them.
+
+Every mark is an SVG element, except in scatter plots with more than 500 points. Those are drawn as a few paths, which keeps up with libraries that draw on a canvas, even with 10,000 points. They look the same, and tooltips, `(markClick)` and `(markHover)` still work, but screen readers don’t find each point. Change the number with `batchThreshold`, or set it to `Infinity` to always have elements:
+
+```html
+<ngvz-scatter [data]="data" batchThreshold="Infinity" />
+```
+
+Provide it to change the default for the whole app, or a part of it:
+
+```ts
+import { SCATTER_BATCH_THRESHOLD } from 'ngvz';
+
+providers: [{ provide: SCATTER_BATCH_THRESHOLD, useValue: 2000 }];
+```
+
+Points with `*ngvzMark`, `*ngvzLabel` or another `symbolType` are always elements. With many thousands of those, a library that draws on a canvas is the better choice.
 
 ## Contributing
 

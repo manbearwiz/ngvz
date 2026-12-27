@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   BarComponent,
   BarItem,
@@ -52,7 +53,14 @@ const metrics = [
 
 @Component({
   selector: 'app-performance',
-  imports: [BarComponent, DatePipe, NgvzLabelDirective, NgvzMarkDirective, NgvzTooltipDirective],
+  imports: [
+    BarComponent,
+    DatePipe,
+    NgvzLabelDirective,
+    NgvzMarkDirective,
+    NgvzTooltipDirective,
+    RouterLink,
+  ],
   templateUrl: './performance.html',
   styleUrl: './performance.scss',
 })

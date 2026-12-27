@@ -2,3 +2,20 @@
   fill: var(--ngvz-color-1, light-dark(#257de0, #338ced));
   stroke: var(--ngvz-background, Canvas);
 }
+
+// Many points as paths, in tenths of a pixel.
+.outline,
+.dot {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.outline {
+  stroke: var(--ngvz-background, Canvas);
+  stroke-width: 100px;
+}
+
+.dot {
+  stroke: var(--ngvz-color-1, light-dark(#257de0, #338ced));
+  stroke-width: 80px;
+}

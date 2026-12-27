@@ -403,6 +403,13 @@ export const charts: ChartDocs[] = [
         default: 'symbolCircle',
         description: 'Any d3-shape symbol type.',
       },
+      {
+        name: 'batchThreshold',
+        type: 'number',
+        default: '500',
+        description:
+          'With more plain circles than this, they are drawn as a few paths, which is much faster.',
+      },
     ],
     mark: { type: 'ScatterPoint', fields: ['datum', 'x', 'y'] },
     axes: ['X', 'Y'],

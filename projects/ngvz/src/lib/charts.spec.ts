@@ -12,7 +12,7 @@ import { LineComponent } from './line/line.component';
 import { PieComponent } from './pie/pie.component';
 import { RadarComponent } from './radar/radar.component';
 import { RadialTreeComponent } from './radial-tree/radial-tree.component';
-import { ScatterComponent } from './scatter/scatter.component';
+import { SCATTER_BATCH_THRESHOLD, ScatterComponent } from './scatter/scatter.component';
 import { StackedBarComponent } from './stacked-bar/stacked-bar.component';
 import { SunburstComponent } from './sunburst/sunburst.component';
 import { TreemapComponent } from './treemap/treemap.component';
@@ -778,6 +778,90 @@ describe('ScatterComponent', () => {
     ]);
     set({ xMax: null, yMin: null });
     expect(all('.point *')).toHaveLength(3);
+  });
+});
+
+describe('ScatterComponent with many points', () => {
+  /** Points in a row, one pixel apart, so that neighbors overlap. */
+  const row = (length: number) => Array.from({ length }, (_, x) => ({ x, y: 0 }));
+  const inputs = { xMin: 0, xMax: 1000, yMin: -1, yMax: 1 };
+
+  function renderMany(length: number, more = {}) {
+    resize(1000, 200);
+    // jsdom has no geometry. The plot is at the top left corner of the window here.
+    vi.stubGlobal(
+      'DOMPoint',
+      class {
+        constructor(
+          readonly x: number,
+          readonly y: number,
+        ) {}
+        matrixTransform = () => this;
+      },
+    );
+    Object.assign(SVGElement.prototype, { getScreenCTM: () => null });
+    const chart = render(ScatterComponent, { data: row(length), ...inputs, ...more });
+    const hovered: unknown[] = [];
+    const clicked: unknown[] = [];
+    const { markHover, markClick } = chart.fixture.componentInstance;
+    markHover.subscribe((mark) => hovered.push(mark && mark.datum.x));
+    markClick.subscribe((mark) => clicked.push(mark.datum.x));
+    const send = (type: string, target: Element, clientX: number, clientY = 100) =>
+      target.dispatchEvent(new MouseEvent(type, { clientX, clientY, bubbles: true }));
+    return { ...chart, hovered, clicked, send };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(SVGElement.prototype, 'getScreenCTM');
+  });
+
+  it('draws them as a few paths, without two in the same path that overlap', () => {
+    const { all, set } = renderMany(501);
+    expect(all('circle')).toEqual([]);
+    const paths = attributes(all('.dot'), 'd') as string[];
+    expect(attributes(all('.outline'), 'd')).toEqual(paths);
+    const points = paths.map((d) => Array.from(d.matchAll(/M(\d+),1000h0/g), ([, x]) => +x / 10));
+    expect(points.flat().sort((a, b) => a - b)).toEqual(row(501).map(({ x }) => x));
+    for (const xs of points) {
+      expect(Math.min(...xs.slice(1).map((x, i) => x - xs[i]))).toBeGreaterThanOrEqual(10);
+    }
+
+    set({ data: row(500) });
+    expect(all('circle')).toHaveLength(500);
+    expect(all('.dot')).toEqual([]);
+  });
+
+  it('has a threshold that can be changed for one chart, or for all', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: SCATTER_BATCH_THRESHOLD, useValue: 10 }],
+    });
+    const { all, set } = renderMany(11);
+    expect(all('circle')).toEqual([]);
+
+    set({ batchThreshold: 'Infinity' });
+    expect(all('circle')).toHaveLength(11);
+    set({ batchThreshold: 0, data: row(1) });
+    expect(all('circle')).toEqual([]);
+    expect(all('.dot')).toHaveLength(1);
+  });
+
+  it('finds the one on top under the pointer', () => {
+    const { all, set, fixture, hovered, clicked, send } = renderMany(501);
+    const [path] = all('.dot');
+    send('mouseover', path, 100);
+    send('mousemove', path, 100);
+    send('mousemove', path, 101);
+    send('click', path, 101);
+    // The points up to five pixels to the right are above it.
+    expect(hovered).toEqual([105, 106]);
+    expect(clicked).toEqual([106]);
+
+    set({ data: row(1000).map(({ x, y }) => ({ x: x / 2, y })) });
+    expect(fixture.componentInstance.hovered()!().datum.x).toBe(53);
+
+    send('mouseover', all('svg')[0], 100, 20);
+    expect(hovered).toEqual([105, 106, null]);
   });
 });
 
