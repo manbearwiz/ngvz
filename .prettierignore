@@ -1,4 +1,5 @@
 /dist
 /.angular
+/.claude
 package-lock.json
 /projects/demo/public
