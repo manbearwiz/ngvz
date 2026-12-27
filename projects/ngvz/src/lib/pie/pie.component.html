@@ -1,32 +1,34 @@
 <svg ngvzPlot>
-  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
-    @for (slice of marks(); track slice.datum.id) {
-      <g [ngvzChartMark]="slice">
-        @if (!tooltipSlot()) {
-          <title>{{ title(slice) }}</title>
-        }
-        @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: slice }"
-          />
-        } @else {
-          <path [attr.d]="slice.path" [style.fill]="slice.color"></path>
-        }
-        <text class="on-mark" [attr.transform]="`translate(${slice.centroid})`" dy="0.35em">
-          @if (labelSlot(); as slot) {
+  @if (plot().ready()) {
+    <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
+      @for (slice of marks(); track slice.datum.id) {
+        <g [ngvzChartMark]="slice">
+          @if (!tooltipSlot()) {
+            <title>{{ title(slice) }}</title>
+          }
+          @if (markSlot(); as slot) {
             <ng-container
               [ngTemplateOutlet]="slot.template"
               [ngTemplateOutletContext]="{ $implicit: slice }"
             />
           } @else {
-            {{ slice.datum.id }}
+            <path [attr.d]="slice.path" [style.fill]="slice.color"></path>
           }
-        </text>
-      </g>
-    }
-    <ng-content />
-  </g>
+          <text class="on-mark" [attr.transform]="`translate(${slice.centroid})`" dy="0.35em">
+            @if (labelSlot(); as slot) {
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: slice }"
+              />
+            } @else {
+              {{ slice.datum.id }}
+            }
+          </text>
+        </g>
+      }
+      <ng-content />
+    </g>
+  }
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

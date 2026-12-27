@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { curveStep } from 'd3-shape';
+import { curveLinear, curveStep } from 'd3-shape';
 import { AreaComponent } from './area/area.component';
 import { BarComponent } from './bar/bar.component';
 import { BubbleComponent } from './bubble/bubble.component';
@@ -30,7 +30,11 @@ function render<T>(type: Type<T>, inputs: Record<string, unknown>) {
 
 /** Gives plots a size, which jsdom doesn't. */
 function resize(width: number, height: number) {
-  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+    // Anything in the plot by now is drawn twice. Charts wait with `@if (plot().ready())`.
+    expect.soft(this.children).toHaveLength(0);
+    return width;
+  });
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(height);
 }
 
@@ -783,4 +787,11 @@ describe('TreemapComponent', () => {
 it('names the marks for screen readers, also without a visible title', () => {
   const { all } = render(ScatterComponent, { data: [{ x: 1, y: 2 }] });
   expect(attributes(all('[role=img]'), 'aria-label')).toEqual(['1, 2']);
+});
+
+it('draws the marks once, when the size of the plot is known', () => {
+  const curve = vi.fn(curveLinear);
+  const { all } = render(LineComponent, { data: series([0, 1], { a: [0, 1] }), curve });
+  expect(attributes(all('.line'), 'd')).toEqual(['M0,300L400,0']);
+  expect(curve).toHaveBeenCalledOnce();
 });

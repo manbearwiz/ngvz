@@ -1,9 +1,11 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
   NgZone,
+  PLATFORM_ID,
   afterNextRender,
   computed,
   inject,
@@ -68,6 +70,12 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
     equal: (a, b) => a.width === b.width && a.height === b.height,
   });
 
+  /**
+   * Whether the size is known, which it isn't until the plot is in the page. Drawing many marks only
+   * after that saves drawing them twice: `@if (plot.ready()) { ... }`.
+   */
+  readonly ready = signal(!isPlatformBrowser(inject(PLATFORM_ID)));
+
   /** Width of the plotting area. */
   readonly width = computed(() => this.size().width);
   /** Height of the plotting area. */
@@ -120,6 +128,7 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
           svg.clientWidth - pixels(paddingLeft) - pixels(paddingRight),
           svg.clientHeight - pixels(paddingTop) - pixels(paddingBottom),
         );
+        this.ready.set(true);
         if (typeof ResizeObserver !== 'undefined') {
           const observer = new ResizeObserver(([{ contentRect }]) =>
             this.resize(contentRect.width, contentRect.height),

@@ -1,30 +1,32 @@
 <svg ngvzPlot>
-  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
-    @for (arc of marks(); track arc.node) {
-      <g class="arc" [ngvzChartMark]="arc" (click)="focus.set(arc.node)">
-        @if (!tooltipSlot()) {
-          <title>{{ title(arc) }}</title>
-        }
-        @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: arc }"
-          />
-        } @else {
-          <path [attr.d]="arc.path" [style.fill]="arc.color"></path>
-        }
-        @if (labelSlot(); as slot) {
-          <text class="on-mark" [attr.transform]="`translate(${arc.centroid})`" dy="0.32em">
+  @if (plot().ready()) {
+    <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
+      @for (arc of marks(); track arc.node) {
+        <g class="arc" [ngvzChartMark]="arc" (click)="focus.set(arc.node)">
+          @if (!tooltipSlot()) {
+            <title>{{ title(arc) }}</title>
+          }
+          @if (markSlot(); as slot) {
             <ng-container
               [ngTemplateOutlet]="slot.template"
               [ngTemplateOutletContext]="{ $implicit: arc }"
             />
-          </text>
-        }
-      </g>
-    }
-    <ng-content />
-  </g>
+          } @else {
+            <path [attr.d]="arc.path" [style.fill]="arc.color"></path>
+          }
+          @if (labelSlot(); as slot) {
+            <text class="on-mark" [attr.transform]="`translate(${arc.centroid})`" dy="0.32em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: arc }"
+              />
+            </text>
+          }
+        </g>
+      }
+      <ng-content />
+    </g>
+  }
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

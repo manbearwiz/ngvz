@@ -11,54 +11,56 @@
   [xScale]="xScale()"
   [yScale]="yScale()"
 >
-  <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
-  <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
+  @if (plot().ready()) {
+    <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
+    <g ngvzAxis="left" class="no-domain" [tickTemplate]="yTickSlot()?.template ?? compact"></g>
 
-  <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
+    <ng-template #compact let-value>{{ value | ngvzCompact }}</ng-template>
 
-  @for (line of marks(); track line.series) {
-    <g [ngvzChartMark]="line">
-      @if (!tooltipSlot() && !hasCrosshair()) {
-        <title>{{ title(line) }}</title>
-      }
-      <g [class.clipped]="clipped()">
-        @if (markSlot(); as slot) {
-          <ng-container
-            [ngTemplateOutlet]="slot.template"
-            [ngTemplateOutletContext]="{ $implicit: line }"
-          />
-        } @else {
-          <path class="line" [attr.d]="line.path" [style.stroke]="line.color"></path>
-          <!-- Easier to point at. -->
-          <path class="target" [attr.d]="line.path"></path>
+    @for (line of marks(); track line.series) {
+      <g [ngvzChartMark]="line">
+        @if (!tooltipSlot() && !hasCrosshair()) {
+          <title>{{ title(line) }}</title>
         }
-        @for (dot of line.dots; track $index) {
-          <circle r="4" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
-        }
-      </g>
-      @if (labelSlot(); as slot) {
-        @if (end(line); as end) {
-          <text class="end" [attr.x]="end.x" [attr.y]="end.y - 6">
+        <g [class.clipped]="clipped()">
+          @if (markSlot(); as slot) {
             <ng-container
               [ngTemplateOutlet]="slot.template"
               [ngTemplateOutletContext]="{ $implicit: line }"
             />
-          </text>
+          } @else {
+            <path class="line" [attr.d]="line.path" [style.stroke]="line.color"></path>
+            <!-- Easier to point at. -->
+            <path class="target" [attr.d]="line.path"></path>
+          }
+          @for (dot of line.dots; track $index) {
+            <circle r="4" [attr.cx]="dot.x" [attr.cy]="dot.y" [style.fill]="line.color"></circle>
+          }
+        </g>
+        @if (labelSlot(); as slot) {
+          @if (end(line); as end) {
+            <text class="end" [attr.x]="end.x" [attr.y]="end.y - 6">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: line }"
+              />
+            </text>
+          }
         }
-      }
-    </g>
-  }
-  @if (hasCrosshair() && pointed(); as at) {
-    <g class="crosshair" [attr.transform]="`translate(${at.x}, 0)`">
-      <line [attr.y2]="height()"></line>
-      @for (point of at.points; track point.series) {
-        @if (point.y >= 0 && point.y <= height()) {
-          <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
+      </g>
+    }
+    @if (hasCrosshair() && pointed(); as at) {
+      <g class="crosshair" [attr.transform]="`translate(${at.x}, 0)`">
+        <line [attr.y2]="height()"></line>
+        @for (point of at.points; track point.series) {
+          @if (point.y >= 0 && point.y <= height()) {
+            <circle r="4" [attr.cy]="point.y" [style.fill]="point.color"></circle>
+          }
         }
-      }
-    </g>
+      </g>
+    }
+    <ng-content />
   }
-  <ng-content />
 </svg>
 
 @if (hasCrosshair()) {

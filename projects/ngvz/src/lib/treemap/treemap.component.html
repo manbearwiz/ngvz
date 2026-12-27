@@ -1,45 +1,47 @@
 <svg ngvzPlot>
-  @for (leaf of marks(); track leaf.id; let index = $index) {
-    <g [ngvzChartMark]="leaf" [attr.transform]="`translate(${leaf.x}, ${leaf.y})`">
-      @if (!tooltipSlot()) {
-        <title>{{ title(leaf) }}</title>
-      }
-      <ng-template #label>
-        @if (labelSlot(); as slot) {
-          <svg:tspan x="4" y="1.25em">
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: leaf }"
-            />
-          </svg:tspan>
-        } @else {
-          @for (word of leaf.datum.name | splitPascalCase; track $index) {
-            <svg:tspan x="4" [attr.y]="`${1.25 + $index * 1.1}em`">{{ word }}</svg:tspan>
-          }
+  @if (plot().ready()) {
+    @for (leaf of marks(); track leaf.id; let index = $index) {
+      <g [ngvzChartMark]="leaf" [attr.transform]="`translate(${leaf.x}, ${leaf.y})`">
+        @if (!tooltipSlot()) {
+          <title>{{ title(leaf) }}</title>
         }
-      </ng-template>
-      @if (markSlot(); as slot) {
-        <ng-container
-          [ngTemplateOutlet]="slot.template"
-          [ngTemplateOutletContext]="{ $implicit: leaf }"
-        />
-        <text class="on-mark"><ng-container [ngTemplateOutlet]="label" /></text>
-      } @else {
-        <clipPath [attr.id]="`${clipId}-${index}`">
-          <rect [attr.width]="leaf.width" [attr.height]="leaf.height"></rect>
-        </clipPath>
-        <rect
-          [attr.width]="leaf.width"
-          [attr.height]="leaf.height"
-          [style.fill]="leaf.color"
-        ></rect>
-        <text class="on-mark" [attr.clip-path]="`url(#${clipId}-${index})`">
-          <ng-container [ngTemplateOutlet]="label" />
-        </text>
-      }
-    </g>
+        <ng-template #label>
+          @if (labelSlot(); as slot) {
+            <svg:tspan x="4" y="1.25em">
+              <ng-container
+                [ngTemplateOutlet]="slot.template"
+                [ngTemplateOutletContext]="{ $implicit: leaf }"
+              />
+            </svg:tspan>
+          } @else {
+            @for (word of leaf.datum.name | splitPascalCase; track $index) {
+              <svg:tspan x="4" [attr.y]="`${1.25 + $index * 1.1}em`">{{ word }}</svg:tspan>
+            }
+          }
+        </ng-template>
+        @if (markSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: leaf }"
+          />
+          <text class="on-mark"><ng-container [ngTemplateOutlet]="label" /></text>
+        } @else {
+          <clipPath [attr.id]="`${clipId}-${index}`">
+            <rect [attr.width]="leaf.width" [attr.height]="leaf.height"></rect>
+          </clipPath>
+          <rect
+            [attr.width]="leaf.width"
+            [attr.height]="leaf.height"
+            [style.fill]="leaf.color"
+          ></rect>
+          <text class="on-mark" [attr.clip-path]="`url(#${clipId}-${index})`">
+            <ng-container [ngTemplateOutlet]="label" />
+          </text>
+        }
+      </g>
+    }
+    <ng-content />
   }
-  <ng-content />
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

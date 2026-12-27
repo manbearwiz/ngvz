@@ -1,42 +1,44 @@
 <svg ngvzPlot>
-  <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
-    @if (chart(); as chart) {
-      @for (link of chart.links; track link.id) {
-        <path [attr.d]="link.path"></path>
-      }
-      @for (node of chart.nodes; track node.mark.datum.id) {
-        <g
-          [ngvzChartMark]="node.mark"
-          [attr.transform]="`translate(${node.mark.x}, ${node.mark.y})`"
-        >
-          @if (markSlot(); as slot) {
-            <ng-container
-              [ngTemplateOutlet]="slot.template"
-              [ngTemplateOutletContext]="{ $implicit: node.mark }"
-            />
-          } @else {
-            <circle r="2.5" [style.fill]="node.mark.color"></circle>
-          }
-          <text
-            dy="0.31em"
-            [attr.transform]="`rotate(${node.textRotate})`"
-            [attr.x]="node.textX"
-            [attr.text-anchor]="node.textAnchor"
+  @if (plot().ready()) {
+    <g [attr.transform]="`translate(${width() / 2}, ${height() / 2})`">
+      @if (chart(); as chart) {
+        @for (link of chart.links; track link.id) {
+          <path [attr.d]="link.path"></path>
+        }
+        @for (node of chart.nodes; track node.mark.datum.id) {
+          <g
+            [ngvzChartMark]="node.mark"
+            [attr.transform]="`translate(${node.mark.x}, ${node.mark.y})`"
           >
-            @if (labelSlot(); as slot) {
+            @if (markSlot(); as slot) {
               <ng-container
                 [ngTemplateOutlet]="slot.template"
                 [ngTemplateOutletContext]="{ $implicit: node.mark }"
               />
             } @else {
-              {{ node.mark.label }}
+              <circle r="2.5" [style.fill]="node.mark.color"></circle>
             }
-          </text>
-        </g>
+            <text
+              dy="0.31em"
+              [attr.transform]="`rotate(${node.textRotate})`"
+              [attr.x]="node.textX"
+              [attr.text-anchor]="node.textAnchor"
+            >
+              @if (labelSlot(); as slot) {
+                <ng-container
+                  [ngTemplateOutlet]="slot.template"
+                  [ngTemplateOutletContext]="{ $implicit: node.mark }"
+                />
+              } @else {
+                {{ node.mark.label }}
+              }
+            </text>
+          </g>
+        }
       }
-    }
-    <ng-content />
-  </g>
+      <ng-content />
+    </g>
+  }
 </svg>
 
 <ngvz-mark-tooltip [template]="tooltipSlot()?.template" />
