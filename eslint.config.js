@@ -17,7 +17,7 @@ function selectors(prefix) {
 }
 
 export default defineConfig(
-  globalIgnores(['dist/', '.angular/', 'coverage/']),
+  globalIgnores(['dist/', '.angular/', '.claude/', 'coverage/']),
   {
     files: ['**/*.ts'],
     extends: [
