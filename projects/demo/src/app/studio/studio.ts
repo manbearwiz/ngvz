@@ -66,12 +66,13 @@ export class Studio {
 
   // The code
   private readonly file = httpResource.text(() => `${this.look().file}.ts`);
+  private readonly text = computed(() => (this.file.hasValue() ? this.file.value() : ''));
   private readonly original = resource({
     params: () => this.look(),
     loader: ({ params }) => params.load(),
   });
   protected readonly markup = linkedSignal<string, Markup>({
-    source: () => (this.file.hasValue() ? this.file.value() : ''),
+    source: this.text,
     computation: read,
   });
 
@@ -85,12 +86,9 @@ export class Studio {
     const table = this.table();
     return table === null ? {} : attempt(() => ({ items: this.tableDocs()?.read(table) }));
   });
-  private readonly source = computed(() => {
-    if (this.table() !== null) {
-      return sourceOf(this.data().items ?? []);
-    }
-    return this.file.hasValue() ? this.file.value() : '';
-  });
+  private readonly source = computed(() =>
+    this.table() === null ? this.text() : sourceOf(this.data().items ?? []),
+  );
   protected readonly code = computed(() =>
     write(this.source(), this.markup(), importsOf(this.markup().template)),
   );
@@ -188,7 +186,7 @@ export class Studio {
   );
   protected readonly changed = computed(() => {
     const { template, styles } = this.markup();
-    const original = read(this.file.hasValue() ? this.file.value() : '');
+    const original = read(this.text());
     return this.table() !== null || template !== original.template || styles !== original.styles;
   });
   protected readonly copied = signal<string | null>(null);
@@ -274,7 +272,7 @@ export class Studio {
   protected reset(): void {
     this.animate.set(true);
     this.table.set(null);
-    this.markup.set(read(this.file.hasValue() ? this.file.value() : ''));
+    this.markup.set(read(this.text()));
   }
 
   protected onReady(element: HTMLElement): void {

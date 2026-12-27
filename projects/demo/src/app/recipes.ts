@@ -8,298 +8,148 @@ export interface Recipe {
   load: () => Promise<Type<unknown>>;
 }
 
-const slots = 'Custom templates';
-const css = {
-  title: 'CSS theme',
-  description:
-    'Set colors and spacing with custom properties, size and font with regular CSS, and hover states directly on marks.',
-};
-const update = {
-  title: 'Live data',
-  description:
-    'Charts update automatically when their signal inputs change, with no imperative calls.',
-};
+/** Imports a file, whose only export is a component. */
+export type Load = () => Promise<Record<string, Type<unknown>>>;
+
+interface Files {
+  /** What the one with custom templates shows. */
+  description: string;
+  slots: Load;
+  crosshair?: Load;
+  css: Load;
+  update: Load;
+}
 
 /** By the id of the chart. */
-export const recipes: Record<string, Recipe[]> = {
-  area: [
-    {
-      file: 'recipes/area.slots',
-      title: slots,
-      description: 'Click to highlight and label an area, with short year and million ticks.',
-      load: () => import('./recipes/area.slots').then((m) => m.AreaSlots),
-    },
-    {
-      file: 'recipes/area.css',
-      ...css,
-      load: () => import('./recipes/area.css').then((m) => m.AreaCss),
-    },
-    {
-      file: 'recipes/area.update',
-      ...update,
-      load: () => import('./recipes/area.update').then((m) => m.AreaUpdate),
-    },
-  ],
-  bar: [
-    {
-      file: 'recipes/bar.slots',
-      title: slots,
-      description:
-        'Horizontal bars with a class to highlight a group, value labels, and a button to sort.',
-      load: () => import('./recipes/bar.slots').then((m) => m.BarSlots),
-    },
-    {
-      file: 'recipes/bar.css',
-      ...css,
-      load: () => import('./recipes/bar.css').then((m) => m.BarCss),
-    },
-    {
-      file: 'recipes/bar.update',
-      ...update,
-      load: () => import('./recipes/bar.update').then((m) => m.BarUpdate),
-    },
-  ],
-  bubble: [
-    {
-      file: 'recipes/bubble.slots',
-      title: slots,
-      description: 'Outer rings, two-line labels, and custom tooltips.',
-      load: () => import('./recipes/bubble.slots').then((m) => m.BubbleSlots),
-    },
-    {
-      file: 'recipes/bubble.css',
-      ...css,
-      load: () => import('./recipes/bubble.css').then((m) => m.BubbleCss),
-    },
-    {
-      file: 'recipes/bubble.update',
-      ...update,
-      load: () => import('./recipes/bubble.update').then((m) => m.BubbleUpdate),
-    },
-  ],
-  chord: [
-    {
-      file: 'recipes/chord.slots',
-      title: slots,
-      description: 'City labels with hover highlighting for outgoing flows.',
-      load: () => import('./recipes/chord.slots').then((m) => m.ChordSlots),
-    },
-    {
-      file: 'recipes/chord.css',
-      ...css,
-      load: () => import('./recipes/chord.css').then((m) => m.ChordCss),
-    },
-    {
-      file: 'recipes/chord.update',
-      ...update,
-      load: () => import('./recipes/chord.update').then((m) => m.ChordUpdate),
-    },
-  ],
-  'force-directed': [
-    {
-      file: 'recipes/force-directed.slots',
-      title: slots,
-      description: 'Node size scaled by link count, with name labels.',
-      load: () => import('./recipes/force-directed.slots').then((m) => m.ForceDirectedSlots),
-    },
-    {
-      file: 'recipes/force-directed.css',
-      ...css,
-      load: () => import('./recipes/force-directed.css').then((m) => m.ForceDirectedCss),
-    },
-    {
-      file: 'recipes/force-directed.update',
-      ...update,
-      load: () => import('./recipes/force-directed.update').then((m) => m.ForceDirectedUpdate),
-    },
-  ],
-  'grouped-bar': [
-    {
-      file: 'recipes/grouped-bar.slots',
-      title: slots,
-      description:
-        'Selectable rounded bars, value labels, custom ticks, and a target reference line.',
-      load: () => import('./recipes/grouped-bar.slots').then((m) => m.GroupedBarSlots),
-    },
-    {
-      file: 'recipes/grouped-bar.css',
-      ...css,
-      load: () => import('./recipes/grouped-bar.css').then((m) => m.GroupedBarCss),
-    },
-    {
-      file: 'recipes/grouped-bar.update',
-      ...update,
-      load: () => import('./recipes/grouped-bar.update').then((m) => m.GroupedBarUpdate),
-    },
-  ],
-  histogram: [
-    {
-      file: 'recipes/histogram.slots',
-      title: slots,
-      description: 'Bins colored by range, with value lists in tooltips.',
-      load: () => import('./recipes/histogram.slots').then((m) => m.HistogramSlots),
-    },
-    {
-      file: 'recipes/histogram.css',
-      ...css,
-      load: () => import('./recipes/histogram.css').then((m) => m.HistogramCss),
-    },
-    {
-      file: 'recipes/histogram.update',
-      ...update,
-      load: () => import('./recipes/histogram.update').then((m) => m.HistogramUpdate),
-    },
-  ],
-  line: [
-    {
-      file: 'recipes/line.slots',
-      title: slots,
-      description:
-        'Hover dims other series and labels the end value. Includes formatted ticks and a chart title.',
-      load: () => import('./recipes/line.slots').then((m) => m.LineSlots),
-    },
-    {
-      file: 'recipes/line.crosshair',
-      title: 'Crosshair',
-      description: 'Move over the lines to compare every city in one month, with HTML of your own.',
-      load: () => import('./recipes/line.crosshair').then((m) => m.LineCrosshair),
-    },
-    {
-      file: 'recipes/line.css',
-      ...css,
-      load: () => import('./recipes/line.css').then((m) => m.LineCss),
-    },
-    {
-      file: 'recipes/line.update',
-      ...update,
-      load: () => import('./recipes/line.update').then((m) => m.LineUpdate),
-    },
-  ],
-  pie: [
-    {
-      file: 'recipes/pie.slots',
-      title: slots,
-      description: 'Icon and percent labels, origin tooltips, and hover dimming.',
-      load: () => import('./recipes/pie.slots').then((m) => m.PieSlots),
-    },
-    {
-      file: 'recipes/pie.css',
-      ...css,
-      load: () => import('./recipes/pie.css').then((m) => m.PieCss),
-    },
-    {
-      file: 'recipes/pie.update',
-      ...update,
-      load: () => import('./recipes/pie.update').then((m) => m.PieUpdate),
-    },
-  ],
-  radar: [
-    {
-      file: 'recipes/radar.slots',
-      title: slots,
-      description:
-        'Hover dims the other shape and names its best side. Includes icons and fewer ring labels.',
-      load: () => import('./recipes/radar.slots').then((m) => m.RadarSlots),
-    },
-    {
-      file: 'recipes/radar.css',
-      ...css,
-      load: () => import('./recipes/radar.css').then((m) => m.RadarCss),
-    },
-    {
-      file: 'recipes/radar.update',
-      ...update,
-      load: () => import('./recipes/radar.update').then((m) => m.RadarUpdate),
-    },
-  ],
-  'radial-tree': [
-    {
-      file: 'recipes/radial-tree.slots',
-      title: slots,
-      description: 'Distinguishes branches from leaves, with full path tooltips.',
-      load: () => import('./recipes/radial-tree.slots').then((m) => m.RadialTreeSlots),
-    },
-    {
-      file: 'recipes/radial-tree.css',
-      ...css,
-      load: () => import('./recipes/radial-tree.css').then((m) => m.RadialTreeCss),
-    },
-    {
-      file: 'recipes/radial-tree.update',
-      ...update,
-      load: () => import('./recipes/radial-tree.update').then((m) => m.RadialTreeUpdate),
-    },
-  ],
-  scatter: [
-    {
-      file: 'recipes/scatter.slots',
-      title: slots,
-      description: 'Variable point sizes, selective labels, and axis units.',
-      load: () => import('./recipes/scatter.slots').then((m) => m.ScatterSlots),
-    },
-    {
-      file: 'recipes/scatter.css',
-      ...css,
-      load: () => import('./recipes/scatter.css').then((m) => m.ScatterCss),
-    },
-    {
-      file: 'recipes/scatter.update',
-      ...update,
-      load: () => import('./recipes/scatter.update').then((m) => m.ScatterUpdate),
-    },
-  ],
-  'stacked-bar': [
-    {
-      file: 'recipes/stacked-bar.slots',
-      title: slots,
-      description: 'Selectable rounded bars with inner labels and custom axis ticks.',
-      load: () => import('./recipes/stacked-bar.slots').then((m) => m.StackedBarSlots),
-    },
-    {
-      file: 'recipes/stacked-bar.css',
-      ...css,
-      load: () => import('./recipes/stacked-bar.css').then((m) => m.StackedBarCss),
-    },
-    {
-      file: 'recipes/stacked-bar.update',
-      ...update,
-      load: () => import('./recipes/stacked-bar.update').then((m) => m.StackedBarUpdate),
-    },
-  ],
-  sunburst: [
-    {
-      file: 'recipes/sunburst.slots',
-      title: slots,
-      description: 'Conditional labels based on arc width, plus a zoom-out button.',
-      load: () => import('./recipes/sunburst.slots').then((m) => m.SunburstSlots),
-    },
-    {
-      file: 'recipes/sunburst.css',
-      ...css,
-      load: () => import('./recipes/sunburst.css').then((m) => m.SunburstCss),
-    },
-    {
-      file: 'recipes/sunburst.update',
-      ...update,
-      load: () => import('./recipes/sunburst.update').then((m) => m.SunburstUpdate),
-    },
-  ],
-  treemap: [
-    {
-      file: 'recipes/treemap.slots',
-      title: slots,
-      description: 'Rounded tiles with two-line labels and path tooltips.',
-      load: () => import('./recipes/treemap.slots').then((m) => m.TreemapSlots),
-    },
-    {
-      file: 'recipes/treemap.css',
-      ...css,
-      load: () => import('./recipes/treemap.css').then((m) => m.TreemapCss),
-    },
-    {
-      file: 'recipes/treemap.update',
-      ...update,
-      load: () => import('./recipes/treemap.update').then((m) => m.TreemapUpdate),
-    },
-  ],
+const files: Record<string, Files> = {
+  area: {
+    description: 'Click to highlight and label an area, with short year and million ticks.',
+    slots: () => import('./recipes/area.slots'),
+    css: () => import('./recipes/area.css'),
+    update: () => import('./recipes/area.update'),
+  },
+  bar: {
+    description:
+      'Horizontal bars with a class to highlight a group, value labels, and a button to sort.',
+    slots: () => import('./recipes/bar.slots'),
+    css: () => import('./recipes/bar.css'),
+    update: () => import('./recipes/bar.update'),
+  },
+  bubble: {
+    description: 'Outer rings, two-line labels, and custom tooltips.',
+    slots: () => import('./recipes/bubble.slots'),
+    css: () => import('./recipes/bubble.css'),
+    update: () => import('./recipes/bubble.update'),
+  },
+  chord: {
+    description: 'City labels with hover highlighting for outgoing flows.',
+    slots: () => import('./recipes/chord.slots'),
+    css: () => import('./recipes/chord.css'),
+    update: () => import('./recipes/chord.update'),
+  },
+  'force-directed': {
+    description: 'Node size scaled by link count, with name labels.',
+    slots: () => import('./recipes/force-directed.slots'),
+    css: () => import('./recipes/force-directed.css'),
+    update: () => import('./recipes/force-directed.update'),
+  },
+  'grouped-bar': {
+    description:
+      'Selectable rounded bars, value labels, custom ticks, and a target reference line.',
+    slots: () => import('./recipes/grouped-bar.slots'),
+    css: () => import('./recipes/grouped-bar.css'),
+    update: () => import('./recipes/grouped-bar.update'),
+  },
+  histogram: {
+    description: 'Bins colored by range, with value lists in tooltips.',
+    slots: () => import('./recipes/histogram.slots'),
+    css: () => import('./recipes/histogram.css'),
+    update: () => import('./recipes/histogram.update'),
+  },
+  line: {
+    description:
+      'Hover dims other series and labels the end value. Includes formatted ticks and a chart title.',
+    slots: () => import('./recipes/line.slots'),
+    crosshair: () => import('./recipes/line.crosshair'),
+    css: () => import('./recipes/line.css'),
+    update: () => import('./recipes/line.update'),
+  },
+  pie: {
+    description: 'Icon and percent labels, origin tooltips, and hover dimming.',
+    slots: () => import('./recipes/pie.slots'),
+    css: () => import('./recipes/pie.css'),
+    update: () => import('./recipes/pie.update'),
+  },
+  radar: {
+    description:
+      'Hover dims the other shape and names its best side. Includes icons and fewer ring labels.',
+    slots: () => import('./recipes/radar.slots'),
+    css: () => import('./recipes/radar.css'),
+    update: () => import('./recipes/radar.update'),
+  },
+  'radial-tree': {
+    description: 'Distinguishes branches from leaves, with full path tooltips.',
+    slots: () => import('./recipes/radial-tree.slots'),
+    css: () => import('./recipes/radial-tree.css'),
+    update: () => import('./recipes/radial-tree.update'),
+  },
+  scatter: {
+    description: 'Variable point sizes, selective labels, and axis units.',
+    slots: () => import('./recipes/scatter.slots'),
+    css: () => import('./recipes/scatter.css'),
+    update: () => import('./recipes/scatter.update'),
+  },
+  'stacked-bar': {
+    description: 'Selectable rounded bars with inner labels and custom axis ticks.',
+    slots: () => import('./recipes/stacked-bar.slots'),
+    css: () => import('./recipes/stacked-bar.css'),
+    update: () => import('./recipes/stacked-bar.update'),
+  },
+  sunburst: {
+    description: 'Conditional labels based on arc width, plus a zoom-out button.',
+    slots: () => import('./recipes/sunburst.slots'),
+    css: () => import('./recipes/sunburst.css'),
+    update: () => import('./recipes/sunburst.update'),
+  },
+  treemap: {
+    description: 'Rounded tiles with two-line labels and path tooltips.',
+    slots: () => import('./recipes/treemap.slots'),
+    css: () => import('./recipes/treemap.css'),
+    update: () => import('./recipes/treemap.update'),
+  },
 };
+
+export function recipe(file: string, title: string, description: string, load: Load): Recipe {
+  return { file, title, description, load: async () => Object.values(await load())[0] };
+}
+
+/** Other versions of the example of a chart. */
+export function recipesOf(id: string): Recipe[] {
+  const { description, slots, crosshair, css, update } = files[id];
+  const file = `recipes/${id}`;
+  return [
+    recipe(`${file}.slots`, 'Custom templates', description, slots),
+    ...(crosshair
+      ? [
+          recipe(
+            `${file}.crosshair`,
+            'Crosshair',
+            'Move over the lines to compare every city in one month, with HTML of your own.',
+            crosshair,
+          ),
+        ]
+      : []),
+    recipe(
+      `${file}.css`,
+      'CSS theme',
+      'Set colors and spacing with custom properties, size and font with regular CSS, and hover states directly on marks.',
+      css,
+    ),
+    recipe(
+      `${file}.update`,
+      'Live data',
+      'Charts update automatically when their signal inputs change, with no imperative calls.',
+      update,
+    ),
+  ];
+}
