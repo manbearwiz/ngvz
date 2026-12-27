@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Signal,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { ScaleLinear } from 'd3-scale';
 import { SymbolType, symbol, symbolCircle } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
@@ -8,6 +15,10 @@ import { AxisLimit, axisLimit, fitX, fitY, includes, scaleOf } from '../core/sca
 import { ChartMarkDirective } from '../core/chart/mark.directive';
 import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
+import { SIZE, layersOf } from './layers';
+
+/** From this many points on, an element for each is too slow. */
+const MANY = 500;
 
 export interface Coordinates {
   x: number;
@@ -79,6 +90,38 @@ export class ScatterComponent<T extends Coordinates = Coordinates> extends NgvzX
       .filter((datum) => includes(x, datum.x) && includes(y, datum.y))
       .map((datum): ScatterPoint<T> => ({ datum, x: x(datum.x), y: y(datum.y) }));
   });
+
+  protected readonly layers = computed(() =>
+    this.plain() && this.marks().length >= MANY ? layersOf(this.marks(), this.width()) : null,
+  );
+
+  /** The mark that was under the pointer last, when points have no elements. */
+  private last?: { index: number; mark: Signal<ScatterPoint<T>> };
+
+  protected override markOf(event: MouseEvent): Signal<ScatterPoint<T>> | null {
+    if (!this.layers()) {
+      return super.markOf(event);
+    }
+    const { x, y } = this.plot().positionOf(event);
+    const marks = this.marks();
+    // The last one is on top.
+    let index = marks.length - 1;
+    while (index >= 0 && Math.hypot(marks[index].x - x, marks[index].y - y) > SIZE / 2) {
+      index--;
+    }
+    if (index < 0) {
+      return null;
+    }
+    if (this.last?.index !== index) {
+      const mark = linkedSignal<ScatterPoint<T>[], ScatterPoint<T>>({
+        source: this.marks,
+        // New data can have fewer points.
+        computation: (marks, previous) => marks[index] ?? previous?.value,
+      });
+      this.last = { index, mark };
+    }
+    return this.last.mark;
+  }
 
   override title({ datum }: ScatterPoint<T>): string {
     return `${datum.x}, ${datum.y}`;

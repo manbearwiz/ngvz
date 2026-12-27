@@ -164,12 +164,14 @@ export class PlotComponent<X extends PlotScale = PlotScale, Y extends PlotScale 
    * Outside of the plotting area, these are the closest ones in it. For categories, it is the
    * closest category.
    */
-  valueAt({ clientX, clientY }: Point): PlotValues<X, Y> {
-    // From the screen to the plotting area, also if CSS scales or moves the plot.
-    const { x, y } = new DOMPoint(clientX, clientY).matrixTransform(
-      this.svg.getScreenCTM()?.inverse(),
-    );
+  valueAt(point: Point): PlotValues<X, Y> {
+    const { x, y } = this.positionOf(point);
     return { x: valueAt(this.fittedX(), x), y: valueAt(this.fittedY(), y) };
+  }
+
+  /** Where an event happened in the plotting area, also if CSS scales or moves the plot. */
+  positionOf({ clientX, clientY }: Point): { x: number; y: number } {
+    return new DOMPoint(clientX, clientY).matrixTransform(this.svg.getScreenCTM()?.inverse());
   }
 
   private resize(width: number, height: number): void {

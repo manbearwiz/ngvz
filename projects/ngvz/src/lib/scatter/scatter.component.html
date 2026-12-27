@@ -2,7 +2,15 @@
   @if (plot().ready()) {
     <g ngvzAxis="bottom" [tickTemplate]="xTickSlot()?.template"></g>
     <g ngvzAxis="left" [tickTemplate]="yTickSlot()?.template"></g>
-    @if (plain()) {
+    @if (layers(); as layers) {
+      <!-- Moving from one point to another one in the same path is no other event. -->
+      <g transform="scale(0.1)" (mousemove)="hover(markOf($event))">
+        @for (layer of layers; track $index) {
+          <path class="outline" [attr.d]="layer"></path>
+          <path class="dot" [attr.d]="layer"></path>
+        }
+      </g>
+    } @else if (plain()) {
       <!--
         As few elements and styles as possible, because there can be thousands of points. The radius
         gives them the same area as the other symbols.
