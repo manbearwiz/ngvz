@@ -17,7 +17,7 @@ npm run build
 
 ## Commit messages
 
-Releases are automated with [semantic-release](https://github.com/semantic-release/semantic-release), so commits on `master` have to follow [Conventional Commits](https://www.conventionalcommits.org). When squashing a pull request, that applies to its title.
+Releases are automated with [semantic-release](https://github.com/semantic-release/semantic-release), so commits on `main` have to follow [Conventional Commits](https://www.conventionalcommits.org). When squashing a pull request, that applies to its title.
 
 | Commit                                               | Release |
 | ---------------------------------------------------- | ------- |
@@ -28,7 +28,7 @@ Releases are automated with [semantic-release](https://github.com/semantic-relea
 
 ## Releasing
 
-Every push to `master` runs `.github/workflows/release.yml`, which publishes the package to npm, creates a GitHub release and deploys the docs site.
+Every push to `main` runs `.github/workflows/release.yml`, which publishes the package to npm, creates a GitHub release and deploys the docs site.
 
 ### One-time setup
 
