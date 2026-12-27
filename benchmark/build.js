@@ -1,10 +1,15 @@
 // Builds the app once per library, so that each can be measured, and its size compared, by itself.
+// `node build.js ngvz released` only builds those two, and run.js only measures what is built.
 import { spawn } from 'node:child_process';
 import { readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const { projects } = JSON.parse(await readFile(new URL('angular.json', import.meta.url), 'utf8'));
-const libraries = Object.keys(projects.benchmark.architect.build.configurations);
+const only = process.argv.slice(2);
+const libraries = Object.keys(projects.benchmark.architect.build.configurations).filter(
+  // The size of a library is compared with an app that has none.
+  (library) => !only.length || library === 'none' || only.includes(library),
+);
 const cli = new URL('node_modules/@angular/cli/bin/ng.js', import.meta.url);
 
 await rm(new URL('../dist/benchmark', import.meta.url), { recursive: true, force: true });
