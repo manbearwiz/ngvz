@@ -40,3 +40,24 @@ export function seriesXScale(
   }
   return (utc ? scaleUtc() : scaleTime()).domain(domain);
 }
+
+/**
+ * Leaves out points that can't be seen, because a line has many more of them than pixels. Keeps the
+ * first, lowest, highest and last one of each column of pixels.
+ */
+export function visiblePoints<P extends { x: number; y: number }>(
+  points: readonly (P | null)[],
+): (P | null)[] {
+  const column = (point: P | null) => point && Math.floor(point.x);
+  const y = (i: number) => points[i]?.y ?? 0;
+  const visible: number[] = [];
+  for (let start = 0, end = 0; start < points.length; start = end) {
+    let [low, high] = [start, start];
+    for (end++; end < points.length && column(points[end]) === column(points[start]); end++) {
+      low = y(end) < y(low) ? end : low;
+      high = y(end) > y(high) ? end : high;
+    }
+    visible.push(start, Math.min(low, high), Math.max(low, high), end - 1);
+  }
+  return visible.filter((index, i) => index !== visible[i - 1]).map((index) => points[index]);
+}

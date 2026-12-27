@@ -4,6 +4,7 @@ import { symbol, symbolCircle, symbolStar } from 'd3-shape';
 import { ColorPipe, OrdinalColorScale } from './color/color';
 import { CompactPipe } from './compact/compact.pipe';
 import { axisLimit } from './scale';
+import { visiblePoints } from './series';
 import { FormatPrefixPipe } from './format-prefix/format-prefix.pipe';
 import { SplitPascalCasePipe } from './split-pascal-case/split-pascal-case.pipe';
 import { SymbolPipe } from './symbol/symbol.pipe';
@@ -44,6 +45,35 @@ describe('axisLimit', () => {
     [undefined, null],
   ])('turns %s into %s', (value, expected) => {
     expect(axisLimit(value)).toBe(expected);
+  });
+});
+
+describe('visiblePoints', () => {
+  const points = (...positions: ([x: number, y: number] | null)[]) =>
+    positions.map((position) => position && { x: position[0], y: position[1] });
+
+  it('keeps the first, lowest, highest and last point of each pixel, in order', () => {
+    expect(
+      visiblePoints(
+        points(
+          [0, 5],
+          [0.1, 6],
+          [0.2, 9],
+          [0.3, 4],
+          [0.4, 1],
+          [0.5, 3],
+          [0.6, 5],
+          [1, 5],
+          [1.5, 5],
+        ),
+      ),
+    ).toEqual(points([0, 5], [0.2, 9], [0.4, 1], [0.6, 5], [1, 5], [1.5, 5]));
+  });
+
+  it('keeps gaps, also within a pixel', () => {
+    const line = points(null, [0, 1], null, [0.5, 2], [3, 3], null);
+    expect(visiblePoints(line)).toEqual(line);
+    expect(visiblePoints([])).toEqual([]);
   });
 });
 
