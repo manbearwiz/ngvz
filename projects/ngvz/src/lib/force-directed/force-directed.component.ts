@@ -1,5 +1,6 @@
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   PLATFORM_ID,
   booleanAttribute,
@@ -18,8 +19,8 @@ import {
 } from 'd3-force';
 import { NgvzChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 
 export interface GraphNode {
@@ -55,7 +56,8 @@ interface PositionedLink<T> {
 
 @Component({
   selector: 'ngvz-force-directed',
-  imports: [ChartMarkDirective, NgTemplateOutlet, PlotComponent, TooltipComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ChartMarkDirective, MarkTooltipComponent, NgTemplateOutlet, PlotComponent],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: ForceDirectedComponent }],
   templateUrl: './force-directed.component.html',
   styleUrls: ['../core/chart/chart.scss', './force-directed.component.scss'],

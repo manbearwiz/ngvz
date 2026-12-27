@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { line } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart } from '../core/chart/chart';
@@ -7,10 +7,10 @@ import { CrosshairComponent } from '../core/chart/crosshair.component';
 import { NgvzSeriesChart } from '../core/chart/series-chart';
 import { fitY, includes, scaleOf } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { seriesValue } from '../core/series';
 import { SeriesDatum } from '../core/types';
@@ -38,15 +38,16 @@ export interface LineMark<T extends SeriesDatum = SeriesDatum> {
 
 @Component({
   selector: 'ngvz-line',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,
     CompactPipe,
     CrosshairComponent,
     LegendComponent,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: LineComponent }],
   templateUrl: './line.component.html',

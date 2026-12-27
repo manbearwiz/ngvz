@@ -1,10 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  inject,
+  input,
+} from '@angular/core';
 import { greatest, max } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { curveLinearClosed, line, pointRadial } from 'd3-shape';
 import { NgvzChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { HasXScale, HasYScale, NgvzXTickDirective, NgvzYTickDirective } from '../core/chart/slots';
 import { OrdinalColorScale } from '../core/color/color';
 import { CompactPipe } from '../core/compact/compact.pipe';
@@ -12,7 +20,6 @@ import { AxisLimit, axisLimit, scaleOf } from '../core/scale';
 import { BarDatum } from '../core/types';
 import { LegendComponent } from '../legend/legend.component';
 import { PlotComponent } from '../plot/plot.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 
 /** A corner of a shape in the radar chart. */
 export interface RadarPoint<T extends BarDatum = BarDatum> {
@@ -37,13 +44,14 @@ const GAP = 12;
 
 @Component({
   selector: 'ngvz-radar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChartMarkDirective,
     CompactPipe,
     LegendComponent,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: RadarComponent }],
   templateUrl: './radar.component.html',

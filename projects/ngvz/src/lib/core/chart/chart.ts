@@ -21,7 +21,15 @@ import {
 } from './slots';
 
 /** What all charts have in common: a size, marks, and the slots and outputs to customize them. */
-@Directive({ host: { role: 'figure' } })
+@Directive({
+  host: {
+    role: 'figure',
+    // Once per chart instead of per mark, because there can be thousands of marks.
+    '(mouseover)': 'hover(markOf($event))',
+    '(mouseleave)': 'hover(null)',
+    '(click)': 'click(markOf($event))',
+  },
+})
 export abstract class NgvzChart<M> implements HasMarks<M> {
   /** What the chart draws for its data. */
   abstract readonly marks: Signal<readonly M[]>;
@@ -50,10 +58,34 @@ export abstract class NgvzChart<M> implements HasMarks<M> {
   /** Height of the plotting area in pixels, which follows from CSS. */
   readonly height = computed(() => this.plot().height());
 
-  /** Describes a mark, for screen readers and as the browser's own tooltip. */
-  title(_mark: M): string | null {
+  /** The marks of the elements that draw them. */
+  readonly elements = new WeakMap<Node, Signal<M>>();
+
+  protected markOf({ target }: Event): Signal<M> | null {
+    for (let node = target as Node | null; node; node = node.parentNode) {
+      const mark = this.elements.get(node);
+      if (mark) {
+        return mark;
+      }
+    }
     return null;
   }
+
+  protected click(mark: Signal<M> | null): void {
+    if (mark) {
+      this.markClick.emit(mark());
+    }
+  }
+
+  hover(mark: Signal<M> | null): void {
+    if (mark !== this.hovered()) {
+      this.hovered.set(mark);
+      this.markHover.emit(mark && mark());
+    }
+  }
+
+  /** Describes a mark, for screen readers and as the browser's own tooltip. */
+  title?(mark: M): string;
 }
 
 /** A chart with a horizontal and a vertical axis. */

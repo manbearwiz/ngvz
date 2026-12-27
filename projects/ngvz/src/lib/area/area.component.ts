@@ -1,5 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+} from '@angular/core';
 import { greatest } from 'd3-array';
 import { area, stack } from 'd3-shape';
 import { AxisComponent } from '../axis/axis.component';
@@ -8,10 +14,10 @@ import { CrosshairComponent } from '../core/chart/crosshair.component';
 import { NgvzSeriesChart } from '../core/chart/series-chart';
 import { fitY, includes, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { seriesValue } from '../core/series';
 import { SeriesDatum } from '../core/types';
@@ -48,15 +54,16 @@ interface Extent<T> {
 
 @Component({
   selector: 'ngvz-area',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,
     CompactPipe,
     CrosshairComponent,
     LegendComponent,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: AreaComponent }],
   templateUrl: './area.component.html',

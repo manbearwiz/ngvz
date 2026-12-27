@@ -1,15 +1,22 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { max } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
 import { PlotComponent } from '../plot/plot.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 
 export interface BarItem {
   id: string;
@@ -33,13 +40,14 @@ export type BarScale = ScaleBand<string> | ScaleLinear<number, number>;
 
 @Component({
   selector: 'ngvz-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,
     CompactPipe,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: BarComponent }],
   templateUrl: './bar.component.html',

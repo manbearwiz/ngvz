@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { hierarchy, pack } from 'd3-hierarchy';
 import { NgvzChart } from '../core/chart/chart';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { SplitPascalCasePipe } from '../core/split-pascal-case/split-pascal-case.pipe';
 import { uniqueId } from '../core/unique-id';
@@ -33,12 +33,13 @@ const PACKED = 400;
 
 @Component({
   selector: 'ngvz-bubble',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChartMarkDirective,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
     SplitPascalCasePipe,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: BubbleComponent }],
   templateUrl: './bubble.component.html',

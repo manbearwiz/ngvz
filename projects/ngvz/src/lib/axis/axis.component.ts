@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, TemplateRef, computed, contentChild, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  computed,
+  contentChild,
+  inject,
+  input,
+} from '@angular/core';
 import { NgvzXTickDirective, NgvzYTickDirective, TickContext } from '../core/chart/slots';
 import { DiscreteScale, PlotScale, isDiscrete } from '../core/scale';
 import { PlotComponent } from '../plot/plot.component';
@@ -21,6 +29,7 @@ const GAP = 4;
   // An attribute, because an unknown element inside an SVG would not render.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'g[ngvzAxis]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
   templateUrl: './axis.component.html',
   styleUrl: './axis.component.scss',

@@ -284,7 +284,7 @@ function setup() {
   };
 }
 
-const enter = () => new MouseEvent('mouseenter');
+const enter = () => new MouseEvent('mouseover', { bubbles: true });
 const point = (clientX: number, clientY: number) =>
   document.dispatchEvent(new MouseEvent('pointermove', { clientX, clientY }));
 const leave = () => new MouseEvent('mouseleave');
@@ -377,10 +377,7 @@ describe('every other chart', () => {
     custom[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(fixture.componentInstance.clicked).toHaveBeenCalledOnce();
 
-    // Like a browser does, because the event doesn't bubble.
-    for (let e = custom[0].parentElement!; e !== chart; e = e.parentElement!) {
-      e.dispatchEvent(enter());
-    }
+    custom[0].dispatchEvent(enter());
     fixture.detectChanges();
     expect(chart.querySelector('ngvz-tooltip')!.textContent!.trim()).toBe(tooltip);
   });
@@ -492,7 +489,8 @@ describe('outputs', () => {
     fire(mark, enter());
     expect(host.hovered()?.datum.id).toBe('apple');
     expect(all('.custom path').map((e) => e.style.opacity)).toEqual(['1', '0.5']);
-    fire(mark, leave());
+    // The plot next to the mark.
+    fire(all('svg')[0], enter());
     expect(host.hovered()).toBeNull();
   });
 
@@ -534,7 +532,7 @@ describe('tooltip', () => {
     point(30, 20);
     expect(all('ngvz-tooltip')[0].style.left).toBe('42px');
 
-    fire(mark, leave());
+    fire(all('ngvz-pie')[0], leave());
     expect(all('ngvz-tooltip')).toEqual([]);
   });
 
@@ -550,7 +548,7 @@ describe('tooltip', () => {
     const listen = vi.spyOn(SVGElement.prototype, 'addEventListener');
     withTooltip();
     const types = listen.mock.calls.map(([type]) => type);
-    expect(types).toContain('mouseenter');
+    expect(types).toContain('pointermove');
     expect(types.filter((type) => type.startsWith('focus'))).toEqual([]);
   });
 

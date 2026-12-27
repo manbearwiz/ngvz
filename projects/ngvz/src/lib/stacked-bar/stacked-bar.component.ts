@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { sum } from 'd3-array';
 import { ScaleBand, ScaleLinear, scaleBand } from 'd3-scale';
 import { stack, stackOffsetDiverging } from 'd3-shape';
@@ -7,23 +7,24 @@ import { AxisComponent } from '../axis/axis.component';
 import { NgvzChart, NgvzXYChart } from '../core/chart/chart';
 import { AxisLimit, axisLimit, fitX, fitY, scaleFromZero } from '../core/scale';
 import { ChartMarkDirective } from '../core/chart/mark.directive';
+import { MarkTooltipComponent } from '../core/chart/mark-tooltip.component';
 import { PlotComponent } from '../plot/plot.component';
 import { CompactPipe } from '../core/compact/compact.pipe';
 import { LegendComponent } from '../legend/legend.component';
-import { TooltipComponent } from '../tooltip/tooltip.component';
 import { OrdinalColorScale } from '../core/color/color';
 import { Bar, BarDatum } from '../core/types';
 
 @Component({
   selector: 'ngvz-stacked-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AxisComponent,
     ChartMarkDirective,
     CompactPipe,
     LegendComponent,
+    MarkTooltipComponent,
     NgTemplateOutlet,
     PlotComponent,
-    TooltipComponent,
   ],
   providers: [OrdinalColorScale, { provide: NgvzChart, useExisting: StackedBarComponent }],
   templateUrl: './stacked-bar.component.html',

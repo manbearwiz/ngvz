@@ -26,7 +26,9 @@
         />
         <text class="on-mark" dy="0.32em"><ng-container [ngTemplateOutlet]="label" /></text>
       } @else {
-        <clipPath [attr.id]="`${clipId}-${index}`"><circle [attr.r]="bubble.r"></circle></clipPath>
+        <clipPath [attr.id]="`${clipId}-${index}`">
+          <circle [attr.r]="bubble.r"></circle>
+        </clipPath>
         <circle [attr.r]="bubble.r" [style.fill]="bubble.color"></circle>
         <text class="on-mark" dy="0.32em" [attr.clip-path]="`url(#${clipId}-${index})`">
           <ng-container [ngTemplateOutlet]="label" />
@@ -37,13 +39,4 @@
   <ng-content />
 </svg>
 
-@if (tooltipSlot(); as slot) {
-  @if (hovered(); as mark) {
-    <ngvz-tooltip>
-      <ng-container
-        [ngTemplateOutlet]="slot.template"
-        [ngTemplateOutletContext]="{ $implicit: mark() }"
-      />
-    </ngvz-tooltip>
-  }
-}
+<ngvz-mark-tooltip [template]="tooltipSlot()?.template" />

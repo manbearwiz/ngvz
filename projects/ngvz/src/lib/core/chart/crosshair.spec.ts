@@ -93,7 +93,7 @@ function setup() {
       point: (x: number) => send('pointermove', element.querySelector('svg')!, x),
       leave: () => send('pointerleave', element.querySelector('svg')!),
       enter: (selector: string) =>
-        send('mouseenter', element.querySelector(selector)!.parentElement!),
+        send('mouseover', element.querySelector(selector)!.parentElement!),
       dots: () => all('.crosshair circle').map((e) => Math.round(Number(e.getAttribute('cy')))),
       text: () =>
         all('ngvz-tooltip :is(strong, li, p)').map((e) =>
